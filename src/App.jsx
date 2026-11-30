@@ -1,0 +1,109 @@
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import { SocketProvider } from './context/SocketContext';
+import { useAuth } from './hooks/useAuth';
+import ProtectedRoute from './routes/ProtectedRoute';
+import PublicOnlyRoute from './routes/PublicOnlyRoute';
+import LoginPage from './pages/auth/LoginPage';
+import OwnerDashboard from './pages/owner/OwnerDashboard';
+import ProductsManagerPage from './pages/owner/ProductsManagerPage';
+import PricingConsolePage from './pages/owner/PricingConsolePage';
+import InventoryPage from './pages/owner/InventoryPage';
+import OrdersPage from './pages/owner/OrdersPage';
+import OwnerProfilePage from './pages/owner/OwnerProfilePage';
+
+function RootRedirect() {
+  const { isAuthenticated, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#F8F7FC] flex items-center justify-center">
+        <div className="h-8 w-8 rounded-full border-2 border-[#6D3FE0] border-t-transparent animate-spin" />
+      </div>
+    );
+  }
+
+  return <Navigate to={isAuthenticated ? '/owner/dashboard' : '/login'} replace />;
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <SocketProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<RootRedirect />} />
+
+            <Route
+              path="/login"
+              element={
+                <PublicOnlyRoute>
+                  <LoginPage initialMode="signin" />
+                </PublicOnlyRoute>
+              }
+            />
+            <Route
+              path="/register"
+              element={
+                <PublicOnlyRoute>
+                  <LoginPage initialMode="signup" />
+                </PublicOnlyRoute>
+              }
+            />
+
+            <Route
+              path="/owner/dashboard"
+              element={
+                <ProtectedRoute>
+                  <OwnerDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/owner/products"
+              element={
+                <ProtectedRoute>
+                  <ProductsManagerPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/owner/pricing"
+              element={
+                <ProtectedRoute>
+                  <PricingConsolePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/owner/inventory"
+              element={
+                <ProtectedRoute>
+                  <InventoryPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/owner/orders"
+              element={
+                <ProtectedRoute>
+                  <OrdersPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/owner/profile"
+              element={
+                <ProtectedRoute>
+                  <OwnerProfilePage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route path="*" element={<RootRedirect />} />
+          </Routes>
+        </BrowserRouter>
+      </SocketProvider>
+    </AuthProvider>
+  );
+}
