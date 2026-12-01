@@ -4,7 +4,9 @@ import {
   CheckCircle2,
   Clock,
   Minus,
+  PauseCircle,
   Play,
+  PlayCircle,
   Plus,
   SlidersHorizontal,
   Zap,
@@ -52,7 +54,13 @@ function formatWaitTime(seconds) {
 
 export default function PricingConsolePage() {
   const { isPrimaryOwner, refreshUser } = useAuth();
-  const { socket } = useSocket();
+  const {
+    socket,
+    liveAnalyticsStopped,
+    analyticsToggling,
+    stopLiveAnalytics,
+    startLiveAnalytics,
+  } = useSocket();
   const [items, setItems] = useState([]);
   const [histories, setHistories] = useState({});
   const [loading, setLoading] = useState(true);
@@ -161,9 +169,9 @@ export default function PricingConsolePage() {
     return () => clearInterval(timer);
   }, [items]);
 
-  // Live updates when connected
+  // Live updates when connected (skip when live analytics are stopped)
   useEffect(() => {
-    if (!socket) return undefined;
+    if (!socket || liveAnalyticsStopped) return undefined;
 
     const handlePrice = (payload) => {
       setItems((prev) =>
@@ -248,7 +256,7 @@ export default function PricingConsolePage() {
       socket.off('demandUpdated', handleDemand);
       socket.off('inventoryUpdated', handleInventory);
     };
-  }, [socket, loadPricingData]);
+  }, [socket, liveAnalyticsStopped, loadPricingData]);
 
   const handleManualAdjust = async (productId, direction) => {
     setBusyAction(`${productId}-${direction}`);
@@ -316,23 +324,58 @@ export default function PricingConsolePage() {
       title="Price & Trigger Manipulation"
       description="Make drink prices higher or lower in one tap, check buying speed, and manage automatic price triggers easily."
       actions={
-        <RefreshButton
-          refreshing={refreshing}
-          onClick={async () => {
-            await Promise.all([
-              loadPricingData({
-                silent: true,
-                showRefreshing: true,
-                includeHistory: true,
-                syncTargets: true,
-              }),
-              refreshUser(),
-            ]);
-            notify('All drink prices and rules refreshed.');
-          }}
-          label="Refresh Prices"
-          activeLabel="Refreshing..."
-        />
+        <>
+          {isPrimaryOwner && (
+            <button
+              type="button"
+              disabled={analyticsToggling}
+              onClick={async () => {
+                if (liveAnalyticsStopped) {
+                  await startLiveAnalytics();
+                  notify('Live Analytics started again — automatic price rules are active.');
+                } else {
+                  await stopLiveAnalytics({ resetPricesToInitial: true });
+                  notify('Live Analytics stopped — all drink prices reset and held steady.');
+                }
+                await loadPricingData({ silent: true, includeHistory: true });
+              }}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border shadow-sm transition-colors cursor-pointer disabled:opacity-50 ${
+                liveAnalyticsStopped
+                  ? 'bg-[#22C55E] border-[#22C55E] text-white hover:brightness-95'
+                  : 'bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100'
+              }`}
+            >
+              {liveAnalyticsStopped ? (
+                <>
+                  <PlayCircle className="h-3.5 w-3.5" />
+                  <span>{analyticsToggling ? 'Starting...' : 'Start Live Analytics'}</span>
+                </>
+              ) : (
+                <>
+                  <PauseCircle className="h-3.5 w-3.5" />
+                  <span>{analyticsToggling ? 'Stopping...' : 'Stop Live Analytics'}</span>
+                </>
+              )}
+            </button>
+          )}
+          <RefreshButton
+            refreshing={refreshing}
+            onClick={async () => {
+              await Promise.all([
+                loadPricingData({
+                  silent: true,
+                  showRefreshing: true,
+                  includeHistory: true,
+                  syncTargets: true,
+                }),
+                refreshUser(),
+              ]);
+              notify('All drink prices and rules refreshed.');
+            }}
+            label="Refresh Prices"
+            activeLabel="Refreshing..."
+          />
+        </>
       }
     >
       {!isPrimaryOwner && (
@@ -405,7 +448,12 @@ export default function PricingConsolePage() {
             const lowStockThreshold = eff.lowStockThreshold;
             const piecesSold = eff.piecesSold;
             const isLowStock = availableStock <= lowStockThreshold;
-            const effectiveDemand = isLowStock ? 'HIGH' : config.currentDemandState || 'NORMAL';
+            const effectiveDemand =
+              eff.needsSetup || liveAnalyticsStopped
+                ? 'PAUSED'
+                : isLowStock
+                  ? 'HIGH'
+                  : config.currentDemandState || 'NORMAL';
             const color = getBeverageColor(product.name, idx);
 
             const span = Math.max(product.maxPrice - product.minPrice, 1);
@@ -429,10 +477,14 @@ export default function PricingConsolePage() {
                         <h3 className="text-lg font-extrabold text-[#1E1B4B]">{product.name}</h3>
                         <span
                           className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
-                            DEMAND_BADGE[effectiveDemand] || DEMAND_BADGE.NORMAL
+                            effectiveDemand === 'PAUSED'
+                              ? 'bg-amber-50 text-amber-800 border-amber-200'
+                              : DEMAND_BADGE[effectiveDemand] || DEMAND_BADGE.NORMAL
                           }`}
                         >
-                          {formatDemandLabel(effectiveDemand)}
+                          {effectiveDemand === 'PAUSED'
+                            ? 'New Day (Paused)'
+                            : formatDemandLabel(effectiveDemand)}
                         </span>
                       </div>
                       <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-[#6B7280]">

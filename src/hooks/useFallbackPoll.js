@@ -2,16 +2,16 @@ import { useEffect } from 'react';
 import { useSocket } from './useSocket';
 
 /**
- * Poll periodically whenever real-time Socket.IO is unavailable (e.g. serverless deployments).
+ * Poll periodically when Socket.IO is offline, unless live analytics are stopped by the owner.
  */
 export const useFallbackPoll = (callback, intervalMs = 15000) => {
-  const { connected: socketConnected } = useSocket();
+  const { connected: socketConnected, liveAnalyticsStopped } = useSocket();
 
   useEffect(() => {
-    if (socketConnected) return undefined;
+    if (socketConnected || liveAnalyticsStopped) return undefined;
     const timer = setInterval(() => {
       callback();
     }, intervalMs);
     return () => clearInterval(timer);
-  }, [callback, intervalMs, socketConnected]);
+  }, [callback, intervalMs, socketConnected, liveAnalyticsStopped]);
 };

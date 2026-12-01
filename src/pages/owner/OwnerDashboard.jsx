@@ -8,6 +8,8 @@ import {
   Clock,
   IndianRupee,
   Package,
+  PauseCircle,
+  PlayCircle,
   ShoppingBag,
   SlidersHorizontal,
   TrendingUp,
@@ -40,7 +42,15 @@ const DEMAND_BADGE = {
 
 export default function OwnerDashboard() {
   const { isPrimaryOwner, refreshUser } = useAuth();
-  const { socket, connected: socketConnected, activityFeed } = useSocket();
+  const {
+    socket,
+    connected: socketConnected,
+    activityFeed,
+    liveAnalyticsStopped,
+    analyticsToggling,
+    stopLiveAnalytics,
+    startLiveAnalytics,
+  } = useSocket();
   const [analytics, setAnalytics] = useState(null);
   const [overview, setOverview] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -77,9 +87,9 @@ export default function OwnerDashboard() {
   }, [loadDashboard]);
   useFallbackPoll(pollDashboard, 15000);
 
-  // Live Socket.IO updates
+  // Live Socket.IO updates (skip when live analytics are stopped)
   useEffect(() => {
-    if (!socket) return undefined;
+    if (!socket || liveAnalyticsStopped) return undefined;
 
     const handlePriceUpdated = (payload) => {
       setOverview((prev) => {
@@ -168,7 +178,7 @@ export default function OwnerDashboard() {
       socket.off('newOrder', handleInventoryOrOrder);
       socket.off('orderStatusUpdated', handleInventoryOrOrder);
     };
-  }, [socket, loadDashboard]);
+  }, [socket, liveAnalyticsStopped, loadDashboard]);
 
   const summary = analytics?.summary || {};
   const rawProductPerformance = analytics?.productPerformance || [];
@@ -183,6 +193,7 @@ export default function OwnerDashboard() {
           ...p,
           effectivePiecesSold: eff.piecesSold,
           servingMl: eff.servingMl,
+          needsSetup: eff.needsSetup,
         };
       }),
     [rawProductPerformance]
@@ -202,10 +213,12 @@ export default function OwnerDashboard() {
     () => productPerformance.reduce((sum, p) => sum + (p.effectivePiecesSold || 0), 0),
     [productPerformance]
   );
-  const lowStockHighDemandProducts = useMemo(
-    () => productPerformance.filter((p) => p.isLowStock && p.status === 'active'),
-    [productPerformance]
-  );
+  const lowStockHighDemandProducts = useMemo(() => {
+    if (liveAnalyticsStopped) return [];
+    return productPerformance.filter(
+      (p) => p.isLowStock && !p.needsSetup && p.status === 'active'
+    );
+  }, [productPerformance, liveAnalyticsStopped]);
 
   // Merge live socket activity feed with initial recentMovements from overview
   const combinedFeed = useMemo(() => {
@@ -227,6 +240,37 @@ export default function OwnerDashboard() {
       description="See today's cash collected, juice sold (250 ml servings), drink prices, and customer orders in one simple place."
       actions={
         <>
+          {isPrimaryOwner && (
+            <button
+              type="button"
+              disabled={analyticsToggling}
+              onClick={async () => {
+                if (liveAnalyticsStopped) {
+                  await startLiveAnalytics();
+                } else {
+                  await stopLiveAnalytics({ resetPricesToInitial: true });
+                }
+                await loadDashboard({ silent: true });
+              }}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border shadow-sm transition-colors cursor-pointer disabled:opacity-50 ${
+                liveAnalyticsStopped
+                  ? 'bg-[#22C55E] border-[#22C55E] text-white hover:brightness-95'
+                  : 'bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100'
+              }`}
+            >
+              {liveAnalyticsStopped ? (
+                <>
+                  <PlayCircle className="h-3.5 w-3.5" />
+                  <span>{analyticsToggling ? 'Starting...' : 'Start Live Analytics'}</span>
+                </>
+              ) : (
+                <>
+                  <PauseCircle className="h-3.5 w-3.5" />
+                  <span>{analyticsToggling ? 'Stopping...' : 'Stop Live Analytics'}</span>
+                </>
+              )}
+            </button>
+          )}
           <Link
             to="/owner/price-manipulation"
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] text-white text-xs font-bold shadow-sm hover:brightness-95 transition-all"
@@ -249,6 +293,39 @@ export default function OwnerDashboard() {
       }
     >
       {!isPrimaryOwner && <ViewOnlyBanner />}
+
+      {liveAnalyticsStopped && (
+        <div className="mb-5 rounded-2xl bg-[#F3EEFF] border border-[#6D3FE0]/25 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <div className="h-9 w-9 rounded-xl bg-[#6D3FE0] text-white flex items-center justify-center shrink-0">
+              <PauseCircle className="h-5 w-5" />
+            </div>
+            <div>
+              <p className="text-sm font-bold text-[#1E1B4B]">
+                Live Analytics Stopped — New Day Setup Mode
+              </p>
+              <p className="text-xs text-[#6B7280] mt-0.5">
+                Prices stay steady at their starting rate while you fill initial juice Litres.
+                Click <strong>Start Live Analytics</strong> when your shop is ready for customers.
+              </p>
+            </div>
+          </div>
+          {isPrimaryOwner && (
+            <button
+              type="button"
+              disabled={analyticsToggling}
+              onClick={async () => {
+                await startLiveAnalytics();
+                await loadDashboard({ silent: true });
+              }}
+              className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#22C55E] hover:brightness-95 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+            >
+              <PlayCircle className="h-3.5 w-3.5" />
+              <span>{analyticsToggling ? 'Starting...' : 'Start Live Analytics'}</span>
+            </button>
+          )}
+        </div>
+      )}
 
       {error && (
         <div className="mb-5 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-xs font-semibold text-red-700">
@@ -388,10 +465,18 @@ export default function OwnerDashboard() {
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#F3EEFF] text-[#6D3FE0]">
                   <span
                     className={`h-1.5 w-1.5 rounded-full ${
-                      socketConnected ? 'bg-[#22C55E] animate-pulse' : 'bg-amber-500'
+                      liveAnalyticsStopped
+                        ? 'bg-amber-500'
+                        : socketConnected
+                          ? 'bg-[#22C55E] animate-pulse'
+                          : 'bg-amber-500'
                     }`}
                   />
-                  {socketConnected ? 'Live' : 'Auto Refresh'}
+                  {liveAnalyticsStopped
+                    ? 'Analytics Stopped'
+                    : socketConnected
+                      ? 'Live'
+                      : 'Auto Refresh'}
                 </span>
               </div>
 
@@ -524,10 +609,14 @@ export default function OwnerDashboard() {
                       <td className="py-3 px-3">
                         <span
                           className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold border ${
-                            DEMAND_BADGE[item.demandState] || DEMAND_BADGE.NORMAL
+                            item.needsSetup || liveAnalyticsStopped
+                              ? 'bg-amber-50 text-amber-800 border-amber-200'
+                              : DEMAND_BADGE[item.demandState] || DEMAND_BADGE.NORMAL
                           }`}
                         >
-                          {formatDemandLabel(item.demandState)}
+                          {item.needsSetup || liveAnalyticsStopped
+                            ? 'New Day (Paused)'
+                            : formatDemandLabel(item.demandState)}
                         </span>
                       </td>
                       <td className="py-3 px-3 font-mono font-semibold">

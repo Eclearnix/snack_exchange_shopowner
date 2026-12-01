@@ -281,3 +281,31 @@ export const formatPlainReason = (text) => {
     .replace(/high\s+demand/gi, 'fast sales')
     .replace(/evaluated?/gi, 'checked');
 };
+
+const ANALYTICS_STOPPED_STORAGE_KEY = 'snack_exchange_analytics_stopped_v1';
+const PAUSED_PRICING_RULES_STORAGE_KEY = 'snack_exchange_paused_pricing_rules_v1';
+
+export const getLiveAnalyticsStopped = () => {
+  try {
+    if (typeof window === 'undefined') return false;
+    return window.localStorage.getItem(ANALYTICS_STOPPED_STORAGE_KEY) === 'true';
+  } catch {
+    return false;
+  }
+};
+
+export const saveLiveAnalyticsStopped = (stopped) => {
+  try {
+    if (typeof window === 'undefined') return;
+    window.localStorage.setItem(ANALYTICS_STOPPED_STORAGE_KEY, stopped ? 'true' : 'false');
+  } catch {
+    // Ignore storage quota errors
+  }
+};
+
+export const getPausedPricingRules = () => readJsonStorage(PAUSED_PRICING_RULES_STORAGE_KEY);
+
+export const savePausedPricingRules = (rulesMap) =>
+  writeJsonStorage(PAUSED_PRICING_RULES_STORAGE_KEY, rulesMap || {});
+
+export const clearPausedPricingRules = () => writeJsonStorage(PAUSED_PRICING_RULES_STORAGE_KEY, {});

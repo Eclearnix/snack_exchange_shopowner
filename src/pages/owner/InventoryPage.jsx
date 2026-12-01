@@ -7,6 +7,8 @@ import {
   Flame,
   History,
   PackagePlus,
+  PauseCircle,
+  PlayCircle,
   RotateCcw,
   Sliders,
   Sparkles,
@@ -26,6 +28,7 @@ import {
   stockInProduct,
   updateProductInventory,
 } from '../../services/inventory.service';
+import { getOwnerPricing, triggerPriceBreak } from '../../services/pricing.service';
 import {
   applyDropBaseline,
   formatINR,
@@ -39,7 +42,13 @@ import {
 
 export default function InventoryPage() {
   const { isPrimaryOwner, refreshUser } = useAuth();
-  const { socket } = useSocket();
+  const {
+    socket,
+    liveAnalyticsStopped,
+    analyticsToggling,
+    stopLiveAnalytics,
+    startLiveAnalytics,
+  } = useSocket();
   const [summary, setSummary] = useState(null);
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -222,6 +231,36 @@ export default function InventoryPage() {
     }));
   };
 
+  // Restore starting prices cleanly whenever tank Drop / fresh refill happens
+  const restoreStartingPrices = useCallback(async (productIds) => {
+    try {
+      const res = await getOwnerPricing();
+      const entries = res.data?.items || [];
+      const idSet = new Set(productIds.map((id) => String(id)));
+      await Promise.all(
+        entries
+          .filter((entry) => entry.product?._id && idSet.has(String(entry.product._id)))
+          .map(async (entry) => {
+            const cfg = entry.config || {};
+            const minP = Number(cfg.minPrice ?? entry.product.minPrice ?? 1);
+            const maxP = Number(cfg.maxPrice ?? entry.product.maxPrice ?? minP);
+            const startPrice = Math.min(maxP, Math.max(minP, Number(cfg.initialPrice ?? minP)));
+            if (
+              cfg.manualPriceBreak !== false &&
+              Number(entry.product.currentPrice) !== startPrice
+            ) {
+              await triggerPriceBreak(entry.product._id, {
+                targetPrice: startPrice,
+                reason: 'New day starting price',
+              }).catch(() => null);
+            }
+          })
+      );
+    } catch {
+      // Ignore if pricing endpoint temporarily unavailable
+    }
+  }, []);
+
   const handleSaveFreshSetup = async (e, row) => {
     e.preventDefault();
     const pid = row.pid;
@@ -287,6 +326,9 @@ export default function InventoryPage() {
         });
       }
 
+      // Ensure new-day starting price is not inflated by prior empty-tank high demand
+      await restoreStartingPrices([pid]);
+
       markDropSetupComplete(pid, { servingMl, tankLitres });
       setFreshSetup((prev) => {
         const next = { ...prev };
@@ -294,7 +336,7 @@ export default function InventoryPage() {
         return next;
       });
       notify(
-        `${row.product.name} saved: ${tankLitres} L tank, ${servingMl} ml per customer, ${formatVolume(startServings, servingMl)} ready.`
+        `${row.product.name} saved: ${tankLitres} L tank, ${servingMl} ml per customer, ${formatVolume(startServings, servingMl)} ready at starting price.`
       );
       await loadInventory({ silent: true });
     } catch (err) {
@@ -361,6 +403,11 @@ export default function InventoryPage() {
     setError('');
     try {
       if (confirmDialog.kind === 'drop') {
+        // Auto-stop live analytics first so dropping stock doesn't trigger continuous surge hikes
+        if (!liveAnalyticsStopped) {
+          await stopLiveAnalytics({ resetPricesToInitial: false });
+        }
+
         if (confirmDialog.mode === 'all') {
           await Promise.all(
             viewItems.map(async (row) => {
@@ -368,16 +415,17 @@ export default function InventoryPage() {
                 action: 'adjust',
                 availableStock: 0,
                 lowStockThreshold: 0,
-                reason: 'Drop — cleared juice readings to enter fresh',
+                reason: 'Drop — new day setup starting from 0 L',
               });
               markProductDropped(row.pid, row.inv);
             })
           );
+          await restoreStartingPrices(viewItems.map((r) => r.pid));
           setRefillLitres({});
           setStockInReason({});
           setFreshSetup({});
           notify(
-            'Drop complete! All juice readings and Litres are cleared. Only your drinks remain — enter volume & Litres from the start.'
+            'Drop complete & Live Analytics stopped! Fill your new-day Litres without price spikes, then click Start Live Analytics when ready.'
           );
         } else {
           const { row } = confirmDialog;
@@ -385,9 +433,10 @@ export default function InventoryPage() {
             action: 'adjust',
             availableStock: 0,
             lowStockThreshold: 0,
-            reason: 'Drop — cleared juice readings to enter fresh',
+            reason: 'Drop — new day setup starting from 0 L',
           });
           markProductDropped(row.pid, row.inv);
+          await restoreStartingPrices([row.pid]);
           setRefillLitres((prev) => ({ ...prev, [row.pid]: '' }));
           setStockInReason((prev) => ({ ...prev, [row.pid]: '' }));
           setFreshSetup((prev) => {
@@ -396,10 +445,13 @@ export default function InventoryPage() {
             return next;
           });
           notify(
-            `Drop complete for ${row.product.name}! Readings and Litres cleared — enter volume & Litres from start.`
+            `Drop complete for ${row.product.name} & Live Analytics stopped! Enter volume & Litres from start.`
           );
         }
       } else if (confirmDialog.kind === 'reset') {
+        if (!liveAnalyticsStopped) {
+          await stopLiveAnalytics({ resetPricesToInitial: false });
+        }
         if (confirmDialog.mode === 'all') {
           const nonZeroRows = viewItems.filter((r) => r.effective.availableStock > 0);
           await Promise.all(
@@ -407,27 +459,29 @@ export default function InventoryPage() {
               updateProductInventory(row.pid, {
                 action: 'adjust',
                 availableStock: 0,
-                reason: 'All juice tanks reset to 0 L to start fresh refill',
+                reason: 'All juice tanks reset to 0 L for fresh refill',
               })
             )
           );
+          await restoreStartingPrices(nonZeroRows.map((r) => r.pid));
           const nextTypes = {};
           for (const row of viewItems) nextTypes[row.pid] = 'INITIAL_STOCK';
           setStockInType((prev) => ({ ...prev, ...nextTypes }));
           setRefillLitres({});
           setStockInReason({});
-          notify('All juice tanks restarted at 0 L. Ready to add juice from 0 L.');
+          notify('All tanks restarted at 0 L & prices kept steady.');
         } else {
           const { row } = confirmDialog;
           await updateProductInventory(row.pid, {
             action: 'adjust',
             availableStock: 0,
-            reason: 'Tank reset to 0 L to start fresh refill',
+            reason: 'Tank reset to 0 L for fresh refill',
           });
+          await restoreStartingPrices([row.pid]);
           setStockInType((prev) => ({ ...prev, [row.pid]: 'INITIAL_STOCK' }));
           setRefillLitres((prev) => ({ ...prev, [row.pid]: '' }));
           setStockInReason((prev) => ({ ...prev, [row.pid]: '' }));
-          notify(`${row.product.name} restarted at 0 L. Add fresh juice from 0 L below.`);
+          notify(`${row.product.name} restarted at 0 L & price kept steady.`);
         }
       }
 
@@ -451,6 +505,41 @@ export default function InventoryPage() {
       description="Manage juice Litres and customer serving size (ml). Use Drop anytime to clear all readings and start entering volume and Litres fresh."
       actions={
         <>
+          {isPrimaryOwner && (
+            <button
+              type="button"
+              disabled={submitting || analyticsToggling}
+              onClick={async () => {
+                if (liveAnalyticsStopped) {
+                  await startLiveAnalytics();
+                  notify('Live Analytics started again — automatic price updates are now active.');
+                } else {
+                  await stopLiveAnalytics({ resetPricesToInitial: true });
+                  notify(
+                    'Live Analytics stopped — prices stay at starting rate while you set up new-day Litres.'
+                  );
+                }
+                await loadInventory({ silent: true });
+              }}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border shadow-sm transition-colors cursor-pointer disabled:opacity-50 ${
+                liveAnalyticsStopped
+                  ? 'bg-[#22C55E] border-[#22C55E] text-white hover:brightness-95'
+                  : 'bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100'
+              }`}
+            >
+              {liveAnalyticsStopped ? (
+                <>
+                  <PlayCircle className="h-3.5 w-3.5" />
+                  <span>{analyticsToggling ? 'Starting...' : 'Start Live Analytics'}</span>
+                </>
+              ) : (
+                <>
+                  <PauseCircle className="h-3.5 w-3.5" />
+                  <span>{analyticsToggling ? 'Stopping...' : 'Stop Live Analytics'}</span>
+                </>
+              )}
+            </button>
+          )}
           {isPrimaryOwner && viewItems.length > 0 && (
             <>
               <button

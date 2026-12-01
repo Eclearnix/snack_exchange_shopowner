@@ -1,7 +1,20 @@
-import { createContext, useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  createContext,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { io } from 'socket.io-client';
 import { useAuth } from '../hooks/useAuth';
 import {
+  getOwnerPricing,
+  triggerPriceBreak,
+  updateOwnerPricingConfig,
+} from '../services/pricing.service';
+import {
+  clearPausedPricingRules,
   formatDemandLabel,
   formatINR,
   formatOrderStatusLabel,
@@ -9,6 +22,10 @@ import {
   formatPriceChangeLabel,
   formatVolume,
   getJuiceSpec,
+  getLiveAnalyticsStopped,
+  getPausedPricingRules,
+  saveLiveAnalyticsStopped,
+  savePausedPricingRules,
 } from '../utils/format';
 
 export const SocketContext = createContext(null);
@@ -25,12 +42,26 @@ const resolveSocketUrl = () => {
   return 'http://localhost:5000';
 };
 
+const clampStartingPrice = (product, config) => {
+  const minP = Number(config?.minPrice ?? product?.minPrice ?? 1);
+  const maxP = Number(config?.maxPrice ?? product?.maxPrice ?? minP);
+  const raw = Number(config?.initialPrice ?? minP);
+  return Math.min(maxP, Math.max(minP, raw));
+};
+
 export function SocketProvider({ children }) {
-  const { token, isAuthenticated, refreshUser } = useAuth();
+  const { token, isAuthenticated, isPrimaryOwner, refreshUser } = useAuth();
   const [socket, setSocket] = useState(null);
   const [connected, setConnected] = useState(false);
   const [activityFeed, setActivityFeed] = useState([]);
   const [newOrderCount, setNewOrderCount] = useState(0);
+  const [liveAnalyticsStopped, setLiveAnalyticsStopped] = useState(() => getLiveAnalyticsStopped());
+  const [analyticsToggling, setAnalyticsToggling] = useState(false);
+
+  const analyticsStoppedRef = useRef(liveAnalyticsStopped);
+  useEffect(() => {
+    analyticsStoppedRef.current = liveAnalyticsStopped;
+  }, [liveAnalyticsStopped]);
 
   const pushActivity = useCallback((item) => {
     setActivityFeed((prev) => [item, ...prev].slice(0, 30));
@@ -40,25 +71,135 @@ export function SocketProvider({ children }) {
     setNewOrderCount(0);
   }, []);
 
+  const stopLiveAnalytics = useCallback(
+    async ({ resetPricesToInitial = true } = {}) => {
+      setAnalyticsToggling(true);
+      try {
+        if (isPrimaryOwner) {
+          const res = await getOwnerPricing();
+          const list = res.data?.items || [];
+          const existingPaused = getPausedPricingRules();
+          const nextPaused = { ...existingPaused };
+
+          await Promise.all(
+            list.map(async (entry) => {
+              const pid = entry.product?._id;
+              const cfg = entry.config || {};
+              if (!pid) return;
+
+              // Save original rules only if not already holding a paused override
+              if (!nextPaused[pid] && Number(cfg.salesThreshold) < 90000) {
+                nextPaused[pid] = {
+                  continuousPurchaseEnabled: cfg.continuousPurchaseEnabled ?? true,
+                  salesThreshold: cfg.salesThreshold ?? 10,
+                  lowDemandThreshold: cfg.lowDemandThreshold ?? 2,
+                  cooldownMinutes: cfg.cooldownMinutes ?? 5,
+                  autoPriceBreak: Boolean(cfg.autoPriceBreak),
+                };
+              }
+
+              await updateOwnerPricingConfig(pid, {
+                continuousPurchaseEnabled: false,
+                salesThreshold: 99999,
+                lowDemandThreshold: 0,
+                cooldownMinutes: 1440,
+                autoPriceBreak: false,
+              });
+
+              if (resetPricesToInitial) {
+                const startPrice = clampStartingPrice(entry.product, cfg);
+                if (
+                  cfg.manualPriceBreak !== false &&
+                  Number(entry.product?.currentPrice) !== startPrice
+                ) {
+                  await triggerPriceBreak(pid, {
+                    targetPrice: startPrice,
+                    reason: 'New day starting price (live analytics stopped)',
+                  }).catch(() => null);
+                }
+              }
+            })
+          );
+
+          savePausedPricingRules(nextPaused);
+        }
+
+        saveLiveAnalyticsStopped(true);
+        analyticsStoppedRef.current = true;
+        setLiveAnalyticsStopped(true);
+        setActivityFeed([]);
+      } finally {
+        setAnalyticsToggling(false);
+      }
+    },
+    [isPrimaryOwner]
+  );
+
+  const startLiveAnalytics = useCallback(async () => {
+    setAnalyticsToggling(true);
+    try {
+      if (isPrimaryOwner) {
+        const res = await getOwnerPricing();
+        const list = res.data?.items || [];
+        const savedMap = getPausedPricingRules();
+
+        await Promise.all(
+          list.map(async (entry) => {
+            const pid = entry.product?._id;
+            const cfg = entry.config || {};
+            if (!pid) return;
+
+            const saved = savedMap[pid];
+            const restoredSalesThreshold =
+              saved?.salesThreshold && saved.salesThreshold < 90000
+                ? saved.salesThreshold
+                : Number(cfg.salesThreshold) < 90000
+                  ? cfg.salesThreshold
+                  : 10;
+            const restoredLowDemand =
+              saved?.lowDemandThreshold !== undefined
+                ? saved.lowDemandThreshold
+                : cfg.lowDemandThreshold < restoredSalesThreshold
+                  ? cfg.lowDemandThreshold
+                  : 2;
+
+            await updateOwnerPricingConfig(pid, {
+              continuousPurchaseEnabled: saved?.continuousPurchaseEnabled ?? true,
+              salesThreshold: restoredSalesThreshold,
+              lowDemandThreshold: restoredLowDemand,
+              cooldownMinutes: saved?.cooldownMinutes ?? 5,
+              autoPriceBreak: saved?.autoPriceBreak ?? false,
+            });
+          })
+        );
+
+        clearPausedPricingRules();
+      }
+
+      saveLiveAnalyticsStopped(false);
+      analyticsStoppedRef.current = false;
+      setLiveAnalyticsStopped(false);
+    } finally {
+      setAnalyticsToggling(false);
+    }
+  }, [isPrimaryOwner]);
+
   useEffect(() => {
     if (!isAuthenticated || !token) {
-      setSocket(null);
       setConnected(false);
+      setSocket(null);
       return undefined;
     }
 
-    const socketUrl = resolveSocketUrl();
-    const client = io(socketUrl, {
+    const client = io(resolveSocketUrl(), {
       auth: { token },
       transports: ['websocket', 'polling'],
-      reconnection: true,
       reconnectionAttempts: Infinity,
       reconnectionDelay: 1500,
     });
 
     client.on('connect', () => {
       setConnected(true);
-      refreshUser();
     });
 
     client.on('disconnect', () => {
@@ -70,6 +211,7 @@ export function SocketProvider({ children }) {
     });
 
     client.on('priceUpdated', (payload) => {
+      if (analyticsStoppedRef.current) return;
       pushActivity({
         id: `price-${payload.productId}-${Date.now()}`,
         kind: 'price',
@@ -82,6 +224,7 @@ export function SocketProvider({ children }) {
     });
 
     client.on('priceBreakTriggered', (payload) => {
+      if (analyticsStoppedRef.current) return;
       pushActivity({
         id: `break-${payload.productId}-${Date.now()}`,
         kind: 'priceBreak',
@@ -94,6 +237,7 @@ export function SocketProvider({ children }) {
     });
 
     client.on('demandUpdated', (payload) => {
+      if (analyticsStoppedRef.current) return;
       const stepMl = getJuiceSpec(payload.productId).servingMl;
       pushActivity({
         id: `demand-${payload.productId}-${Date.now()}`,
@@ -105,6 +249,7 @@ export function SocketProvider({ children }) {
     });
 
     client.on('inventoryUpdated', (payload) => {
+      if (analyticsStoppedRef.current) return;
       const stepMl = getJuiceSpec(payload.productId).servingMl;
       const label = payload.isOutOfStock
         ? 'Tank Empty! (Selling Fast)'
@@ -123,6 +268,7 @@ export function SocketProvider({ children }) {
     client.on('newOrder', ({ order }) => {
       if (!order) return;
       setNewOrderCount((c) => c + 1);
+      if (analyticsStoppedRef.current) return;
       pushActivity({
         id: `order-${order._id}-${Date.now()}`,
         kind: 'order',
@@ -133,6 +279,7 @@ export function SocketProvider({ children }) {
     });
 
     client.on('orderStatusUpdated', (payload) => {
+      if (analyticsStoppedRef.current) return;
       pushActivity({
         id: `order-status-${payload.orderId}-${Date.now()}`,
         kind: 'orderStatus',
@@ -165,12 +312,12 @@ export function SocketProvider({ children }) {
 
   // Keep owner role/permission state synced via fallback polling when Socket.IO is offline
   useEffect(() => {
-    if (!isAuthenticated || connected) return undefined;
+    if (!isAuthenticated || connected || liveAnalyticsStopped) return undefined;
     const rolePoll = setInterval(() => {
       refreshUser();
     }, 20000);
     return () => clearInterval(rolePoll);
-  }, [isAuthenticated, connected, refreshUser]);
+  }, [isAuthenticated, connected, liveAnalyticsStopped, refreshUser]);
 
   const value = useMemo(
     () => ({
@@ -179,8 +326,22 @@ export function SocketProvider({ children }) {
       activityFeed,
       newOrderCount,
       clearNewOrderCount,
+      liveAnalyticsStopped,
+      analyticsToggling,
+      stopLiveAnalytics,
+      startLiveAnalytics,
     }),
-    [socket, connected, activityFeed, newOrderCount, clearNewOrderCount]
+    [
+      socket,
+      connected,
+      activityFeed,
+      newOrderCount,
+      clearNewOrderCount,
+      liveAnalyticsStopped,
+      analyticsToggling,
+      stopLiveAnalytics,
+      startLiveAnalytics,
+    ]
   );
 
   return <SocketContext.Provider value={value}>{children}</SocketContext.Provider>;

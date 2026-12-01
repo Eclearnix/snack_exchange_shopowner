@@ -7,6 +7,8 @@ import {
   LayoutDashboard,
   LogOut,
   Package,
+  PauseCircle,
+  PlayCircle,
   SlidersHorizontal,
   UserCircle,
   Users,
@@ -28,7 +30,14 @@ const OWNER_NAV_LINKS = [
 
 export default function DashboardShell({ title, description, actions = null, children }) {
   const { user, isPrimaryOwner, logout } = useAuth();
-  const { connected: socketConnected, newOrderCount } = useSocket();
+  const {
+    connected: socketConnected,
+    newOrderCount,
+    liveAnalyticsStopped,
+    analyticsToggling,
+    stopLiveAnalytics,
+    startLiveAnalytics,
+  } = useSocket();
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -63,28 +72,71 @@ export default function DashboardShell({ title, description, actions = null, chi
               )}
             </div>
 
-            <span
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border whitespace-nowrap ${
-                socketConnected
-                  ? 'bg-[#F3EEFF] text-[#6D3FE0] border-[#6D3FE0]/25'
-                  : 'bg-amber-50 text-amber-700 border-amber-200'
-              }`}
-              title={
-                socketConnected
-                  ? 'Prices, stock, and orders update live right away'
-                  : 'Checks for new prices and orders automatically every 15 seconds'
-              }
-            >
-              <Activity className="h-3.5 w-3.5 shrink-0" />
-              <span
-                className={`h-1.5 w-1.5 rounded-full shrink-0 ${
-                  socketConnected ? 'bg-[#22C55E] animate-pulse' : 'bg-amber-500'
+            {isPrimaryOwner ? (
+              <button
+                type="button"
+                disabled={analyticsToggling}
+                onClick={() =>
+                  liveAnalyticsStopped
+                    ? startLiveAnalytics()
+                    : stopLiveAnalytics({ resetPricesToInitial: true })
+                }
+                title={
+                  liveAnalyticsStopped
+                    ? 'Live auto-pricing is stopped. Click to start live analytics again.'
+                    : 'Click to stop live analytics and keep prices steady while setting new-day Litres'
+                }
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border whitespace-nowrap transition-colors cursor-pointer disabled:opacity-60 ${
+                  liveAnalyticsStopped
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-300 hover:bg-emerald-100'
+                    : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
                 }`}
-              />
-              <span className="hidden md:inline">
-                {socketConnected ? 'Live Updates' : 'Auto Refresh'}
+              >
+                {liveAnalyticsStopped ? (
+                  <>
+                    <PlayCircle className="h-3.5 w-3.5 shrink-0" />
+                    <span className="hidden md:inline">
+                      {analyticsToggling ? 'Starting...' : 'Start Live Analytics'}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <PauseCircle className="h-3.5 w-3.5 shrink-0" />
+                    <span className="hidden md:inline">
+                      {analyticsToggling ? 'Stopping...' : 'Stop Live Analytics'}
+                    </span>
+                  </>
+                )}
+              </button>
+            ) : (
+              <span
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border whitespace-nowrap ${
+                  liveAnalyticsStopped
+                    ? 'bg-amber-50 text-amber-700 border-amber-200'
+                    : socketConnected
+                      ? 'bg-[#F3EEFF] text-[#6D3FE0] border-[#6D3FE0]/25'
+                      : 'bg-amber-50 text-amber-700 border-amber-200'
+                }`}
+              >
+                <Activity className="h-3.5 w-3.5 shrink-0" />
+                <span
+                  className={`h-1.5 w-1.5 rounded-full shrink-0 ${
+                    liveAnalyticsStopped
+                      ? 'bg-amber-500'
+                      : socketConnected
+                        ? 'bg-[#22C55E] animate-pulse'
+                        : 'bg-amber-500'
+                  }`}
+                />
+                <span className="hidden md:inline">
+                  {liveAnalyticsStopped
+                    ? 'Analytics Stopped'
+                    : socketConnected
+                      ? 'Live Updates'
+                      : 'Auto Refresh'}
+                </span>
               </span>
-            </span>
+            )}
 
             <button
               type="button"
