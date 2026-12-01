@@ -23,7 +23,7 @@ import {
   updateOwnerProduct,
 } from '../../services/product.service';
 import { stockInProduct, updateProductInventory } from '../../services/inventory.service';
-import { formatINR } from '../../utils/format';
+import { applyDropBaseline, formatINR, formatVolume } from '../../utils/format';
 
 export default function ProductsManagerPage() {
   const { isPrimaryOwner, refreshUser } = useAuth();
@@ -159,7 +159,7 @@ export default function ProductsManagerPage() {
             productId: createdId,
             quantity: initialStock,
             type: 'INITIAL_STOCK',
-            reason: 'Opening stock added on product creation',
+            reason: 'Initial juice tank stock on drink creation',
           });
         }
       }
@@ -178,7 +178,9 @@ export default function ProductsManagerPage() {
       } else {
         await updateOwnerProduct(product._id, { status: 'active' });
       }
-      notify(`${product.name} marked as ${nextStatus}.`);
+      notify(
+        `${product.name} is now ${nextStatus === 'active' ? 'shown to customers' : 'hidden from customers'}.`
+      );
       await loadProducts({ silent: true });
     } catch (err) {
       setError(err.message);
@@ -189,8 +191,8 @@ export default function ProductsManagerPage() {
 
   return (
     <DashboardShell
-      title="Products & Catalogue Manager"
-      description="Create beverages, update descriptions, manage price floors/caps, and toggle active exchange listings."
+      title="My Drinks"
+      description="Add new drinks, update photos and prices, or hide drinks from customers."
       actions={
         <>
           {isPrimaryOwner && (
@@ -203,7 +205,7 @@ export default function ProductsManagerPage() {
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] text-white text-xs font-bold shadow-sm hover:brightness-95 cursor-pointer"
             >
               <Plus className="h-4 w-4" />
-              <span>Add Beverage</span>
+              <span>Add New Drink</span>
             </button>
           )}
           <RefreshButton
@@ -221,7 +223,7 @@ export default function ProductsManagerPage() {
       }
     >
       {!isPrimaryOwner && (
-        <ViewOnlyBanner message="Normal Owner (View-Only): Only the Primary Owner can add, edit, upload pictures for, or deactivate beverages." />
+        <ViewOnlyBanner message="View-Only Access: Only the Main Owner can add, edit, upload photos for, or hide drinks." />
       )}
       {feedback && (
         <div className="mb-4 flex items-center gap-2 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-2.5 text-xs font-semibold text-emerald-700">
@@ -244,24 +246,28 @@ export default function ProductsManagerPage() {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search beverages by name, category, or description..."
+            placeholder="Search drink name or type..."
             className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] pl-9 pr-3 text-xs text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0] focus:bg-white"
           />
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {['all', 'active', 'inactive'].map((st) => (
+          {[
+            { key: 'all', label: 'All' },
+            { key: 'active', label: 'Selling Now' },
+            { key: 'inactive', label: 'Hidden' },
+          ].map((st) => (
             <button
-              key={st}
+              key={st.key}
               type="button"
-              onClick={() => setStatusFilter(st)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize cursor-pointer border transition-colors ${
-                statusFilter === st
+              onClick={() => setStatusFilter(st.key)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border transition-colors ${
+                statusFilter === st.key
                   ? 'bg-[#F3EEFF] text-[#6D3FE0] border-[#6D3FE0]/30'
                   : 'bg-[#FAFAFC] text-[#6B7280] border-[#E5E7EB] hover:text-[#1E1B4B]'
               }`}
             >
-              {st}
+              {st.label}
             </button>
           ))}
 
@@ -304,8 +310,10 @@ export default function ProductsManagerPage() {
               Math.max(0, ((product.currentPrice - product.minPrice) / span) * 100)
             );
             const isActive = product.status === 'active';
-            const availableStock = product.stock?.availableStock ?? 0;
-            const piecesSold = product.stock?.piecesSold ?? 0;
+            const eff = applyDropBaseline(product._id, {
+              availableStock: product.stock?.availableStock ?? 0,
+              soldStock: product.stock?.piecesSold ?? 0,
+            });
 
             return (
               <div
@@ -334,7 +342,7 @@ export default function ProductsManagerPage() {
                           : 'bg-gray-100 text-[#6B7280] border-gray-200'
                       }`}
                     >
-                      {product.status}
+                      {isActive ? 'Selling Now' : 'Hidden'}
                     </span>
                   </div>
 
@@ -344,7 +352,7 @@ export default function ProductsManagerPage() {
 
                   <div className="mt-4 rounded-xl bg-white/85 backdrop-blur-[1px] border border-[#E5E7EB] p-3.5">
                     <div className="flex items-baseline justify-between">
-                      <span className="text-xs font-semibold text-[#6B7280]">Current Price</span>
+                      <span className="text-xs font-semibold text-[#6B7280]">Price Now</span>
                       <span className="text-lg font-extrabold font-mono text-[#1E1B4B]">
                         {formatINR(product.currentPrice)}
                       </span>
@@ -358,18 +366,25 @@ export default function ProductsManagerPage() {
                     </div>
 
                     <div className="mt-1.5 flex items-center justify-between text-[11px] font-mono text-[#6B7280]">
-                      <span>Min {formatINR(product.minPrice)}</span>
-                      <span>Max {formatINR(product.maxPrice)}</span>
+                      <span>Lowest {formatINR(product.minPrice)}</span>
+                      <span>Highest {formatINR(product.maxPrice)}</span>
                     </div>
 
                     <div className="mt-3 pt-2.5 border-t border-[#E5E7EB] flex items-center justify-between text-[11px]">
                       <span className="text-[#6B7280]">
-                        Available:{' '}
-                        <strong className="font-mono text-[#1E1B4B]">{availableStock}</strong>
+                        Juice Left:{' '}
+                        <strong className="font-mono text-[#1E1B4B]">
+                          {formatVolume(eff.availableStock, eff.servingMl)}
+                        </strong>
                       </span>
                       <span className="text-[#6B7280]">
-                        Pieces Sold:{' '}
-                        <strong className="font-mono text-[#1E1B4B]">{piecesSold}</strong>
+                        Served:{' '}
+                        <strong className="font-mono text-[#1E1B4B]">
+                          {formatVolume(eff.piecesSold, eff.servingMl)}
+                        </strong>{' '}
+                        <span className="text-[10px]">
+                          ({eff.piecesSold} × {eff.servingMl} ml)
+                        </span>
                       </span>
                     </div>
                   </div>
@@ -386,7 +401,7 @@ export default function ProductsManagerPage() {
                       className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#F3EEFF] hover:bg-[#6D3FE0] text-[#6D3FE0] hover:text-white text-xs font-bold transition-colors cursor-pointer"
                     >
                       <Edit3 className="h-3.5 w-3.5" />
-                      <span>Edit Product</span>
+                      <span>Edit Drink</span>
                     </button>
 
                     <button
@@ -402,12 +417,12 @@ export default function ProductsManagerPage() {
                       {isActive ? (
                         <>
                           <Archive className="h-3.5 w-3.5" />
-                          <span>Deactivate</span>
+                          <span>Hide</span>
                         </>
                       ) : (
                         <>
                           <Power className="h-3.5 w-3.5" />
-                          <span>Activate</span>
+                          <span>Show</span>
                         </>
                       )}
                     </button>

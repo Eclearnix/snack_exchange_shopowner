@@ -1,5 +1,5 @@
 import { Area, AreaChart, ResponsiveContainer, Tooltip, YAxis } from 'recharts';
-import { formatINR, formatShortTime } from '../../utils/format';
+import { formatINR, formatPriceChangeLabel, formatShortTime } from '../../utils/format';
 
 function SparkTooltip({ active, payload }) {
   if (!active || !payload?.length) return null;
@@ -7,7 +7,9 @@ function SparkTooltip({ active, payload }) {
   return (
     <div className="rounded-lg bg-white border border-[#E5E7EB] px-2.5 py-1.5 shadow-md text-[11px] text-[#1E1B4B]">
       <p className="font-mono font-bold">{formatINR(pt.newPrice)}</p>
-      <p className="text-[#6B7280]">{pt.changeType} • {formatShortTime(pt.createdAt)}</p>
+      <p className="text-[#6B7280]">
+        {formatPriceChangeLabel(pt.changeType)} • {formatShortTime(pt.createdAt)}
+      </p>
     </div>
   );
 }

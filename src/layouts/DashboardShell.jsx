@@ -17,13 +17,13 @@ import { useAuth } from '../hooks/useAuth';
 import { useSocket } from '../hooks/useSocket';
 
 const OWNER_NAV_LINKS = [
-  { label: 'Dashboard', to: '/owner/dashboard', icon: LayoutDashboard },
-  { label: 'Products', to: '/owner/products', icon: Package },
-  { label: 'Pricing & Breaks', to: '/owner/pricing', icon: SlidersHorizontal },
-  { label: 'Inventory', to: '/owner/inventory', icon: Boxes },
+  { label: 'Shop Home', to: '/owner/dashboard', icon: LayoutDashboard },
+  { label: 'Drinks', to: '/owner/products', icon: Package },
+  { label: 'Price & Trigger Manipulation', to: '/owner/price-manipulation', icon: SlidersHorizontal },
+  { label: 'Juice Stock', to: '/owner/inventory', icon: Boxes },
   { label: 'Orders', to: '/owner/orders', icon: ClipboardList, showOrderBadge: true },
-  { label: 'Team & Invites', to: '/owner/team', icon: Users },
-  { label: 'Profile', to: '/owner/profile', icon: UserCircle },
+  { label: 'Helpers & Access', to: '/owner/team', icon: Users },
+  { label: 'My Profile', to: '/owner/profile', icon: UserCircle },
 ];
 
 export default function DashboardShell({ title, description, actions = null, children }) {
@@ -53,12 +53,12 @@ export default function DashboardShell({ title, description, actions = null, chi
               {isPrimaryOwner ? (
                 <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-md bg-[#6D3FE0] text-white whitespace-nowrap">
                   <Crown className="h-3 w-3" />
-                  Primary Owner
+                  Main Owner
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">
                   <Eye className="h-3 w-3" />
-                  Normal • View Only
+                  View Only
                 </span>
               )}
             </div>
@@ -71,8 +71,8 @@ export default function DashboardShell({ title, description, actions = null, chi
               }`}
               title={
                 socketConnected
-                  ? 'Connected to real-time Socket.IO rooms (owner:shop & market:public)'
-                  : 'Socket.IO offline — automatic 15s fallback sync active'
+                  ? 'Prices, stock, and orders update live right away'
+                  : 'Checks for new prices and orders automatically every 15 seconds'
               }
             >
               <Activity className="h-3.5 w-3.5 shrink-0" />
@@ -82,7 +82,7 @@ export default function DashboardShell({ title, description, actions = null, chi
                 }`}
               />
               <span className="hidden md:inline">
-                {socketConnected ? 'Live Sync' : 'Auto-Sync'}
+                {socketConnected ? 'Live Updates' : 'Auto Refresh'}
               </span>
             </span>
 

@@ -134,8 +134,7 @@ export default function TeamAccessPage() {
         notify(res.message);
       } else {
         setError(
-          res.data.emailNotice ||
-            'Invitation created, but SMTP email was not delivered. Configure GMAIL_USER and GMAIL_APP_PASSWORD in server/.env.'
+          'Invite created! Automatic email is not turned on right now — click "Copy Invite Link" or "Open in Gmail" below to share it.'
         );
       }
       setLatestInviteLink({
@@ -218,8 +217,8 @@ export default function TeamAccessPage() {
 
   return (
     <DashboardShell
-      title="Shop Owner Team & Gmail Invites"
-      description="Invite new Shop Owners via Gmail, manage accepted access, and toggle Primary Owner control."
+      title="Helpers & Access"
+      description="Invite another person by Gmail to see your shop, or hand over Main Owner control."
       actions={
         <RefreshButton
           refreshing={refreshing}
@@ -229,7 +228,7 @@ export default function TeamAccessPage() {
               refreshUser(),
             ]);
           }}
-          label="Refresh Team"
+          label="Refresh List"
           activeLabel="Refreshing..."
         />
       }
@@ -238,13 +237,11 @@ export default function TeamAccessPage() {
         <div className="mb-5 rounded-2xl bg-amber-50 border border-amber-200 p-4 flex items-start gap-3">
           <Eye className="h-5 w-5 text-amber-700 shrink-0 mt-0.5" />
           <div>
-            <p className="text-sm font-bold text-amber-950">
-              Normal Owner (View-Only Mode)
-            </p>
+            <p className="text-sm font-bold text-amber-950">View-Only Access</p>
             <p className="text-xs text-amber-800 mt-0.5">
-              You can view dashboards, analytics, inventory, pricing, and team members. Only the{' '}
-              <strong>Primary Owner</strong> can invite new owners, toggle Primary Owner control, or
-              manipulate products, pricing, and stock.
+              You can check shop numbers, juice stock, prices, and orders. Only the{' '}
+              <strong>Main Owner</strong> can invite helpers, switch Main Owner control, or change
+              drinks, prices, and stock.
             </p>
           </div>
         </div>
@@ -265,17 +262,17 @@ export default function TeamAccessPage() {
       )}
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-        {/* Send Gmail Invitation Card (Primary Owner Only) */}
+        {/* Invite Helper Card */}
         <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm space-y-4">
           <div className="flex items-center gap-2 border-b border-[#E5E7EB] pb-3">
             <UserPlus className="h-4 w-4 text-[#6D3FE0]" />
-            <h2 className="text-base font-bold text-[#1E1B4B]">Invite New Owner via Gmail</h2>
+            <h2 className="text-base font-bold text-[#1E1B4B]">Invite Partner via Gmail</h2>
           </div>
 
           <p className="text-xs text-[#6B7280] leading-relaxed">
-            Initially only <strong className="font-mono text-[#1E1B4B]">{primaryOwnerEmail}</strong>{' '}
-            is authorized. Send a Gmail invitation to allow another person to accept and sign in as
-            a Normal Owner.
+            Right now <strong className="font-mono text-[#1E1B4B]">{primaryOwnerEmail}</strong> is
+            the starting owner. Send an invite to let another person sign in with their Gmail and
+            help watch the shop.
           </p>
 
           <div
@@ -287,16 +284,13 @@ export default function TeamAccessPage() {
           >
             {smtpConfigured ? (
               <span>
-                <strong>Gmail SMTP Connected:</strong> Sending invites automatically from{' '}
+                <strong>Auto Email Ready:</strong> Invites are emailed from{' '}
                 <span className="font-mono font-bold">{smtpSender}</span>.
               </span>
             ) : (
               <span>
-                <strong>Gmail SMTP Not Configured:</strong> Set{' '}
-                <code className="font-mono">GMAIL_USER</code> and{' '}
-                <code className="font-mono">GMAIL_APP_PASSWORD</code> in{' '}
-                <code className="font-mono">server/.env</code> and restart the backend server to
-                deliver invite emails automatically.
+                <strong>Send Link Yourself:</strong> After clicking Invite, copy the link or click{' '}
+                <strong>Open in Gmail</strong> to share it.
               </span>
             )}
           </div>
@@ -384,18 +378,18 @@ export default function TeamAccessPage() {
           )}
         </div>
 
-        {/* Authorized Shop Owners & Primary Owner Toggle */}
+        {/* Authorized Shop Owners & Main Owner Switch */}
         <div className="xl:col-span-2 space-y-6">
           <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E7EB] pb-3">
               <div className="flex items-center gap-2">
                 <Crown className="h-4 w-4 text-[#6D3FE0]" />
                 <h2 className="text-base font-bold text-[#1E1B4B]">
-                  Authorized Shop Owners ({owners.length})
+                  Shop Owners ({owners.length})
                 </h2>
               </div>
               <span className="text-[11px] text-[#6B7280]">
-                Toggle Primary Owner between old and new owners
+                Switch who has Main Owner control
               </span>
             </div>
 
@@ -433,12 +427,12 @@ export default function TeamAccessPage() {
                           {ownerIsPrimary ? (
                             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#6D3FE0] text-white">
                               <Crown className="h-3 w-3" />
-                              Primary Owner (Full Product &amp; Pricing Control)
+                              Main Owner (Full Control)
                             </span>
                           ) : (
                             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
                               <Eye className="h-3 w-3" />
-                              Normal Owner (View-Only)
+                              Partner (View Only)
                             </span>
                           )}
                         </div>
@@ -454,7 +448,7 @@ export default function TeamAccessPage() {
                         >
                           <Crown className="h-3.5 w-3.5" />
                           <span>
-                            {busyId === owner._id ? 'Assigning...' : 'Assign as Primary Owner'}
+                            {busyId === owner._id ? 'Switching...' : 'Make Main Owner'}
                           </span>
                         </button>
                       )}
@@ -465,16 +459,14 @@ export default function TeamAccessPage() {
             )}
           </div>
 
-          {/* Invitations Ledger */}
+          {/* Sent Invites List */}
           <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm space-y-4">
             <h2 className="text-base font-bold text-[#1E1B4B] border-b border-[#E5E7EB] pb-3">
-              Sent Gmail Invitations ({invites.length})
+              Sent Invites ({invites.length})
             </h2>
 
             {invites.length === 0 ? (
-              <p className="text-xs text-[#6B7280] py-4 text-center">
-                No invitations sent yet.
-              </p>
+              <p className="text-xs text-[#6B7280] py-4 text-center">No invites sent yet.</p>
             ) : (
               <div className="space-y-2.5">
                 {invites.map((inv) => (
@@ -502,7 +494,7 @@ export default function TeamAccessPage() {
                                 : 'bg-red-50 text-[#EF4444] border-red-200'
                             }`}
                           >
-                            {inv.emailSent ? 'SMTP Sent' : 'SMTP Not Sent'}
+                            {inv.emailSent ? 'Email Sent' : 'Not Emailed Yet'}
                           </span>
                         )}
                       </div>
@@ -524,7 +516,7 @@ export default function TeamAccessPage() {
                               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#6D3FE0] hover:bg-[#5B2BD6] text-white text-xs font-bold cursor-pointer disabled:opacity-50"
                             >
                               <Send className="h-3 w-3" />
-                              <span>{busyId === inv._id ? 'Sending...' : 'Resend SMTP'}</span>
+                              <span>{busyId === inv._id ? 'Sending...' : 'Send Email Again'}</span>
                             </button>
                           )}
                           <button
@@ -558,7 +550,7 @@ export default function TeamAccessPage() {
                               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-amber-200 hover:bg-amber-50 text-amber-700 text-xs font-semibold cursor-pointer disabled:opacity-50"
                             >
                               <XCircle className="h-3.5 w-3.5" />
-                              <span>Revoke</span>
+                              <span>Cancel Invite</span>
                             </button>
                           )}
                         </>

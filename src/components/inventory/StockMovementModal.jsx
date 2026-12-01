@@ -1,7 +1,14 @@
 import { useEffect, useState } from 'react';
 import { History, X } from 'lucide-react';
 import { getProductInventory } from '../../services/inventory.service';
-import { formatDateTime } from '../../utils/format';
+import {
+  applyDropBaseline,
+  formatDateTime,
+  formatPlainReason,
+  formatStockEventLabel,
+  formatVolume,
+  formatVolumeChange,
+} from '../../utils/format';
 
 const EVENT_BADGE = {
   INITIAL_STOCK: 'bg-[#F3EEFF] text-[#6D3FE0] border-[#6D3FE0]/25',
@@ -41,7 +48,15 @@ export default function StockMovementModal({ productId, productName, onClose }) 
 
   if (!productId) return null;
 
-  const history = [...(inventory?.history || [])].reverse();
+  const effective = applyDropBaseline(productId, inventory || {});
+  const dropTimeMs = effective.droppedAt ? new Date(effective.droppedAt).getTime() : 0;
+  const history = [...(inventory?.history || [])]
+    .filter((entry) => {
+      if (!dropTimeMs) return true;
+      const entryMs = entry.createdAt ? new Date(entry.createdAt).getTime() : 0;
+      return entryMs > dropTimeMs;
+    })
+    .reverse();
 
   return (
     <div className="fixed inset-0 z-50 bg-[#1E1B4B]/45 backdrop-blur-sm flex items-center justify-center p-4">
@@ -53,10 +68,12 @@ export default function StockMovementModal({ productId, productName, onClose }) 
             </div>
             <div>
               <h2 className="text-base font-extrabold text-[#1E1B4B]">
-                Stock Movement Ledger — {productName}
+                Juice History — {productName}
               </h2>
               <p className="text-xs text-[#6B7280]">
-                Chronological audit of stock-ins, reservations, releases, fulfillments, and write-offs.
+                {effective.needsSetup
+                  ? 'Cleared by Drop — enter new volume and Litres to start fresh.'
+                  : `${effective.tankLitres} L tank capacity • ${effective.servingMl} ml per customer serving.`}
               </p>
             </div>
           </div>
@@ -72,7 +89,7 @@ export default function StockMovementModal({ productId, productName, onClose }) 
         <div className="p-6 max-h-[75vh] overflow-y-auto">
           {loading ? (
             <div className="py-10 text-center text-xs text-[#6B7280]">
-              Loading movement ledger...
+              Loading juice history...
             </div>
           ) : error ? (
             <div className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-xs font-semibold text-red-700">
@@ -83,49 +100,49 @@ export default function StockMovementModal({ productId, productName, onClose }) 
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mb-5">
                 <div className="rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] p-3">
                   <span className="block text-[10px] font-semibold uppercase text-[#6B7280]">
-                    Available
+                    In Tank
                   </span>
                   <span className="text-base font-extrabold font-mono text-[#1E1B4B]">
-                    {inventory?.availableStock ?? 0}
+                    {formatVolume(effective.availableStock, effective.servingMl)}
                   </span>
                 </div>
                 <div className="rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] p-3">
                   <span className="block text-[10px] font-semibold uppercase text-[#6B7280]">
-                    Reserved
+                    Held
                   </span>
                   <span className="text-base font-extrabold font-mono text-amber-600">
-                    {inventory?.reservedStock ?? 0}
+                    {formatVolume(effective.reservedStock, effective.servingMl)}
                   </span>
                 </div>
                 <div className="rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] p-3">
                   <span className="block text-[10px] font-semibold uppercase text-[#6B7280]">
-                    Sold
+                    Served
                   </span>
                   <span className="text-base font-extrabold font-mono text-[#22C55E]">
-                    {inventory?.soldStock ?? 0}
+                    {formatVolume(effective.soldStock, effective.servingMl)}
                   </span>
                 </div>
                 <div className="rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] p-3">
                   <span className="block text-[10px] font-semibold uppercase text-[#6B7280]">
-                    Damaged
+                    Wasted
                   </span>
                   <span className="text-base font-extrabold font-mono text-[#EF4444]">
-                    {inventory?.damagedStock ?? 0}
+                    {formatVolume(effective.damagedStock, effective.servingMl)}
                   </span>
                 </div>
                 <div className="rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] p-3">
                   <span className="block text-[10px] font-semibold uppercase text-[#6B7280]">
-                    Expired
+                    Spoiled
                   </span>
                   <span className="text-base font-extrabold font-mono text-[#EF4444]">
-                    {inventory?.expiredStock ?? 0}
+                    {formatVolume(effective.expiredStock, effective.servingMl)}
                   </span>
                 </div>
               </div>
 
               {history.length === 0 ? (
                 <p className="text-center text-xs text-[#6B7280] py-8">
-                  No stock movements recorded yet for this beverage.
+                  No juice changes recorded yet for this drink.
                 </p>
               ) : (
                 <div className="space-y-2">
@@ -135,26 +152,27 @@ export default function StockMovementModal({ productId, productName, onClose }) 
                       className="rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
                     >
                       <div className="space-y-1">
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           <span
                             className={`px-2 py-0.5 rounded-md text-[10px] font-bold border ${
                               EVENT_BADGE[entry.type] || 'bg-gray-100 text-[#1E1B4B] border-gray-200'
                             }`}
                           >
-                            {entry.type}
+                            {formatStockEventLabel(entry.type)}
                           </span>
                           <span className="text-xs font-mono font-bold text-[#1E1B4B]">
-                            {entry.quantityChange > 0
-                              ? `+${entry.quantityChange}`
-                              : entry.quantityChange}{' '}
-                            bottles
+                            {formatVolumeChange(entry.quantityChange, effective.servingMl)}{' '}
+                            <span className="font-normal text-[#6B7280]">
+                              ({Math.abs(entry.quantityChange)} × {effective.servingMl} ml)
+                            </span>
                           </span>
                           <span className="text-[11px] font-mono text-[#6B7280]">
-                            ({entry.previousAvailable} → {entry.newAvailable} avail)
+                            (was {formatVolume(entry.previousAvailable, effective.servingMl)} → now{' '}
+                            {formatVolume(entry.newAvailable, effective.servingMl)} left)
                           </span>
                         </div>
                         {entry.reason && (
-                          <p className="text-xs text-[#6B7280]">{entry.reason}</p>
+                          <p className="text-xs text-[#6B7280]">{formatPlainReason(entry.reason)}</p>
                         )}
                       </div>
                       <span className="text-[11px] font-mono text-[#6B7280] shrink-0">

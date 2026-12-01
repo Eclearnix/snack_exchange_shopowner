@@ -15,13 +15,19 @@ import { useAuth } from '../../hooks/useAuth';
 import { useFallbackPoll } from '../../hooks/useFallbackPoll';
 import { useSocket } from '../../hooks/useSocket';
 import { getOwnerOrders, updateOwnerOrderStatus } from '../../services/order.service';
-import { formatDateTime, formatINR } from '../../utils/format';
+import {
+  formatDateTime,
+  formatINR,
+  formatOrderStatusLabel,
+  formatVolume,
+  getJuiceSpec,
+} from '../../utils/format';
 
 const STATUS_TABS = [
   { key: 'all', label: 'All Orders' },
-  { key: 'confirmed', label: 'Confirmed' },
-  { key: 'ready_for_collection', label: 'Ready for Collection' },
-  { key: 'completed', label: 'Completed' },
+  { key: 'confirmed', label: 'New Orders' },
+  { key: 'ready_for_collection', label: 'Ready at Counter' },
+  { key: 'completed', label: 'Picked Up' },
   { key: 'cancelled', label: 'Cancelled' },
 ];
 
@@ -157,8 +163,8 @@ export default function OrdersPage() {
 
   return (
     <DashboardShell
-      title="Orders & Counter Fulfillment"
-      description="Track live incoming customer bills, verify collection codes, and complete counter cash or UPI pickups."
+      title="Customer Orders"
+      description="See new customer orders, check their pickup code, and finish Cash or UPI payment at your counter."
       actions={
         <RefreshButton
           refreshing={refreshing}
@@ -174,7 +180,7 @@ export default function OrdersPage() {
       }
     >
       {!isPrimaryOwner && (
-        <ViewOnlyBanner message="Normal Owner (View-Only): You can monitor live incoming orders and bills. Only the Primary Owner can update order statuses or complete counter pickups." />
+        <ViewOnlyBanner message="View-Only Access: You can watch incoming customer orders. Only the Main Owner can mark orders ready or complete pickup." />
       )}
 
       {liveToast && (
@@ -225,7 +231,7 @@ export default function OrdersPage() {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search billNumber, collectionCode, customer..."
+            placeholder="Search by bill number, pickup code, or customer name..."
             className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] pl-9 pr-3 text-xs text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0] focus:bg-white"
           />
         </div>
@@ -245,7 +251,7 @@ export default function OrdersPage() {
         <div className="rounded-2xl bg-white border border-[#E5E7EB] p-12 text-center">
           <p className="text-sm font-bold text-[#1E1B4B]">No orders found</p>
           <p className="text-xs text-[#6B7280] mt-1">
-            Orders placed by customers in the Customer Portal will appear here live.
+            When customers order drinks from their phone, new orders will appear here.
           </p>
         </div>
       ) : (
@@ -266,14 +272,14 @@ export default function OrdersPage() {
                       {order.billNumber}
                     </span>
                     <span className="px-2.5 py-0.5 rounded-lg bg-[#1E1B4B] text-white font-mono text-xs font-bold tracking-wider">
-                      CODE: {order.collectionCode}
+                      PICKUP CODE: {order.collectionCode}
                     </span>
                     <span
                       className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase border ${
                         STATUS_BADGE[order.orderStatus] || 'bg-gray-100 text-[#6B7280] border-gray-200'
                       }`}
                     >
-                      {String(order.orderStatus).replace(/_/g, ' ')}
+                      {formatOrderStatusLabel(order.orderStatus)}
                     </span>
                     <span
                       className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase ${
@@ -282,7 +288,7 @@ export default function OrdersPage() {
                           : 'bg-amber-50 text-amber-700'
                       }`}
                     >
-                      Payment: {order.paymentStatus}
+                      {order.paymentStatus === 'paid' ? 'Paid' : 'Pay at Counter'}
                     </span>
                   </div>
 
@@ -312,20 +318,24 @@ export default function OrdersPage() {
                   </div>
 
                   <div className="lg:col-span-2 flex flex-wrap gap-2">
-                    {(order.items || []).map((item, idx) => (
-                      <div
-                        key={`${order._id}-${idx}`}
-                        className="rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 py-2 text-xs flex items-center gap-3"
-                      >
-                        <span className="font-bold text-[#1E1B4B]">{item.productName}</span>
-                        <span className="font-mono text-[#6B7280]">
-                          {item.quantity} × {formatINR(item.unitPrice)}
-                        </span>
-                        <span className="font-mono font-bold text-[#6D3FE0]">
-                          {formatINR(item.lineTotal)}
-                        </span>
-                      </div>
-                    ))}
+                    {(order.items || []).map((item, idx) => {
+                      const stepMl = getJuiceSpec(item.productId?._id || item.productId).servingMl;
+                      return (
+                        <div
+                          key={`${order._id}-${idx}`}
+                          className="rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 py-2 text-xs flex items-center gap-3"
+                        >
+                          <span className="font-bold text-[#1E1B4B]">{item.productName}</span>
+                          <span className="font-mono text-[#6B7280]">
+                            {item.quantity} × {stepMl} ml ({formatVolume(item.quantity, stepMl)}) @{' '}
+                            {formatINR(item.unitPrice)}
+                          </span>
+                          <span className="font-mono font-bold text-[#6D3FE0]">
+                            {formatINR(item.lineTotal)}
+                          </span>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
 
@@ -333,7 +343,9 @@ export default function OrdersPage() {
                 {isActionable && isPrimaryOwner && (
                   <div className="pt-3 border-t border-[#E5E7EB] flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-semibold text-[#6B7280]">Counter Payment:</span>
+                      <span className="text-xs font-semibold text-[#6B7280]">
+                        Customer Paid By:
+                      </span>
                       <button
                         type="button"
                         onClick={() =>
@@ -373,7 +385,7 @@ export default function OrdersPage() {
                           className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
                         >
                           <ClipboardCheck className="h-3.5 w-3.5" />
-                          <span>Mark Ready for Collection</span>
+                          <span>Ready for Pickup</span>
                         </button>
                       )}
 
@@ -385,7 +397,7 @@ export default function OrdersPage() {
                       >
                         <CheckCircle2 className="h-3.5 w-3.5" />
                         <span>
-                          Complete ({selectedPay === 'counter_upi' ? 'UPI' : 'Cash'})
+                          Picked Up ({selectedPay === 'counter_upi' ? 'UPI' : 'Cash'})
                         </span>
                       </button>
 

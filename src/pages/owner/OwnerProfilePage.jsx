@@ -77,8 +77,8 @@ export default function OwnerProfilePage() {
 
   return (
     <DashboardShell
-      title="Shop Owner Profile & Security"
-      description="Manage your contact details and keep your Shop Owner portal credentials secure."
+      title="My Profile & Password"
+      description="Update your name, phone number, or login password."
     >
       <div className="space-y-6">
         <div className="rounded-2xl bg-white border border-[#E5E7EB] p-6 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -96,7 +96,7 @@ export default function OwnerProfilePage() {
                       : 'bg-amber-50 text-amber-700 border-amber-200'
                   }`}
                 >
-                  {isPrimaryOwner ? 'Primary Owner' : 'Normal Owner (View Only)'}
+                  {isPrimaryOwner ? 'Main Owner' : 'Partner (View Only)'}
                 </span>
               </div>
               <p className="text-xs text-[#6B7280] mt-0.5 flex items-center gap-1.5">
@@ -108,7 +108,7 @@ export default function OwnerProfilePage() {
 
           <div className="text-xs text-[#6B7280] bg-[#F8F7FC] border border-[#E5E7EB] rounded-xl px-4 py-2.5">
             <span className="block text-[10px] uppercase font-semibold tracking-wider">
-              Account Active Since
+              Joined On
             </span>
             <span className="font-bold text-[#1E1B4B]">{memberSince}</span>
           </div>

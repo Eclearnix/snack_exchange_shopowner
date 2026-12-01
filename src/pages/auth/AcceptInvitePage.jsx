@@ -128,13 +128,13 @@ export default function AcceptInvitePage() {
         {checking ? (
           <div className="py-8 flex flex-col items-center gap-3">
             <div className="h-7 w-7 rounded-full border-2 border-[#6D3FE0] border-t-transparent animate-spin" />
-            <p className="text-xs text-[#6B7280]">Verifying invitation token...</p>
+            <p className="text-xs text-[#6B7280]">Checking your invite...</p>
           </div>
         ) : acceptedMsg ? (
           <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4 text-center space-y-2">
             <CheckCircle2 className="h-7 w-7 text-[#22C55E] mx-auto" />
             <p className="text-sm font-bold text-emerald-900">{acceptedMsg}</p>
-            <p className="text-xs text-emerald-700">Redirecting to Sign In...</p>
+            <p className="text-xs text-emerald-700">Taking you to Sign In...</p>
           </div>
         ) : !inviteInfo ? (
           <form onSubmit={handleVerifyToken} className="space-y-3">
@@ -146,14 +146,14 @@ export default function AcceptInvitePage() {
             )}
             <div>
               <label className="block text-xs font-semibold text-[#1E1B4B] mb-1">
-                Invitation Token
+                Invite Code
               </label>
               <input
                 type="text"
                 required
                 value={token}
                 onChange={(e) => setToken(e.target.value)}
-                placeholder="Paste invitation token from your email..."
+                placeholder="Paste the invite code from your email..."
                 className="w-full h-10 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 text-xs font-mono text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0]"
               />
             </div>
@@ -161,7 +161,7 @@ export default function AcceptInvitePage() {
               type="submit"
               className="w-full h-10 rounded-xl bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] text-white text-xs font-bold cursor-pointer"
             >
-              Verify Invitation
+              Check Invite
             </button>
           </form>
         ) : (
@@ -169,7 +169,7 @@ export default function AcceptInvitePage() {
             <div className="rounded-xl bg-[#F3EEFF] border border-[#6D3FE0]/25 p-3.5 space-y-1">
               <div className="flex items-center gap-1.5 text-xs font-bold text-[#6D3FE0]">
                 <ShieldCheck className="h-4 w-4" />
-                <span>Verified Shop Owner Invitation</span>
+                <span>Invite Verified</span>
               </div>
               <p className="text-xs text-[#1E1B4B]">
                 Invited Gmail: <strong className="font-mono">{inviteInfo.email}</strong>
@@ -180,8 +180,8 @@ export default function AcceptInvitePage() {
                 </p>
               )}
               <p className="text-[11px] text-[#6B7280]">
-                You will join as a <strong>Normal Owner</strong> (view-only access unless assigned as
-                Primary Owner).
+                You will join as a <strong>Partner (View Only)</strong> until the Main Owner gives
+                you full control.
               </p>
             </div>
 

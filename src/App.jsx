@@ -71,6 +71,14 @@ export default function App() {
               }
             />
             <Route
+              path="/owner/price-manipulation"
+              element={
+                <ProtectedRoute>
+                  <PricingConsolePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
               path="/owner/inventory"
               element={
                 <ProtectedRoute>

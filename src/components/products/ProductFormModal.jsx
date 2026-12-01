@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { ImagePlus, Trash2, Upload, X } from 'lucide-react';
 import { uploadOwnerProductImage } from '../../services/product.service';
+import {
+  DEFAULT_TANK_LITRES,
+  formatVolume,
+  litresToServings,
+  servingsToLitres,
+} from '../../utils/format';
 import { resolveProductImageUrl } from '../../utils/image';
 
 const DEFAULT_FORM = {
@@ -11,8 +17,8 @@ const DEFAULT_FORM = {
   minPrice: 25,
   maxPrice: 35,
   currentPrice: 25,
-  initialStock: 30,
-  lowStockThreshold: 10,
+  initialStock: DEFAULT_TANK_LITRES, // 16 L = 64 servings of 250 ml
+  lowStockThreshold: 2.5, // 2.5 L = 10 servings of 250 ml
   status: 'active',
 };
 
@@ -46,8 +52,8 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
         minPrice: product.minPrice ?? 25,
         maxPrice: product.maxPrice ?? 35,
         currentPrice: product.currentPrice ?? product.minPrice ?? 25,
-        initialStock: product.stock?.availableStock ?? 0,
-        lowStockThreshold: product.stock?.lowStockThreshold ?? 10,
+        initialStock: servingsToLitres(product.stock?.availableStock ?? 0),
+        lowStockThreshold: servingsToLitres(product.stock?.lowStockThreshold ?? 10),
         status: product.status || 'active',
       });
     } else {
@@ -110,23 +116,23 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
     const minP = Number(form.minPrice);
     const maxP = Number(form.maxPrice);
     const curP = Number(form.currentPrice);
-    const initStock = Number(form.initialStock);
-    const lowThresh = Number(form.lowStockThreshold);
+    const initServings = litresToServings(form.initialStock);
+    const lowServings = litresToServings(form.lowStockThreshold);
 
     if (maxP < minP) {
-      setError('Maximum price must be greater than or equal to minimum price.');
+      setError('Highest price must be equal to or more than Lowest price.');
       return;
     }
     if (curP < minP || curP > maxP) {
-      setError(`Current price (₹${curP}) must stay between ₹${minP} and ₹${maxP}.`);
+      setError(`Today's price (₹${curP}) must stay between ₹${minP} and ₹${maxP}.`);
       return;
     }
-    if (!isEditing && (!Number.isInteger(initStock) || initStock < 0)) {
-      setError('Initial stock must be a whole number (0 or greater).');
+    if (!isEditing && (!Number.isInteger(initServings) || initServings < 0)) {
+      setError('Starting juice must be entered in 0.25 L (250 ml) steps, e.g. 16 L.');
       return;
     }
-    if (!isEditing && (!Number.isInteger(lowThresh) || lowThresh < 0)) {
-      setError('Low stock threshold must be a whole number (0 or greater).');
+    if (!isEditing && (!Number.isInteger(lowServings) || lowServings < 0)) {
+      setError('Low juice alert must be entered in 0.25 L (250 ml) steps, e.g. 2.5 L.');
       return;
     }
 
@@ -141,7 +147,7 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
         maxPrice: maxP,
         currentPrice: curP,
         status: form.status,
-        ...(!isEditing ? { initialStock: initStock, lowStockThreshold: lowThresh } : {}),
+        ...(!isEditing ? { initialStock: initServings, lowStockThreshold: lowServings } : {}),
       });
       onClose();
     } catch (err) {
@@ -159,10 +165,10 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
         <div className="flex items-center justify-between px-6 py-4 border-b border-[#E5E7EB] bg-[#FAFAFC]">
           <div>
             <h2 className="text-base font-extrabold text-[#1E1B4B]">
-              {isEditing ? `Edit ${product.name}` : 'Add New Beverage'}
+              {isEditing ? `Edit ${product.name}` : 'Add New Drink'}
             </h2>
             <p className="text-xs text-[#6B7280]">
-              Upload a product picture (shown as card background) and set beverage details.
+              Choose a drink photo and enter the name, price range, and 16 L starting juice.
             </p>
           </div>
           <button
@@ -181,10 +187,10 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
             </div>
           )}
 
-          {/* Product Picture Upload & Live Card Background Preview */}
+          {/* Drink Photo Upload */}
           <div>
             <label className="block text-xs font-semibold text-[#1E1B4B] mb-1.5">
-              Product Picture (Displayed as Card Background)
+              Drink Photo
             </label>
 
             <div className="relative rounded-2xl border border-dashed border-[#6D3FE0]/40 bg-[#F8F7FC] overflow-hidden p-4">
@@ -215,13 +221,13 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
                   <div>
                     <p className="text-xs font-bold text-[#1E1B4B]">
                       {uploadingImage
-                        ? 'Uploading picture...'
+                        ? 'Adding photo...'
                         : previewUrl
-                          ? 'Picture ready — shown on Owner & Customer cards'
-                          : 'Upload PNG, JPG, WEBP, or SVG (max 5 MB)'}
+                          ? 'Photo ready — shown on Owner & Customer screens'
+                          : 'Choose a photo from your phone or computer'}
                     </p>
                     <p className="text-[11px] text-[#6B7280] mt-0.5">
-                      Appears as the subtle background of every product card.
+                      Appears lightly in the background of each drink card.
                     </p>
                   </div>
                 </div>
@@ -263,7 +269,7 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
               maxLength={2000}
               value={form.image}
               onChange={handleChange}
-              placeholder="Or paste an image URL (/uploads/... or https://...)"
+              placeholder="Or paste a photo web link (optional)"
               className="mt-2 w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-xs text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0] focus:bg-white"
             />
           </div>
@@ -271,7 +277,7 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-[#1E1B4B] mb-1">
-                Beverage Name
+                Drink Name
               </label>
               <input
                 name="name"
@@ -281,13 +287,13 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
                 maxLength={60}
                 value={form.name}
                 onChange={handleChange}
-                placeholder="e.g. Lychee Sparkle"
+                placeholder="e.g. Mango Juice"
                 className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0] focus:bg-white"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#1E1B4B] mb-1">Category</label>
+              <label className="block text-xs font-semibold text-[#1E1B4B] mb-1">Drink Group</label>
               <input
                 name="category"
                 type="text"
@@ -297,7 +303,7 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
                 maxLength={50}
                 value={form.category}
                 onChange={handleChange}
-                placeholder="Fresh Beverages"
+                placeholder="Fresh Drinks"
                 className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0] focus:bg-white"
               />
               <datalist id="beverage-categories">
@@ -309,7 +315,9 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#1E1B4B] mb-1">Description</label>
+            <label className="block text-xs font-semibold text-[#1E1B4B] mb-1">
+              About This Drink
+            </label>
             <textarea
               name="description"
               required
@@ -318,7 +326,7 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
               rows={3}
               value={form.description}
               onChange={handleChange}
-              placeholder="Describe flavor profile, serving style, and fresh ingredients..."
+              placeholder="Write a short line about taste or ingredients..."
               className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0] focus:bg-white"
             />
           </div>
@@ -326,7 +334,7 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
           <div className="grid grid-cols-3 gap-3">
             <div>
               <label className="block text-xs font-semibold text-[#1E1B4B] mb-1">
-                Min Price (₹)
+                Lowest Price (₹)
               </label>
               <input
                 name="minPrice"
@@ -342,7 +350,7 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
 
             <div>
               <label className="block text-xs font-semibold text-[#1E1B4B] mb-1">
-                Current Price (₹)
+                Today&apos;s Price (₹)
               </label>
               <input
                 name="currentPrice"
@@ -358,7 +366,7 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
 
             <div>
               <label className="block text-xs font-semibold text-[#1E1B4B] mb-1">
-                Max Price (₹)
+                Highest Price (₹)
               </label>
               <input
                 name="maxPrice"
@@ -377,48 +385,62 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
             <div className="grid grid-cols-2 gap-3 rounded-xl bg-[#F8F7FC] border border-[#E5E7EB] p-3">
               <div>
                 <label className="block text-xs font-semibold text-[#1E1B4B] mb-1">
-                  Initial Stock (Bottles)
+                  Starting Juice (Litres)
                 </label>
                 <input
                   name="initialStock"
                   type="number"
                   min={0}
-                  step={1}
+                  step={0.25}
                   required
                   value={form.initialStock}
                   onChange={handleChange}
                   className="w-full rounded-xl bg-white border border-[#E5E7EB] px-3 py-2 text-sm font-mono text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0]"
                 />
+                {Number.isInteger(litresToServings(form.initialStock)) && (
+                  <p className="mt-1 text-[10px] font-semibold text-[#6D3FE0]">
+                    {formatVolume(litresToServings(form.initialStock))} ={' '}
+                    {litresToServings(form.initialStock)} × 250 ml servings
+                  </p>
+                )}
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-[#1E1B4B] mb-1">
-                  Low Stock Threshold
+                  Low Juice Alert (Litres)
                 </label>
                 <input
                   name="lowStockThreshold"
                   type="number"
                   min={0}
-                  step={1}
+                  step={0.25}
                   required
                   value={form.lowStockThreshold}
                   onChange={handleChange}
                   className="w-full rounded-xl bg-white border border-[#E5E7EB] px-3 py-2 text-sm font-mono text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0]"
                 />
+                {Number.isInteger(litresToServings(form.lowStockThreshold)) && (
+                  <p className="mt-1 text-[10px] font-semibold text-[#6B7280]">
+                    {formatVolume(litresToServings(form.lowStockThreshold))} ={' '}
+                    {litresToServings(form.lowStockThreshold)} × 250 ml
+                  </p>
+                )}
               </div>
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-[#1E1B4B] mb-1">Market Status</label>
+            <label className="block text-xs font-semibold text-[#1E1B4B] mb-1">
+              Show to Customers?
+            </label>
             <select
               name="status"
               value={form.status}
               onChange={handleChange}
               className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0] focus:bg-white"
             >
-              <option value="active">Active (Listed on Customer &amp; TV Exchange)</option>
-              <option value="inactive">Inactive (Hidden from new orders)</option>
+              <option value="active">Yes — Show to Customers</option>
+              <option value="inactive">No — Hide from Customers</option>
             </select>
           </div>
 
@@ -435,7 +457,7 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
               disabled={saving || uploadingImage}
               className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] text-white text-xs font-bold shadow-sm hover:brightness-95 cursor-pointer disabled:opacity-60"
             >
-              {saving ? 'Saving...' : isEditing ? 'Save Changes' : 'Create Beverage'}
+              {saving ? 'Saving...' : isEditing ? 'Save Changes' : 'Add Drink'}
             </button>
           </div>
         </form>

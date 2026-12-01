@@ -91,18 +91,18 @@ export default function LoginPage() {
         <div className="relative z-10 max-w-md">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-semibold tracking-wide mb-6">
             <ShieldCheck className="h-3.5 w-3.5" />
-            <span>Invite-Only Shop Owner Console</span>
+            <span>Shop Owner Login</span>
           </div>
 
           <h2 className="text-3xl lg:text-4xl font-extrabold leading-tight tracking-tight">
-            Command Live Prices.
+            Simple Drink Prices.
             <br />
-            Manage Every Bottle.
+            Easy Shop Control.
           </h2>
 
           <p className="mt-4 text-sm lg:text-base text-white/90 leading-relaxed">
-            Secured for authorized Shop Owners and accepted Gmail invitees. Control dynamic prices,
-            trigger Price Breaks, and manage Primary Owner privileges in real time.
+            Built for shop owners to see orders, manage 16 L juice tanks (250 ml servings), and
+            change drink prices easily in one place.
           </p>
 
           <div className="w-16 h-1 rounded-full bg-white mt-6" />
@@ -111,45 +111,45 @@ export default function LoginPage() {
         <div className="relative z-10 mt-10 grid grid-cols-1 sm:grid-cols-2 gap-3.5 max-w-lg">
           <div className="rounded-2xl bg-white/15 backdrop-blur-md border border-white/20 p-4">
             <div className="flex items-center justify-between text-xs text-white/80 mb-2">
-              <span className="font-semibold">Dynamic Pricing</span>
+              <span className="font-semibold">Easy Prices</span>
               <TrendingUp className="h-4 w-4 text-[#22C55E]" />
             </div>
-            <p className="text-sm font-bold">Continuous Purchase Surge</p>
+            <p className="text-sm font-bold">Price Up or Down Fast</p>
             <p className="text-xs text-white/75 mt-1">
-              Auto-adjust steps, cooldowns, and instant manual overrides.
+              Make any drink higher or lower in one tap when your shop gets busy or quiet.
             </p>
           </div>
 
           <div className="rounded-2xl bg-white/15 backdrop-blur-md border border-white/20 p-4">
             <div className="flex items-center justify-between text-xs text-white/80 mb-2">
-              <span className="font-semibold">Price Breaks</span>
+              <span className="font-semibold">Price Triggers</span>
               <Zap className="h-4 w-4 text-amber-300" />
             </div>
-            <p className="text-sm font-bold">One-Click Market Reset</p>
+            <p className="text-sm font-bold">Automatic Price Rules</p>
             <p className="text-xs text-white/75 mt-1">
-              Broadcast real-time price breaks straight to Customer &amp; TV boards.
+              Pick simple lowest and highest limits and let prices update by themselves.
             </p>
           </div>
 
           <div className="rounded-2xl bg-white/15 backdrop-blur-md border border-white/20 p-4">
             <div className="flex items-center justify-between text-xs text-white/80 mb-2">
-              <span className="font-semibold">Invite-Only Access</span>
+              <span className="font-semibold">Invited Owners</span>
               <Boxes className="h-4 w-4 text-white" />
             </div>
-            <p className="text-sm font-bold">Gmail Invitation Gate</p>
+            <p className="text-sm font-bold">Safe Gmail Login</p>
             <p className="text-xs text-white/75 mt-1">
-              Only authorized and accepted Gmail accounts can enter the owner portal.
+              Only authorized and invited Gmail accounts can open your shop screen.
             </p>
           </div>
 
           <div className="rounded-2xl bg-white/15 backdrop-blur-md border border-white/20 p-4">
             <div className="flex items-center justify-between text-xs text-white/80 mb-2">
-              <span className="font-semibold">Primary Toggle</span>
+              <span className="font-semibold">Owner Control</span>
               <SlidersHorizontal className="h-4 w-4 text-white" />
             </div>
-            <p className="text-sm font-bold">Primary vs View-Only</p>
+            <p className="text-sm font-bold">Main Owner vs View Only</p>
             <p className="text-xs text-white/75 mt-1">
-              Primary Owner controls products &amp; breaks; Normal Owners view dashboards.
+              Main Owner controls drinks, prices &amp; stock; partners can view safely.
             </p>
           </div>
         </div>
@@ -171,7 +171,7 @@ export default function LoginPage() {
 
         <div className="absolute top-5 right-6 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#E5E7EB] shadow-sm text-xs font-semibold text-[#1E1B4B]">
           <span className="h-2 w-2 rounded-full bg-[#22C55E]" />
-          <span>Invite-Only Owner Portal</span>
+          <span>Invited Owners Only</span>
         </div>
 
         <div className="w-full max-w-sm">
@@ -300,7 +300,7 @@ export default function LoginPage() {
                 href={`${(import.meta.env.VITE_CUSTOMER_PORTAL_URL || 'http://localhost:5173').replace(/\/+$/, '')}/login`}
                 className="font-bold text-[#6D3FE0] hover:text-[#5B2BD6] hover:underline"
               >
-                Open Customer Portal
+                Open Customer Shop
               </a>
             </p>
           </div>

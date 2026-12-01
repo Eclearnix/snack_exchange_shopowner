@@ -48,7 +48,7 @@ export default function CombinedMarketChart({
         className="flex items-center justify-center rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] text-sm text-[#6B7280]"
         style={{ height }}
       >
-        Waiting for live drink price history...
+        Waiting for drink prices to load...
       </div>
     );
   }
@@ -109,8 +109,8 @@ export default function CombinedMarketChart({
         </ResponsiveContainer>
       </div>
       <p className="text-[11px] text-[#6B7280]">
-        Live exchange price lines across all active beverages in Rupees (₹). Updates immediately on
-        orders, stock shifts, and manual price breaks.
+        Drink prices in Rupees (₹) across today. Updates by itself when customers buy or when you
+        change a price.
       </p>
     </div>
   );

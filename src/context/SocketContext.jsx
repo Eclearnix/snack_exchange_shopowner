@@ -1,7 +1,15 @@
 import { createContext, useCallback, useEffect, useMemo, useState } from 'react';
 import { io } from 'socket.io-client';
 import { useAuth } from '../hooks/useAuth';
-import { formatINR } from '../utils/format';
+import {
+  formatDemandLabel,
+  formatINR,
+  formatOrderStatusLabel,
+  formatPlainReason,
+  formatPriceChangeLabel,
+  formatVolume,
+  getJuiceSpec,
+} from '../utils/format';
 
 export const SocketContext = createContext(null);
 
@@ -66,8 +74,9 @@ export function SocketProvider({ children }) {
         id: `price-${payload.productId}-${Date.now()}`,
         kind: 'price',
         direction: payload.direction,
-        title: `${payload.name} ${payload.direction === 'up' ? 'rose' : payload.direction === 'down' ? 'dropped' : 'updated'} to ${formatINR(payload.newPrice)}`,
-        subtitle: payload.reason || payload.changeType,
+        title: `${payload.name} ${payload.direction === 'up' ? 'went up' : payload.direction === 'down' ? 'went down' : 'updated'} to ${formatINR(payload.newPrice)}`,
+        subtitle:
+          formatPlainReason(payload.reason) || formatPriceChangeLabel(payload.changeType),
         createdAt: payload.createdAt || new Date().toISOString(),
       });
     });
@@ -77,32 +86,35 @@ export function SocketProvider({ children }) {
         id: `break-${payload.productId}-${Date.now()}`,
         kind: 'priceBreak',
         direction: 'down',
-        title: `Price Break on ${payload.name}: ${formatINR(payload.previousPrice)} → ${formatINR(payload.newPrice)}`,
-        subtitle: payload.reason || payload.changeType,
+        title: `Quick Price Change on ${payload.name}: ${formatINR(payload.previousPrice)} → ${formatINR(payload.newPrice)}`,
+        subtitle:
+          formatPlainReason(payload.reason) || formatPriceChangeLabel(payload.changeType),
         createdAt: payload.createdAt || new Date().toISOString(),
       });
     });
 
     client.on('demandUpdated', (payload) => {
+      const stepMl = getJuiceSpec(payload.productId).servingMl;
       pushActivity({
         id: `demand-${payload.productId}-${Date.now()}`,
         kind: 'demand',
-        title: `${payload.name} demand is now ${payload.demandState}`,
-        subtitle: `${payload.bottlesSold ?? 0} sold in window • ${payload.availableInventory ?? 0} bottles left`,
+        title: `${payload.name}: ${formatDemandLabel(payload.demandState)}`,
+        subtitle: `${formatVolume(payload.bottlesSold ?? 0, stepMl)} sold recently • ${formatVolume(payload.availableInventory ?? 0, stepMl)} left`,
         createdAt: payload.evaluatedAt || new Date().toISOString(),
       });
     });
 
     client.on('inventoryUpdated', (payload) => {
+      const stepMl = getJuiceSpec(payload.productId).servingMl;
       const label = payload.isOutOfStock
-        ? 'Out of Stock (High Demand)'
+        ? 'Tank Empty! (Selling Fast)'
         : payload.isLowStock
-          ? `Low Stock (${payload.availableStock} left)`
-          : `${payload.availableStock} bottles available`;
+          ? `Running Low (${formatVolume(payload.availableStock, stepMl)} left)`
+          : `${formatVolume(payload.availableStock, stepMl)} left`;
       pushActivity({
         id: `inv-${payload.productId}-${Date.now()}`,
         kind: 'inventory',
-        title: `Stock update${payload.productName ? `: ${payload.productName}` : ''}`,
+        title: `Juice update${payload.productName ? `: ${payload.productName}` : ''}`,
         subtitle: label,
         createdAt: payload.updatedAt || new Date().toISOString(),
       });
@@ -115,7 +127,7 @@ export function SocketProvider({ children }) {
         id: `order-${order._id}-${Date.now()}`,
         kind: 'order',
         title: `New Order ${order.billNumber} (${formatINR(order.totalAmount)})`,
-        subtitle: `${order.totalQuantity} bottle(s) • Code ${order.collectionCode} • ${order.customerId?.name || 'Customer'}`,
+        subtitle: `${order.totalQuantity} customer servings • Pickup ${order.collectionCode} • ${order.customerId?.name || 'Customer'}`,
         createdAt: order.createdAt || new Date().toISOString(),
       });
     });
@@ -124,8 +136,8 @@ export function SocketProvider({ children }) {
       pushActivity({
         id: `order-status-${payload.orderId}-${Date.now()}`,
         kind: 'orderStatus',
-        title: `Order ${payload.billNumber} → ${String(payload.orderStatus || '').replace(/_/g, ' ')}`,
-        subtitle: `Payment: ${payload.paymentStatus || 'pending'} • Collection: ${payload.collectionStatus || 'pending'}`,
+        title: `Order ${payload.billNumber} → ${formatOrderStatusLabel(payload.orderStatus)}`,
+        subtitle: `${payload.paymentStatus === 'paid' ? 'Paid' : 'Pay at Counter'}`,
         createdAt: new Date().toISOString(),
       });
     });
@@ -136,8 +148,8 @@ export function SocketProvider({ children }) {
         pushActivity({
           id: `team-${Date.now()}`,
           kind: 'team',
-          title: `Primary Owner updated to ${payload.primaryOwnerEmail}`,
-          subtitle: 'Owner permissions synced across active sessions',
+          title: `Main Owner changed to ${payload.primaryOwnerEmail}`,
+          subtitle: 'Access updated for all open screens',
           createdAt: payload.updatedAt || new Date().toISOString(),
         });
       }

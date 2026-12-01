@@ -1,9 +1,16 @@
 import { useEffect, useState } from 'react';
 import { SlidersHorizontal, X } from 'lucide-react';
+import {
+  formatVolume,
+  getJuiceSpec,
+  litresToServings,
+  servingsToLitres,
+} from '../../utils/format';
 
 export default function PricingRuleModal({ open, item, onClose, onSave }) {
   const product = item?.product;
   const config = item?.config;
+  const servingMl = getJuiceSpec(product?._id).servingMl;
 
   const [form, setForm] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -21,7 +28,10 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
       evaluationWindowMinutes: config.evaluationWindowMinutes ?? 15,
       salesThreshold: config.salesThreshold ?? 10,
       lowDemandThreshold: config.lowDemandThreshold ?? 2,
-      lowStockThreshold: config.lowStockThreshold ?? item?.inventory?.lowStockThreshold ?? 10,
+      lowStockThreshold: servingsToLitres(
+        config.lowStockThreshold ?? item?.inventory?.lowStockThreshold ?? 10,
+        servingMl
+      ),
       cooldownMinutes: config.cooldownMinutes ?? 5,
       continuousPurchaseEnabled: config.continuousPurchaseEnabled ?? true,
       continuousPurchaseAmount:
@@ -53,20 +63,26 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
     const salesThreshold = Number(form.salesThreshold);
     const lowDemandThreshold = Number(form.lowDemandThreshold);
 
+    const lowStockServings = litresToServings(form.lowStockThreshold, servingMl);
+
     if (maxPrice < minPrice) {
-      setError('Max price must be >= Min price.');
+      setError('Highest price must be equal to or more than Lowest price.');
       return;
     }
     if (initialPrice < minPrice || initialPrice > maxPrice) {
-      setError(`Initial price must be between ₹${minPrice} and ₹${maxPrice}.`);
+      setError(`Starting price must stay between ₹${minPrice} and ₹${maxPrice}.`);
       return;
     }
     if (priceBreakTarget < minPrice || priceBreakTarget > maxPrice) {
-      setError(`Price break target must be between ₹${minPrice} and ₹${maxPrice}.`);
+      setError(`Saved trigger price must stay between ₹${minPrice} and ₹${maxPrice}.`);
       return;
     }
     if (lowDemandThreshold >= salesThreshold) {
-      setError('Low demand threshold must be strictly less than Sales threshold.');
+      setError('Slow sales number must be smaller than Busy sales number.');
+      return;
+    }
+    if (!Number.isInteger(lowStockServings) || lowStockServings < 0) {
+      setError(`Low juice alert must divide cleanly by ${servingMl} ml.`);
       return;
     }
 
@@ -79,7 +95,7 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
       evaluationWindowMinutes: Number(form.evaluationWindowMinutes),
       salesThreshold,
       lowDemandThreshold,
-      lowStockThreshold: Number(form.lowStockThreshold),
+      lowStockThreshold: lowStockServings,
       cooldownMinutes: Number(form.cooldownMinutes),
       continuousPurchaseEnabled: Boolean(form.continuousPurchaseEnabled),
       continuousPurchaseAmount:
@@ -114,10 +130,10 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
             </div>
             <div>
               <h2 className="text-base font-extrabold text-[#1E1B4B]">
-                Dynamic Pricing Rules — {product.name}
+                Automatic Price Rules — {product.name}
               </h2>
               <p className="text-xs text-[#6B7280]">
-                Tune step amounts, demand thresholds, continuous-purchase surge, and break points.
+                Choose how prices move by themselves when customers buy fast or slow.
               </p>
             </div>
           </div>
@@ -137,15 +153,15 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
             </div>
           )}
 
-          {/* Price Bounds & Step Sizes */}
+          {/* 1. Price Limits & Steps */}
           <div>
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#6D3FE0] mb-2.5">
-              1. Price Bounds &amp; Adjustment Steps
+              1. Lowest, Highest &amp; Change Amount
             </h3>
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
               <div>
                 <label className="block text-[11px] font-semibold text-[#1E1B4B] mb-1">
-                  Initial (₹)
+                  Starting Price (₹)
                 </label>
                 <input
                   type="number"
@@ -159,7 +175,7 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
               </div>
               <div>
                 <label className="block text-[11px] font-semibold text-[#1E1B4B] mb-1">
-                  Min Floor (₹)
+                  Lowest Allowed (₹)
                 </label>
                 <input
                   type="number"
@@ -173,7 +189,7 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
               </div>
               <div>
                 <label className="block text-[11px] font-semibold text-[#1E1B4B] mb-1">
-                  Max Cap (₹)
+                  Highest Allowed (₹)
                 </label>
                 <input
                   type="number"
@@ -187,7 +203,7 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
               </div>
               <div>
                 <label className="block text-[11px] font-semibold text-[#22C55E] mb-1">
-                  + Increase (₹)
+                  + Raise By (₹)
                 </label>
                 <input
                   type="number"
@@ -201,7 +217,7 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
               </div>
               <div>
                 <label className="block text-[11px] font-semibold text-[#EF4444] mb-1">
-                  - Decrease (₹)
+                  - Lower By (₹)
                 </label>
                 <input
                   type="number"
@@ -216,15 +232,15 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
             </div>
           </div>
 
-          {/* Demand & Inventory Thresholds */}
+          {/* 2. Customer Buying Speed & Low Juice */}
           <div>
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#6D3FE0] mb-2.5">
-              2. Demand &amp; Stock Thresholds
+              2. Buying Speed &amp; Low Juice Alerts
             </h3>
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
               <div>
                 <label className="block text-[11px] font-semibold text-[#1E1B4B] mb-1">
-                  Window (min)
+                  Check Every (mins)
                 </label>
                 <input
                   type="number"
@@ -237,7 +253,7 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
               </div>
               <div>
                 <label className="block text-[11px] font-semibold text-[#1E1B4B] mb-1">
-                  High Sales ≥
+                  Busy Sales (≥ 250 ml)
                 </label>
                 <input
                   type="number"
@@ -250,7 +266,7 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
               </div>
               <div>
                 <label className="block text-[11px] font-semibold text-[#1E1B4B] mb-1">
-                  Low Demand ≤
+                  Slow Sales (≤ 250 ml)
                 </label>
                 <input
                   type="number"
@@ -263,20 +279,26 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
               </div>
               <div>
                 <label className="block text-[11px] font-semibold text-[#1E1B4B] mb-1">
-                  Low Stock ≤
+                  Low Juice Alert (L)
                 </label>
                 <input
                   type="number"
                   min={0}
+                  step={servingMl / 1000}
                   required
                   value={form.lowStockThreshold}
                   onChange={(e) => handleField('lowStockThreshold', e.target.value)}
                   className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 py-2 text-xs font-mono focus:outline-none focus:border-[#6D3FE0]"
                 />
+                {Number.isInteger(litresToServings(form.lowStockThreshold, servingMl)) && (
+                  <p className="mt-1 text-[10px] text-[#6B7280]">
+                    {formatVolume(litresToServings(form.lowStockThreshold, servingMl), servingMl)}
+                  </p>
+                )}
               </div>
               <div>
                 <label className="block text-[11px] font-semibold text-[#1E1B4B] mb-1">
-                  Cooldown (min)
+                  Wait Time (mins)
                 </label>
                 <input
                   type="number"
@@ -290,15 +312,15 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
             </div>
           </div>
 
-          {/* Continuous Purchase Surge Controls */}
+          {/* 3. Busy-Time Extra Rise */}
           <div className="rounded-xl bg-[#F8F7FC] border border-[#E5E7EB] p-4 space-y-3">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <h3 className="text-xs font-bold uppercase tracking-wider text-[#6D3FE0]">
-                  3. Continuous-Purchase Surge Controls
+                  3. Busy-Time Auto Rise
                 </h3>
                 <p className="text-[11px] text-[#6B7280] mt-0.5">
-                  Automatically step price up when multiple orders land in a short burst.
+                  Raise the price automatically when several orders come in back-to-back.
                 </p>
               </div>
               <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#1E1B4B] cursor-pointer">
@@ -308,20 +330,20 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
                   onChange={(e) => handleField('continuousPurchaseEnabled', e.target.checked)}
                   className="h-4 w-4 rounded accent-[#6D3FE0] cursor-pointer"
                 />
-                <span>Enabled</span>
+                <span>Turn On</span>
               </label>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label className="block text-[11px] font-semibold text-[#1E1B4B] mb-1">
-                  Surge Amount (₹, blank = inherit)
+                  Rise Amount (₹)
                 </label>
                 <input
                   type="number"
                   min={0.5}
                   step="0.5"
-                  placeholder={`Inherit (₹${form.increaseAmount})`}
+                  placeholder={`Same as Raise By (₹${form.increaseAmount})`}
                   value={form.continuousPurchaseAmount}
                   onChange={(e) => handleField('continuousPurchaseAmount', e.target.value)}
                   className="w-full rounded-xl bg-white border border-[#E5E7EB] px-3 py-2 text-xs font-mono focus:outline-none focus:border-[#6D3FE0]"
@@ -329,7 +351,7 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
               </div>
               <div>
                 <label className="block text-[11px] font-semibold text-[#1E1B4B] mb-1">
-                  Min Orders in Burst
+                  Orders Needed
                 </label>
                 <input
                   type="number"
@@ -342,7 +364,7 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
               </div>
               <div>
                 <label className="block text-[11px] font-semibold text-[#1E1B4B] mb-1">
-                  Burst Window (min)
+                  Within Minutes
                 </label>
                 <input
                   type="number"
@@ -356,10 +378,10 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
             </div>
           </div>
 
-          {/* Break-Point Controls */}
+          {/* 4. Trigger Manipulation Controls */}
           <div className="rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] p-4 space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#6D3FE0]">
-              4. Price Break Controls
+              4. Quick Price Triggers
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
@@ -370,7 +392,7 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
                   onChange={(e) => handleField('autoPriceBreak', e.target.checked)}
                   className="h-4 w-4 rounded accent-[#6D3FE0] cursor-pointer"
                 />
-                <span>Auto Price Break</span>
+                <span>Auto Lower When Quiet</span>
               </label>
 
               <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#1E1B4B] cursor-pointer">
@@ -380,12 +402,12 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
                   onChange={(e) => handleField('manualPriceBreak', e.target.checked)}
                   className="h-4 w-4 rounded accent-[#6D3FE0] cursor-pointer"
                 />
-                <span>Allow Manual Price Break</span>
+                <span>Allow Quick Price Set</span>
               </label>
 
               <div>
                 <label className="block text-[11px] font-semibold text-[#1E1B4B] mb-1">
-                  Default Break Target (₹)
+                  Saved Trigger Price (₹)
                 </label>
                 <input
                   type="number"
@@ -413,7 +435,7 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
               disabled={saving}
               className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] text-white text-xs font-bold shadow-sm hover:brightness-95 cursor-pointer disabled:opacity-60"
             >
-              {saving ? 'Saving Rules...' : 'Save Pricing Rules'}
+              {saving ? 'Saving Rules...' : 'Save Rules'}
             </button>
           </div>
         </form>
