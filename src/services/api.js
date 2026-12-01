@@ -35,7 +35,7 @@ api.interceptors.response.use(
 
     if (error.code === 'ECONNABORTED') {
       message =
-        'Request timed out. Verify the backend server is running at http://localhost:5000.';
+        'Request timed out. Verify the Snack Exchange API server is running and reachable.';
     }
 
     const normalizedError = new Error(message);

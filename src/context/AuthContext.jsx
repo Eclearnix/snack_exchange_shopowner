@@ -4,8 +4,12 @@ import { getCurrentUser, loginUser } from '../services/auth.service';
 
 export const AuthContext = createContext(null);
 
+const CUSTOMER_PORTAL_URL = (
+  import.meta.env.VITE_CUSTOMER_PORTAL_URL || 'http://localhost:5173'
+).replace(/\/+$/, '');
+
 const CUSTOMER_REJECT_MESSAGE =
-  'This portal is strictly for Shop Owners. Please use the Customer Portal at http://localhost:5173 for customer accounts.';
+  `This portal is strictly for Shop Owners. Please use the Customer Portal (${CUSTOMER_PORTAL_URL}) for customer accounts.`;
 
 const isAuthorizedOwner = (u) => {
   if (!u || !ALLOWED_OWNER_ROLES.includes(u.role)) return false;

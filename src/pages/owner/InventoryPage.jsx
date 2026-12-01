@@ -6,13 +6,13 @@ import {
   Flame,
   History,
   PackagePlus,
-  RefreshCw,
   Sliders,
   Trash2,
 } from 'lucide-react';
 import DashboardShell from '../../layouts/DashboardShell';
 import ProductImage from '../../components/common/ProductImage';
 import ProductCardBackground from '../../components/common/ProductCardBackground';
+import RefreshButton from '../../components/common/RefreshButton';
 import ViewOnlyBanner from '../../components/common/ViewOnlyBanner';
 import StockMovementModal from '../../components/inventory/StockMovementModal';
 import { useAuth } from '../../hooks/useAuth';
@@ -25,12 +25,13 @@ import {
 import { formatINR } from '../../utils/format';
 
 export default function InventoryPage() {
-  const { isPrimaryOwner } = useAuth();
+  const { isPrimaryOwner, refreshUser } = useAuth();
   const { socket } = useSocket();
   const [summary, setSummary] = useState(null);
   const [alerts, setAlerts] = useState([]);
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
   const [feedback, setFeedback] = useState('');
 
@@ -53,6 +54,7 @@ export default function InventoryPage() {
 
   const loadInventory = useCallback(async ({ silent = false } = {}) => {
     if (!silent) setLoading(true);
+    else setRefreshing(true);
     setError('');
     try {
       const res = await getOwnerInventory();
@@ -63,6 +65,7 @@ export default function InventoryPage() {
       setError(err.message);
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
   }, []);
 
@@ -154,14 +157,14 @@ export default function InventoryPage() {
       title="Inventory & Stock-In Control"
       description="Replenish incoming bottles, record damaged or expired stock, set low-stock thresholds, and inspect movement ledgers."
       actions={
-        <button
-          type="button"
-          onClick={() => loadInventory({ silent: true })}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#E5E7EB] hover:border-[#6D3FE0]/40 text-xs font-semibold text-[#1E1B4B] cursor-pointer"
-        >
-          <RefreshCw className="h-3.5 w-3.5" />
-          <span>Refresh Stock</span>
-        </button>
+        <RefreshButton
+          refreshing={refreshing}
+          onClick={async () => {
+            await Promise.all([loadInventory({ silent: true }), refreshUser()]);
+          }}
+          label="Refresh Stock"
+          activeLabel="Refreshing..."
+        />
       }
     >
       {!isPrimaryOwner && (

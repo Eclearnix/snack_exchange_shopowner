@@ -6,7 +6,6 @@ import {
   Crown,
   Eye,
   Mail,
-  RefreshCw,
   Send,
   ShieldAlert,
   Trash2,
@@ -14,6 +13,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import DashboardShell from '../../layouts/DashboardShell';
+import RefreshButton from '../../components/common/RefreshButton';
 import { useAuth } from '../../hooks/useAuth';
 import { useSocket } from '../../hooks/useSocket';
 import {
@@ -33,9 +33,11 @@ const INVITE_BADGE = {
 };
 
 const buildGmailComposeUrl = (toEmail, inviteLink, inviterName) => {
+  const loginUrl =
+    typeof window !== 'undefined' ? `${window.location.origin}/login` : '/login';
   const subject = encodeURIComponent('Invitation to Join Snack Exchange Shop Owner Portal');
   const body = encodeURIComponent(
-    `Hi,\n\n${inviterName || 'The Primary Owner'} has invited you to join the Snack Exchange Shop Owner Portal.\n\nAccept your invitation using this link:\n${inviteLink}\n\nAfter accepting the invitation, you can sign in at http://localhost:5174/login using your Gmail.`
+    `Hi,\n\n${inviterName || 'The Primary Owner'} has invited you to join the Snack Exchange Shop Owner Portal.\n\nAccept your invitation using this link:\n${inviteLink}\n\nAfter accepting the invitation, you can sign in at ${loginUrl} using your Gmail.`
   );
   return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(toEmail)}&su=${subject}&body=${body}`;
 };
@@ -49,6 +51,7 @@ export default function TeamAccessPage() {
   const [smtpConfigured, setSmtpConfigured] = useState(false);
   const [smtpSender, setSmtpSender] = useState('');
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
   const [feedback, setFeedback] = useState('');
   const [latestInviteLink, setLatestInviteLink] = useState(null);
@@ -66,6 +69,7 @@ export default function TeamAccessPage() {
 
   const loadTeam = useCallback(async ({ silent = false } = {}) => {
     if (!silent) setLoading(true);
+    else setRefreshing(true);
     setError('');
     try {
       const res = await getOwnerTeam();
@@ -78,6 +82,7 @@ export default function TeamAccessPage() {
       setError(err.message);
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
   }, []);
 
@@ -207,14 +212,14 @@ export default function TeamAccessPage() {
       title="Shop Owner Team & Gmail Invites"
       description="Invite new Shop Owners via Gmail, manage accepted access, and toggle Primary Owner control."
       actions={
-        <button
-          type="button"
-          onClick={() => loadTeam({ silent: true })}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#E5E7EB] hover:border-[#6D3FE0]/40 text-xs font-semibold text-[#1E1B4B] cursor-pointer"
-        >
-          <RefreshCw className="h-3.5 w-3.5" />
-          <span>Refresh Team</span>
-        </button>
+        <RefreshButton
+          refreshing={refreshing}
+          onClick={async () => {
+            await Promise.all([loadTeam({ silent: true }), refreshUser()]);
+          }}
+          label="Refresh Team"
+          activeLabel="Refreshing..."
+        />
       }
     >
       {!isPrimaryOwner && (

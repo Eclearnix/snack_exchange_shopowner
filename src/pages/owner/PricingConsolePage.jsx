@@ -7,13 +7,13 @@ import {
   Minus,
   Play,
   Plus,
-  RefreshCw,
   SlidersHorizontal,
   Zap,
 } from 'lucide-react';
 import DashboardShell from '../../layouts/DashboardShell';
 import ProductImage from '../../components/common/ProductImage';
 import ProductCardBackground from '../../components/common/ProductCardBackground';
+import RefreshButton from '../../components/common/RefreshButton';
 import ViewOnlyBanner from '../../components/common/ViewOnlyBanner';
 import PriceSparkline from '../../components/charts/PriceSparkline';
 import PricingRuleModal from '../../components/pricing/PricingRuleModal';
@@ -44,11 +44,12 @@ function formatCooldown(seconds) {
 }
 
 export default function PricingConsolePage() {
-  const { isPrimaryOwner } = useAuth();
+  const { isPrimaryOwner, refreshUser } = useAuth();
   const { socket } = useSocket();
   const [items, setItems] = useState([]);
   const [histories, setHistories] = useState({});
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
   const [feedback, setFeedback] = useState('');
 
@@ -66,44 +67,49 @@ export default function PricingConsolePage() {
     setTimeout(() => setFeedback(''), 6000);
   };
 
-  const loadPricingData = useCallback(async ({ silent = false, includeHistory = true } = {}) => {
-    if (!silent) setLoading(true);
-    setError('');
-    try {
-      const res = await getOwnerPricing();
-      const list = res.data.items || [];
-      setItems(list);
+  const loadPricingData = useCallback(
+    async ({ silent = false, includeHistory = true, syncBreakTargets = false } = {}) => {
+      if (!silent) setLoading(true);
+      else setRefreshing(true);
+      setError('');
+      try {
+        const res = await getOwnerPricing();
+        const list = res.data.items || [];
+        setItems(list);
 
-      setBreakTargets((prev) => {
-        const next = { ...prev };
-        for (const entry of list) {
-          const pid = entry.product._id;
-          if (next[pid] === undefined) {
-            next[pid] = String(entry.config.priceBreakTarget ?? entry.product.minPrice);
-          }
-        }
-        return next;
-      });
-
-      if (includeHistory) {
-        const histEntries = await Promise.all(
-          list.map(async (entry) => {
-            try {
-              const hRes = await getPriceHistory(entry.product._id, 25);
-              return [entry.product._id, hRes.data.history || []];
-            } catch {
-              return [entry.product._id, []];
+        setBreakTargets((prev) => {
+          const next = { ...prev };
+          for (const entry of list) {
+            const pid = entry.product._id;
+            if (syncBreakTargets || next[pid] === undefined) {
+              next[pid] = String(entry.config.priceBreakTarget ?? entry.product.minPrice);
             }
-          })
-        );
-        setHistories(Object.fromEntries(histEntries));
+          }
+          return next;
+        });
+
+        if (includeHistory) {
+          const histEntries = await Promise.all(
+            list.map(async (entry) => {
+              try {
+                const hRes = await getPriceHistory(entry.product._id, 25);
+                return [entry.product._id, hRes.data.history || []];
+              } catch {
+                return [entry.product._id, []];
+              }
+            })
+          );
+          setHistories(Object.fromEntries(histEntries));
+        }
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+        setRefreshing(false);
       }
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+    },
+    []
+  );
 
   useEffect(() => {
     loadPricingData();
@@ -288,14 +294,18 @@ export default function PricingConsolePage() {
       title="Pricing & Price-Break Console"
       description="Control live market prices, trigger instant Price Breaks, evaluate demand, and configure continuous-purchase rules."
       actions={
-        <button
-          type="button"
-          onClick={() => loadPricingData({ silent: true })}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#E5E7EB] hover:border-[#6D3FE0]/40 text-xs font-semibold text-[#1E1B4B] cursor-pointer"
-        >
-          <RefreshCw className="h-3.5 w-3.5" />
-          <span>Sync Market</span>
-        </button>
+        <RefreshButton
+          refreshing={refreshing}
+          onClick={async () => {
+            await Promise.all([
+              loadPricingData({ silent: true, includeHistory: true, syncBreakTargets: true }),
+              refreshUser(),
+            ]);
+            notify('Market prices, rules, and history synced.');
+          }}
+          label="Sync Market"
+          activeLabel="Syncing..."
+        />
       }
     >
       {!isPrimaryOwner && (

@@ -5,12 +5,12 @@ import {
   Edit3,
   Plus,
   Power,
-  RefreshCw,
   Search,
 } from 'lucide-react';
 import DashboardShell from '../../layouts/DashboardShell';
 import ProductImage from '../../components/common/ProductImage';
 import ProductCardBackground from '../../components/common/ProductCardBackground';
+import RefreshButton from '../../components/common/RefreshButton';
 import ViewOnlyBanner from '../../components/common/ViewOnlyBanner';
 import ProductFormModal from '../../components/products/ProductFormModal';
 import { useAuth } from '../../hooks/useAuth';
@@ -25,10 +25,11 @@ import { stockInProduct, updateProductInventory } from '../../services/inventory
 import { formatINR } from '../../utils/format';
 
 export default function ProductsManagerPage() {
-  const { isPrimaryOwner } = useAuth();
+  const { isPrimaryOwner, refreshUser } = useAuth();
   const { socket } = useSocket();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [categoryFilter, setCategoryFilter] = useState('All');
@@ -40,6 +41,7 @@ export default function ProductsManagerPage() {
 
   const loadProducts = useCallback(async ({ silent = false } = {}) => {
     if (!silent) setLoading(true);
+    else setRefreshing(true);
     setError('');
     try {
       const res = await getOwnerProducts();
@@ -48,6 +50,7 @@ export default function ProductsManagerPage() {
       setError(err.message);
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
   }, []);
 
@@ -195,14 +198,14 @@ export default function ProductsManagerPage() {
               <span>Add Beverage</span>
             </button>
           )}
-          <button
-            type="button"
-            onClick={() => loadProducts({ silent: true })}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#E5E7EB] hover:border-[#6D3FE0]/40 text-xs font-semibold text-[#1E1B4B] cursor-pointer"
-          >
-            <RefreshCw className="h-3.5 w-3.5" />
-            <span>Refresh</span>
-          </button>
+          <RefreshButton
+            refreshing={refreshing}
+            onClick={async () => {
+              await Promise.all([loadProducts({ silent: true }), refreshUser()]);
+            }}
+            label="Refresh"
+            activeLabel="Refreshing..."
+          />
         </>
       }
     >

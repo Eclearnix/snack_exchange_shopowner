@@ -171,7 +171,7 @@ export default function LoginPage() {
 
         <div className="absolute top-5 right-6 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#E5E7EB] shadow-sm text-xs font-semibold text-[#1E1B4B]">
           <span className="h-2 w-2 rounded-full bg-[#22C55E]" />
-          <span>Port 5174 • Invite-Only Owner</span>
+          <span>Invite-Only Owner Portal</span>
         </div>
 
         <div className="w-full max-w-sm">
@@ -297,10 +297,10 @@ export default function LoginPage() {
             <p className="text-xs text-[#6B7280]">
               Shopping as a customer?{' '}
               <a
-                href="http://localhost:5173/login"
+                href={`${(import.meta.env.VITE_CUSTOMER_PORTAL_URL || 'http://localhost:5173').replace(/\/+$/, '')}/login`}
                 className="font-bold text-[#6D3FE0] hover:text-[#5B2BD6] hover:underline"
               >
-                Open Customer Portal (5173)
+                Open Customer Portal
               </a>
             </p>
           </div>

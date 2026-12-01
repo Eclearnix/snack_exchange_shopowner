@@ -121,7 +121,7 @@ export default function AcceptInvitePage() {
             Accept Shop Owner Invitation
           </h1>
           <p className="text-xs text-[#6B7280] mt-1">
-            Accept your Gmail invitation to unlock Shop Owner Sign In on port 5174.
+            Accept your Gmail invitation to unlock Shop Owner Sign In.
           </p>
         </div>
 

@@ -8,7 +8,6 @@ import {
   Clock,
   IndianRupee,
   Package,
-  RefreshCw,
   ShoppingBag,
   SlidersHorizontal,
   TrendingUp,
@@ -16,6 +15,7 @@ import {
 } from 'lucide-react';
 import DashboardShell from '../../layouts/DashboardShell';
 import CombinedMarketChart from '../../components/charts/CombinedMarketChart';
+import RefreshButton from '../../components/common/RefreshButton';
 import ViewOnlyBanner from '../../components/common/ViewOnlyBanner';
 import { useAuth } from '../../hooks/useAuth';
 import { useSocket } from '../../hooks/useSocket';
@@ -30,7 +30,7 @@ const DEMAND_BADGE = {
 };
 
 export default function OwnerDashboard() {
-  const { isPrimaryOwner } = useAuth();
+  const { isPrimaryOwner, refreshUser } = useAuth();
   const { socket, connected: socketConnected, activityFeed } = useSocket();
   const [analytics, setAnalytics] = useState(null);
   const [overview, setOverview] = useState(null);
@@ -191,15 +191,14 @@ export default function OwnerDashboard() {
             <SlidersHorizontal className="h-3.5 w-3.5" />
             <span>Pricing &amp; Break Console</span>
           </Link>
-          <button
-            type="button"
-            onClick={() => loadDashboard({ silent: true })}
-            disabled={refreshing}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#E5E7EB] hover:border-[#6D3FE0]/40 text-xs font-semibold text-[#1E1B4B] transition-colors cursor-pointer disabled:opacity-60"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin text-[#6D3FE0]' : ''}`} />
-            <span>Refresh</span>
-          </button>
+          <RefreshButton
+            refreshing={refreshing}
+            onClick={async () => {
+              await Promise.all([loadDashboard({ silent: true }), refreshUser()]);
+            }}
+            label="Refresh"
+            activeLabel="Refreshing..."
+          />
         </>
       }
     >
