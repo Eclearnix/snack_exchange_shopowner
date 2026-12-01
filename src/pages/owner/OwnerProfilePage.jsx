@@ -5,7 +5,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { changePassword, updateProfile } from '../../services/auth.service';
 
 export default function OwnerProfilePage() {
-  const { user, updateLocalUser } = useAuth();
+  const { user, isPrimaryOwner, updateLocalUser } = useAuth();
 
   const [name, setName] = useState(user?.name || '');
   const [phone, setPhone] = useState(user?.phone || '');
@@ -89,8 +89,14 @@ export default function OwnerProfilePage() {
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-lg font-extrabold text-[#1E1B4B]">{user?.name}</h2>
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase bg-[#F3EEFF] text-[#6D3FE0] border border-[#6D3FE0]/25">
-                  {user?.role || 'Owner'}
+                <span
+                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase border ${
+                    isPrimaryOwner
+                      ? 'bg-[#6D3FE0] text-white border-[#6D3FE0]'
+                      : 'bg-amber-50 text-amber-700 border-amber-200'
+                  }`}
+                >
+                  {isPrimaryOwner ? 'Primary Owner' : 'Normal Owner (View Only)'}
                 </span>
               </div>
               <p className="text-xs text-[#6B7280] mt-0.5 flex items-center gap-1.5">

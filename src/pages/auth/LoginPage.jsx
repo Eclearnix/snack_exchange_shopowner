@@ -3,17 +3,15 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowRight,
+  Boxes,
+  CheckCircle2,
   Eye,
   EyeOff,
   Lock,
   Mail,
-  Phone,
   ShieldCheck,
   SlidersHorizontal,
   TrendingUp,
-  User,
-  UserPlus,
-  Boxes,
   Zap,
 } from 'lucide-react';
 import SnackExchangeLogo from '../../components/common/SnackExchangeLogo';
@@ -21,24 +19,18 @@ import { useAuth } from '../../hooks/useAuth';
 
 const REMEMBERED_OWNER_EMAIL_KEY = 'snack_exchange_owner_email';
 
-export default function LoginPage({ initialMode = 'signin' }) {
-  const { login, registerOwner } = useAuth();
+export default function LoginPage() {
+  const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
-  const savedEmail = localStorage.getItem(REMEMBERED_OWNER_EMAIL_KEY) || '';
+  const invitedEmailFromState = location.state?.invitedEmail || '';
+  const acceptedBannerFromState = location.state?.inviteAcceptedMessage || '';
+  const savedEmail = invitedEmailFromState || localStorage.getItem(REMEMBERED_OWNER_EMAIL_KEY) || '';
 
-  const [mode, setMode] = useState(initialMode);
   const [formData, setFormData] = useState({
     email: savedEmail,
     password: '',
-  });
-  const [signUpData, setSignUpData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    password: '',
-    confirmPassword: '',
   });
   const [rememberMe, setRememberMe] = useState(Boolean(savedEmail));
   const [showPassword, setShowPassword] = useState(false);
@@ -46,24 +38,14 @@ export default function LoginPage({ initialMode = 'signin' }) {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    setMode(initialMode);
-    setError('');
-  }, [initialMode]);
-
-  const handleModeSwitch = (nextMode) => {
-    setMode(nextMode);
-    setError('');
-    navigate(nextMode === 'signup' ? '/register' : '/login', { replace: true });
-  };
+    if (invitedEmailFromState) {
+      setFormData((prev) => ({ ...prev, email: invitedEmailFromState }));
+    }
+  }, [invitedEmailFromState]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const handleSignUpChange = (e) => {
-    const { name, value } = e.target;
-    setSignUpData((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleSubmit = async (e) => {
@@ -90,36 +72,6 @@ export default function LoginPage({ initialMode = 'signin' }) {
     }
   };
 
-  const handleSignUpSubmit = async (e) => {
-    e.preventDefault();
-    setError('');
-
-    if (signUpData.password !== signUpData.confirmPassword) {
-      setError('Passwords do not match.');
-      return;
-    }
-
-    setSubmitting(true);
-    try {
-      await registerOwner({
-        name: signUpData.name.trim(),
-        email: signUpData.email.trim(),
-        phone: signUpData.phone.trim(),
-        password: signUpData.password,
-      });
-
-      if (rememberMe) {
-        localStorage.setItem(REMEMBERED_OWNER_EMAIL_KEY, signUpData.email.trim());
-      }
-
-      navigate('/owner/dashboard', { replace: true });
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
   return (
     <div className="min-h-screen w-full bg-white grid grid-cols-1 md:grid-cols-2 overflow-x-hidden">
       {/* Left Branded Violet Showcase Panel */}
@@ -139,7 +91,7 @@ export default function LoginPage({ initialMode = 'signin' }) {
         <div className="relative z-10 max-w-md">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-semibold tracking-wide mb-6">
             <ShieldCheck className="h-3.5 w-3.5" />
-            <span>Shop Owner &amp; Counter Console</span>
+            <span>Invite-Only Shop Owner Console</span>
           </div>
 
           <h2 className="text-3xl lg:text-4xl font-extrabold leading-tight tracking-tight">
@@ -149,8 +101,8 @@ export default function LoginPage({ initialMode = 'signin' }) {
           </h2>
 
           <p className="mt-4 text-sm lg:text-base text-white/90 leading-relaxed">
-            Control dynamic demand thresholds, trigger instant Price Breaks, replenish bottle
-            inventory, and fulfill counter pickups in real time.
+            Secured for authorized Shop Owners and accepted Gmail invitees. Control dynamic prices,
+            trigger Price Breaks, and manage Primary Owner privileges in real time.
           </p>
 
           <div className="w-16 h-1 rounded-full bg-white mt-6" />
@@ -181,29 +133,29 @@ export default function LoginPage({ initialMode = 'signin' }) {
 
           <div className="rounded-2xl bg-white/15 backdrop-blur-md border border-white/20 p-4">
             <div className="flex items-center justify-between text-xs text-white/80 mb-2">
-              <span className="font-semibold">Stock = Demand</span>
+              <span className="font-semibold">Invite-Only Access</span>
               <Boxes className="h-4 w-4 text-white" />
             </div>
-            <p className="text-sm font-bold">Atomic Bottle Ledger</p>
+            <p className="text-sm font-bold">Gmail Invitation Gate</p>
             <p className="text-xs text-white/75 mt-1">
-              Low stock automatically signals High Demand across the exchange.
+              Only authorized and accepted Gmail accounts can enter the owner portal.
             </p>
           </div>
 
           <div className="rounded-2xl bg-white/15 backdrop-blur-md border border-white/20 p-4">
             <div className="flex items-center justify-between text-xs text-white/80 mb-2">
-              <span className="font-semibold">Rule Engine</span>
+              <span className="font-semibold">Primary Toggle</span>
               <SlidersHorizontal className="h-4 w-4 text-white" />
             </div>
-            <p className="text-sm font-bold">Per-Drink Guardrails</p>
+            <p className="text-sm font-bold">Primary vs View-Only</p>
             <p className="text-xs text-white/75 mt-1">
-              Enforce min/max floors, stock thresholds, and counter collection codes.
+              Primary Owner controls products &amp; breaks; Normal Owners view dashboards.
             </p>
           </div>
         </div>
       </section>
 
-      {/* Right White Auth Panel */}
+      {/* Right White Sign-In Panel */}
       <section className="relative bg-white px-6 py-12 sm:px-10 flex flex-col items-center justify-center">
         <svg
           className="hidden md:block absolute top-0 -left-11 w-12 h-full pointer-events-none z-10"
@@ -219,7 +171,7 @@ export default function LoginPage({ initialMode = 'signin' }) {
 
         <div className="absolute top-5 right-6 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#E5E7EB] shadow-sm text-xs font-semibold text-[#1E1B4B]">
           <span className="h-2 w-2 rounded-full bg-[#22C55E]" />
-          <span>Port 5174 • Owner Portal</span>
+          <span>Port 5174 • Invite-Only Owner</span>
         </div>
 
         <div className="w-full max-w-sm">
@@ -227,42 +179,19 @@ export default function LoginPage({ initialMode = 'signin' }) {
             <SnackExchangeLogo showTagline badge="Owner" />
           </div>
 
-          {/* Sign In / Sign Up Mode Tabs */}
-          <div className="mt-6 grid grid-cols-2 p-1 rounded-xl bg-[#F8F7FC] border border-[#E5E7EB]">
-            <button
-              type="button"
-              onClick={() => handleModeSwitch('signin')}
-              className={`h-9 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                mode === 'signin'
-                  ? 'bg-white text-[#6D3FE0] shadow-sm border border-[#E5E7EB]'
-                  : 'text-[#6B7280] hover:text-[#1E1B4B]'
-              }`}
-            >
-              Sign In
-            </button>
-            <button
-              type="button"
-              onClick={() => handleModeSwitch('signup')}
-              className={`h-9 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                mode === 'signup'
-                  ? 'bg-white text-[#6D3FE0] shadow-sm border border-[#E5E7EB]'
-                  : 'text-[#6B7280] hover:text-[#1E1B4B]'
-              }`}
-            >
-              Sign Up
-            </button>
-          </div>
-
-          <div className="mt-5 mb-4 text-center">
-            <h1 className="text-2xl font-extrabold tracking-tight text-[#1E1B4B]">
-              {mode === 'signin' ? 'Sign In' : 'Owner Sign Up'}
-            </h1>
+          <div className="mt-7 mb-5 text-center">
+            <h1 className="text-2xl font-extrabold tracking-tight text-[#1E1B4B]">Sign In</h1>
             <p className="text-xs text-[#6B7280] mt-1">
-              {mode === 'signin'
-                ? 'Sign in with your Shop Owner or Admin account'
-                : 'Create a Shop Owner account to manage your store'}
+              Authorized Shop Owner accounts only
             </p>
           </div>
+
+          {acceptedBannerFromState && (
+            <div className="mb-4 flex items-start gap-2.5 rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 text-xs text-emerald-700 font-semibold">
+              <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5 text-[#22C55E]" />
+              <span>{acceptedBannerFromState}</span>
+            </div>
+          )}
 
           {error && (
             <div
@@ -274,218 +203,104 @@ export default function LoginPage({ initialMode = 'signin' }) {
             </div>
           )}
 
-          {mode === 'signin' ? (
-            <form onSubmit={handleSubmit} className="space-y-3.5">
-              <div>
-                <label htmlFor="email" className="block text-xs font-semibold text-[#1E1B4B] mb-1">
-                  Owner Email
-                </label>
-                <div className="relative flex items-center">
-                  <Mail className="h-4 w-4 text-[#9CA3AF] absolute left-3.5 pointer-events-none" />
-                  <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    required
-                    autoComplete="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    placeholder="owner@snackexchange.local"
-                    className="w-full h-10 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] pl-10 pr-3.5 text-sm text-[#1E1B4B] placeholder:text-[#9CA3AF] focus:outline-none focus:bg-white focus:border-[#6D3FE0] focus:ring-2 focus:ring-[#6D3FE0]/15 transition-all"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="password"
-                  className="block text-xs font-semibold text-[#1E1B4B] mb-1"
-                >
-                  Password
-                </label>
-                <div className="relative flex items-center">
-                  <Lock className="h-4 w-4 text-[#9CA3AF] absolute left-3.5 pointer-events-none" />
-                  <input
-                    id="password"
-                    name="password"
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    autoComplete="current-password"
-                    value={formData.password}
-                    onChange={handleChange}
-                    placeholder="Enter your password"
-                    className="w-full h-10 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] pl-10 pr-10 text-sm text-[#1E1B4B] placeholder:text-[#9CA3AF] focus:outline-none focus:bg-white focus:border-[#6D3FE0] focus:ring-2 focus:ring-[#6D3FE0]/15 transition-all"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    className="absolute right-2.5 p-1 text-[#9CA3AF] hover:text-[#1E1B4B] cursor-pointer"
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between pt-0.5">
-                <label className="inline-flex items-center gap-2 text-xs text-[#6B7280] cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={rememberMe}
-                    onChange={(e) => setRememberMe(e.target.checked)}
-                    className="h-4 w-4 rounded accent-[#6D3FE0] cursor-pointer"
-                  />
-                  <span>Remember email</span>
-                </label>
-
-                <span className="text-[11px] text-[#6B7280]">Role: owner / admin</span>
-              </div>
-
-              <button
-                type="submit"
-                disabled={submitting}
-                className="w-full h-11 rounded-xl bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] hover:brightness-95 text-white text-sm font-bold inline-flex items-center justify-center gap-2 shadow-md shadow-[#5B2BD6]/25 transition-all cursor-pointer disabled:opacity-60"
-              >
-                {submitting ? (
-                  <>
-                    <span className="h-4 w-4 rounded-full border-2 border-white/35 border-t-white animate-spin" />
-                    <span>Signing in...</span>
-                  </>
-                ) : (
-                  <>
-                    <span>Sign In</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </>
-                )}
-              </button>
-
-              <p className="text-center text-xs text-[#6B7280] pt-1">
-                Need an owner account?{' '}
-                <Link
-                  to="/register"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleModeSwitch('signup');
-                  }}
-                  className="font-bold text-[#6D3FE0] hover:text-[#5B2BD6] hover:underline"
-                >
-                  Sign Up
-                </Link>
-              </p>
-            </form>
-          ) : (
-            <form onSubmit={handleSignUpSubmit} className="space-y-3">
-              <div className="relative flex items-center">
-                <User className="h-4 w-4 text-[#9CA3AF] absolute left-3.5 pointer-events-none" />
-                <input
-                  name="name"
-                  type="text"
-                  required
-                  minLength={2}
-                  value={signUpData.name}
-                  onChange={handleSignUpChange}
-                  placeholder="Full Name"
-                  className="w-full h-10 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] pl-10 pr-3.5 text-sm text-[#1E1B4B] placeholder:text-[#9CA3AF] focus:outline-none focus:bg-white focus:border-[#6D3FE0]"
-                />
-              </div>
-
+          <form onSubmit={handleSubmit} className="space-y-3.5">
+            <div>
+              <label htmlFor="email" className="block text-xs font-semibold text-[#1E1B4B] mb-1">
+                Authorized Email
+              </label>
               <div className="relative flex items-center">
                 <Mail className="h-4 w-4 text-[#9CA3AF] absolute left-3.5 pointer-events-none" />
                 <input
+                  id="email"
                   name="email"
                   type="email"
                   required
-                  value={signUpData.email}
-                  onChange={handleSignUpChange}
-                  placeholder="Owner Email"
-                  className="w-full h-10 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] pl-10 pr-3.5 text-sm text-[#1E1B4B] placeholder:text-[#9CA3AF] focus:outline-none focus:bg-white focus:border-[#6D3FE0]"
+                  autoComplete="email"
+                  value={formData.email}
+                  onChange={handleChange}
+                  placeholder="Enter your authorized email"
+                  className="w-full h-10 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] pl-10 pr-3.5 text-sm text-[#1E1B4B] placeholder:text-[#9CA3AF] focus:outline-none focus:bg-white focus:border-[#6D3FE0] focus:ring-2 focus:ring-[#6D3FE0]/15 transition-all"
                 />
               </div>
+            </div>
 
-              <div className="relative flex items-center">
-                <Phone className="h-4 w-4 text-[#9CA3AF] absolute left-3.5 pointer-events-none" />
-                <input
-                  name="phone"
-                  type="tel"
-                  required
-                  value={signUpData.phone}
-                  onChange={handleSignUpChange}
-                  placeholder="Phone Number"
-                  className="w-full h-10 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] pl-10 pr-3.5 text-sm text-[#1E1B4B] placeholder:text-[#9CA3AF] focus:outline-none focus:bg-white focus:border-[#6D3FE0]"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-2.5">
-                <div className="relative flex items-center">
-                  <Lock className="h-4 w-4 text-[#9CA3AF] absolute left-3 pointer-events-none" />
-                  <input
-                    name="password"
-                    type="password"
-                    required
-                    minLength={6}
-                    value={signUpData.password}
-                    onChange={handleSignUpChange}
-                    placeholder="Password"
-                    className="w-full h-10 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] pl-9 pr-3 text-sm text-[#1E1B4B] placeholder:text-[#9CA3AF] focus:outline-none focus:bg-white focus:border-[#6D3FE0]"
-                  />
-                </div>
-                <div className="relative flex items-center">
-                  <Lock className="h-4 w-4 text-[#9CA3AF] absolute left-3 pointer-events-none" />
-                  <input
-                    name="confirmPassword"
-                    type="password"
-                    required
-                    minLength={6}
-                    value={signUpData.confirmPassword}
-                    onChange={handleSignUpChange}
-                    placeholder="Confirm"
-                    className="w-full h-10 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] pl-9 pr-3 text-sm text-[#1E1B4B] placeholder:text-[#9CA3AF] focus:outline-none focus:bg-white focus:border-[#6D3FE0]"
-                  />
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={submitting}
-                className="w-full h-11 rounded-xl bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] hover:brightness-95 text-white text-sm font-bold inline-flex items-center justify-center gap-2 shadow-md shadow-[#5B2BD6]/25 transition-all cursor-pointer disabled:opacity-60"
+            <div>
+              <label
+                htmlFor="password"
+                className="block text-xs font-semibold text-[#1E1B4B] mb-1"
               >
-                {submitting ? (
-                  <>
-                    <span className="h-4 w-4 rounded-full border-2 border-white/35 border-t-white animate-spin" />
-                    <span>Creating Owner Account...</span>
-                  </>
-                ) : (
-                  <>
-                    <UserPlus className="h-4 w-4" />
-                    <span>Sign Up</span>
-                  </>
-                )}
-              </button>
-
-              <p className="text-center text-xs text-[#6B7280] pt-1">
-                Already have an owner account?{' '}
-                <Link
-                  to="/login"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleModeSwitch('signin');
-                  }}
-                  className="font-bold text-[#6D3FE0] hover:text-[#5B2BD6] hover:underline"
+                Password
+              </label>
+              <div className="relative flex items-center">
+                <Lock className="h-4 w-4 text-[#9CA3AF] absolute left-3.5 pointer-events-none" />
+                <input
+                  id="password"
+                  name="password"
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  autoComplete="current-password"
+                  value={formData.password}
+                  onChange={handleChange}
+                  placeholder="Enter your password"
+                  className="w-full h-10 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] pl-10 pr-10 text-sm text-[#1E1B4B] placeholder:text-[#9CA3AF] focus:outline-none focus:bg-white focus:border-[#6D3FE0] focus:ring-2 focus:ring-[#6D3FE0]/15 transition-all"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute right-2.5 p-1 text-[#9CA3AF] hover:text-[#1E1B4B] cursor-pointer"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
-                  Sign In
-                </Link>
-              </p>
-            </form>
-          )}
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+            </div>
 
-          <div className="mt-5 rounded-xl bg-[#F8F7FC] border border-[#E5E7EB] p-3.5 text-center space-y-1">
+            <div className="flex items-center justify-between pt-0.5">
+              <label className="inline-flex items-center gap-2 text-xs text-[#6B7280] cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={(e) => setRememberMe(e.target.checked)}
+                  className="h-4 w-4 rounded accent-[#6D3FE0] cursor-pointer"
+                />
+                <span>Remember email</span>
+              </label>
+
+              <Link
+                to="/accept-invite"
+                className="text-[11px] font-bold text-[#6D3FE0] hover:underline"
+              >
+                Accept Invite
+              </Link>
+            </div>
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="w-full h-11 rounded-xl bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] hover:brightness-95 text-white text-sm font-bold inline-flex items-center justify-center gap-2 shadow-md shadow-[#5B2BD6]/25 transition-all cursor-pointer disabled:opacity-60"
+            >
+              {submitting ? (
+                <>
+                  <span className="h-4 w-4 rounded-full border-2 border-white/35 border-t-white animate-spin" />
+                  <span>Signing in...</span>
+                </>
+              ) : (
+                <>
+                  <span>Sign In</span>
+                  <ArrowRight className="h-4 w-4" />
+                </>
+              )}
+            </button>
+          </form>
+
+          <div className="mt-6 rounded-xl bg-[#F8F7FC] border border-[#E5E7EB] p-3.5 text-center">
             <p className="text-xs text-[#6B7280]">
               Shopping as a customer?{' '}
               <a
-                href="http://localhost:5173/register"
+                href="http://localhost:5173/login"
                 className="font-bold text-[#6D3FE0] hover:text-[#5B2BD6] hover:underline"
               >
-                Customer Sign Up (5173)
+                Open Customer Portal (5173)
               </a>
             </p>
           </div>

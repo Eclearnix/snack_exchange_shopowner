@@ -13,8 +13,11 @@ import {
 } from 'lucide-react';
 import DashboardShell from '../../layouts/DashboardShell';
 import ProductImage from '../../components/common/ProductImage';
+import ProductCardBackground from '../../components/common/ProductCardBackground';
+import ViewOnlyBanner from '../../components/common/ViewOnlyBanner';
 import PriceSparkline from '../../components/charts/PriceSparkline';
 import PricingRuleModal from '../../components/pricing/PricingRuleModal';
+import { useAuth } from '../../hooks/useAuth';
 import { useSocket } from '../../hooks/useSocket';
 import {
   evaluateProductPricing,
@@ -41,6 +44,7 @@ function formatCooldown(seconds) {
 }
 
 export default function PricingConsolePage() {
+  const { isPrimaryOwner } = useAuth();
   const { socket } = useSocket();
   const [items, setItems] = useState([]);
   const [histories, setHistories] = useState({});
@@ -294,6 +298,10 @@ export default function PricingConsolePage() {
         </button>
       }
     >
+      {!isPrimaryOwner && (
+        <ViewOnlyBanner message="Normal Owner (View-Only): You can monitor live prices, demand states, and price history charts. Only the Primary Owner can adjust prices, edit rules, or trigger Price Breaks." />
+      )}
+
       {feedback && (
         <div className="mb-4 flex items-center gap-2 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-2.5 text-xs font-semibold text-emerald-700">
           <CheckCircle2 className="h-4 w-4 shrink-0" />
@@ -338,10 +346,11 @@ export default function PricingConsolePage() {
             return (
               <div
                 key={pid}
-                className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm flex flex-col gap-4"
+                className="relative overflow-hidden rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm flex flex-col gap-4"
               >
+                <ProductCardBackground src={product.image} alt={product.name} />
                 {/* Header */}
-                <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="relative z-10 flex flex-wrap items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
                     <ProductImage src={product.image} alt={product.name} className="h-12 w-12" />
                     <div>
@@ -397,7 +406,7 @@ export default function PricingConsolePage() {
                 </div>
 
                 {/* Bounds Bar + Mini Chart */}
-                <div className="space-y-2">
+                <div className="relative z-10 space-y-2">
                   <div className="h-2 w-full rounded-full bg-gray-100 overflow-hidden">
                     <div
                       className="h-full rounded-full transition-all"
@@ -419,7 +428,7 @@ export default function PricingConsolePage() {
                 </div>
 
                 {/* Quick Manual Step Controls + Evaluate */}
-                <div className="rounded-xl bg-[#F8F7FC] border border-[#E5E7EB] p-3.5 space-y-3">
+                <div className="relative z-10 rounded-xl bg-[#F8F7FC]/90 backdrop-blur-[1px] border border-[#E5E7EB] p-3.5 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-bold text-[#1E1B4B] flex items-center gap-1.5">
                       <Activity className="h-3.5 w-3.5 text-[#6D3FE0]" />
@@ -435,8 +444,9 @@ export default function PricingConsolePage() {
                       )}
                       <button
                         type="button"
+                        disabled={!isPrimaryOwner}
                         onClick={() => setRuleModalItem(entry)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-[#E5E7EB] hover:border-[#6D3FE0] text-[11px] font-bold text-[#6D3FE0] cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-[#E5E7EB] hover:border-[#6D3FE0] text-[11px] font-bold text-[#6D3FE0] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         <SlidersHorizontal className="h-3 w-3" />
                         <span>Edit Rules</span>
@@ -449,21 +459,23 @@ export default function PricingConsolePage() {
                       type="number"
                       min={0.5}
                       step="0.5"
+                      disabled={!isPrimaryOwner}
                       value={customSteps[pid] ?? ''}
                       onChange={(e) =>
                         setCustomSteps((prev) => ({ ...prev, [pid]: e.target.value }))
                       }
                       placeholder={`Custom step (default +₹${config.increaseAmount} / -₹${config.decreaseAmount})`}
-                      className="h-9 rounded-xl bg-white border border-[#E5E7EB] px-3 text-xs font-mono text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0]"
+                      className="h-9 rounded-xl bg-white border border-[#E5E7EB] px-3 text-xs font-mono text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0] disabled:opacity-60"
                     />
                     <input
                       type="text"
+                      disabled={!isPrimaryOwner}
                       value={manualReasons[pid] ?? ''}
                       onChange={(e) =>
                         setManualReasons((prev) => ({ ...prev, [pid]: e.target.value }))
                       }
                       placeholder="Optional adjustment note..."
-                      className="h-9 rounded-xl bg-white border border-[#E5E7EB] px-3 text-xs text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0]"
+                      className="h-9 rounded-xl bg-white border border-[#E5E7EB] px-3 text-xs text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0] disabled:opacity-60"
                     />
                   </div>
 
@@ -471,7 +483,9 @@ export default function PricingConsolePage() {
                     <button
                       type="button"
                       disabled={
-                        busyAction === `${pid}-increase` || product.currentPrice >= product.maxPrice
+                        !isPrimaryOwner ||
+                        busyAction === `${pid}-increase` ||
+                        product.currentPrice >= product.maxPrice
                       }
                       onClick={() => handleManualAdjust(pid, 'increase')}
                       className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-[#22C55E] hover:brightness-95 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
@@ -486,7 +500,9 @@ export default function PricingConsolePage() {
                     <button
                       type="button"
                       disabled={
-                        busyAction === `${pid}-decrease` || product.currentPrice <= product.minPrice
+                        !isPrimaryOwner ||
+                        busyAction === `${pid}-decrease` ||
+                        product.currentPrice <= product.minPrice
                       }
                       onClick={() => handleManualAdjust(pid, 'decrease')}
                       className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-[#EF4444] hover:brightness-95 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
@@ -502,6 +518,7 @@ export default function PricingConsolePage() {
                       <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#6B7280] cursor-pointer">
                         <input
                           type="checkbox"
+                          disabled={!isPrimaryOwner}
                           checked={Boolean(ignoreCooldowns[pid])}
                           onChange={(e) =>
                             setIgnoreCooldowns((prev) => ({ ...prev, [pid]: e.target.checked }))
@@ -513,7 +530,7 @@ export default function PricingConsolePage() {
 
                       <button
                         type="button"
-                        disabled={busyAction === `${pid}-evaluate`}
+                        disabled={!isPrimaryOwner || busyAction === `${pid}-evaluate`}
                         onClick={() => handleEvaluateNow(pid)}
                         className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#1E1B4B] hover:bg-[#6D3FE0] text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
                       >
@@ -525,7 +542,7 @@ export default function PricingConsolePage() {
                 </div>
 
                 {/* Dedicated Manual Price Break Control */}
-                <div className="rounded-xl bg-[#F3EEFF]/60 border border-[#6D3FE0]/25 p-3.5 space-y-2.5">
+                <div className="relative z-10 rounded-xl bg-[#F3EEFF]/80 backdrop-blur-[1px] border border-[#6D3FE0]/25 p-3.5 space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5">
                       <Zap className="h-4 w-4 text-[#6D3FE0]" />
@@ -537,31 +554,34 @@ export default function PricingConsolePage() {
                     <div className="flex items-center gap-1.5">
                       <button
                         type="button"
+                        disabled={!isPrimaryOwner}
                         onClick={() =>
                           setBreakTargets((prev) => ({ ...prev, [pid]: String(product.minPrice) }))
                         }
-                        className="px-2 py-0.5 rounded-md bg-white border border-[#E5E7EB] hover:border-[#6D3FE0] text-[10px] font-mono font-bold text-[#1E1B4B] cursor-pointer"
+                        className="px-2 py-0.5 rounded-md bg-white border border-[#E5E7EB] hover:border-[#6D3FE0] text-[10px] font-mono font-bold text-[#1E1B4B] cursor-pointer disabled:opacity-50"
                       >
                         Min {formatINR(product.minPrice)}
                       </button>
                       <button
                         type="button"
+                        disabled={!isPrimaryOwner}
                         onClick={() =>
                           setBreakTargets((prev) => ({ ...prev, [pid]: String(midpoint) }))
                         }
-                        className="px-2 py-0.5 rounded-md bg-white border border-[#E5E7EB] hover:border-[#6D3FE0] text-[10px] font-mono font-bold text-[#1E1B4B] cursor-pointer"
+                        className="px-2 py-0.5 rounded-md bg-white border border-[#E5E7EB] hover:border-[#6D3FE0] text-[10px] font-mono font-bold text-[#1E1B4B] cursor-pointer disabled:opacity-50"
                       >
                         Mid {formatINR(midpoint)}
                       </button>
                       <button
                         type="button"
+                        disabled={!isPrimaryOwner}
                         onClick={() =>
                           setBreakTargets((prev) => ({
                             ...prev,
                             [pid]: String(config.priceBreakTarget),
                           }))
                         }
-                        className="px-2 py-0.5 rounded-md bg-white border border-[#E5E7EB] hover:border-[#6D3FE0] text-[10px] font-mono font-bold text-[#6D3FE0] cursor-pointer"
+                        className="px-2 py-0.5 rounded-md bg-white border border-[#E5E7EB] hover:border-[#6D3FE0] text-[10px] font-mono font-bold text-[#6D3FE0] cursor-pointer disabled:opacity-50"
                       >
                         Rule {formatINR(config.priceBreakTarget)}
                       </button>
@@ -574,25 +594,31 @@ export default function PricingConsolePage() {
                       min={product.minPrice}
                       max={product.maxPrice}
                       step="0.5"
+                      disabled={!isPrimaryOwner}
                       value={breakTargets[pid] ?? ''}
                       onChange={(e) =>
                         setBreakTargets((prev) => ({ ...prev, [pid]: e.target.value }))
                       }
                       placeholder={`Target (${product.minPrice}–${product.maxPrice})`}
-                      className="sm:w-32 h-9 rounded-xl bg-white border border-[#E5E7EB] px-3 text-xs font-mono font-bold text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0]"
+                      className="sm:w-32 h-9 rounded-xl bg-white border border-[#E5E7EB] px-3 text-xs font-mono font-bold text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0] disabled:opacity-60"
                     />
                     <input
                       type="text"
+                      disabled={!isPrimaryOwner}
                       value={breakReasons[pid] ?? ''}
                       onChange={(e) =>
                         setBreakReasons((prev) => ({ ...prev, [pid]: e.target.value }))
                       }
                       placeholder="Price break reason (e.g. Happy hour market reset)..."
-                      className="flex-1 h-9 rounded-xl bg-white border border-[#E5E7EB] px-3 text-xs text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0]"
+                      className="flex-1 h-9 rounded-xl bg-white border border-[#E5E7EB] px-3 text-xs text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0] disabled:opacity-60"
                     />
                     <button
                       type="button"
-                      disabled={!config.manualPriceBreak || busyAction === `${pid}-break`}
+                      disabled={
+                        !isPrimaryOwner ||
+                        !config.manualPriceBreak ||
+                        busyAction === `${pid}-break`
+                      }
                       onClick={() => handleTriggerPriceBreak(pid)}
                       className="h-9 px-4 rounded-xl bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] hover:brightness-95 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 shadow-sm cursor-pointer disabled:opacity-50 whitespace-nowrap"
                     >

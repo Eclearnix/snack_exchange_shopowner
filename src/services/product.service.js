@@ -15,3 +15,6 @@ export const createOwnerProduct = (payload) => api.post('/owner/products', paylo
 export const updateOwnerProduct = (id, payload) => api.patch(`/owner/products/${id}`, payload);
 
 export const deactivateOwnerProduct = (id) => api.delete(`/owner/products/${id}`);
+
+export const uploadOwnerProductImage = (payload) =>
+  api.post('/owner/products/upload-image', payload);

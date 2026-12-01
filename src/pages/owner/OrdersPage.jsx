@@ -10,6 +10,8 @@ import {
   XCircle,
 } from 'lucide-react';
 import DashboardShell from '../../layouts/DashboardShell';
+import ViewOnlyBanner from '../../components/common/ViewOnlyBanner';
+import { useAuth } from '../../hooks/useAuth';
 import { useSocket } from '../../hooks/useSocket';
 import { getOwnerOrders, updateOwnerOrderStatus } from '../../services/order.service';
 import { formatDateTime, formatINR } from '../../utils/format';
@@ -30,6 +32,7 @@ const STATUS_BADGE = {
 };
 
 export default function OrdersPage() {
+  const { isPrimaryOwner } = useAuth();
   const { socket, clearNewOrderCount } = useSocket();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -156,6 +159,10 @@ export default function OrdersPage() {
         </button>
       }
     >
+      {!isPrimaryOwner && (
+        <ViewOnlyBanner message="Normal Owner (View-Only): You can monitor live incoming orders and bills. Only the Primary Owner can update order statuses or complete counter pickups." />
+      )}
+
       {liveToast && (
         <div className="mb-4 flex items-center gap-2.5 rounded-2xl bg-[#F3EEFF] border border-[#6D3FE0]/30 px-4 py-3 text-xs font-bold text-[#5B2BD6] shadow-sm">
           <BellRing className="h-4 w-4 text-[#6D3FE0] shrink-0 animate-bounce" />
@@ -309,7 +316,7 @@ export default function OrdersPage() {
                 </div>
 
                 {/* Counter Fulfillment Actions */}
-                {isActionable && (
+                {isActionable && isPrimaryOwner && (
                   <div className="pt-3 border-t border-[#E5E7EB] flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-semibold text-[#6B7280]">Counter Payment:</span>

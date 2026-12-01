@@ -18,7 +18,7 @@ const resolveSocketUrl = () => {
 };
 
 export function SocketProvider({ children }) {
-  const { token, isAuthenticated } = useAuth();
+  const { token, isAuthenticated, refreshUser } = useAuth();
   const [socket, setSocket] = useState(null);
   const [connected, setConnected] = useState(false);
   const [activityFeed, setActivityFeed] = useState([]);
@@ -129,13 +129,26 @@ export function SocketProvider({ children }) {
       });
     });
 
+    client.on('ownerTeamUpdated', (payload) => {
+      refreshUser();
+      if (payload?.action === 'primary_assigned') {
+        pushActivity({
+          id: `team-${Date.now()}`,
+          kind: 'team',
+          title: `Primary Owner updated to ${payload.primaryOwnerEmail}`,
+          subtitle: 'Owner permissions synced across active sessions',
+          createdAt: payload.updatedAt || new Date().toISOString(),
+        });
+      }
+    });
+
     setSocket(client);
 
     return () => {
       setConnected(false);
       client.disconnect();
     };
-  }, [token, isAuthenticated, pushActivity]);
+  }, [token, isAuthenticated, pushActivity, refreshUser]);
 
   const value = useMemo(
     () => ({

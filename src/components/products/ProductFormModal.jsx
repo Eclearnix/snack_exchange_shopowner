@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react';
-import { X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ImagePlus, Trash2, Upload, X } from 'lucide-react';
+import { uploadOwnerProductImage } from '../../services/product.service';
+import { resolveProductImageUrl } from '../../utils/image';
 
 const DEFAULT_FORM = {
   name: '',
@@ -9,18 +11,32 @@ const DEFAULT_FORM = {
   minPrice: 25,
   maxPrice: 35,
   currentPrice: 25,
+  initialStock: 30,
+  lowStockThreshold: 10,
   status: 'active',
 };
 
+const CATEGORY_PRESETS = [
+  'Fresh Beverages',
+  'Tropical Juices',
+  'Citrus Juices',
+  'Orchard Juices',
+  'Sparkling Coolers',
+  'Herbal Infusions',
+];
+
 export default function ProductFormModal({ open, product, onClose, onSave }) {
   const isEditing = Boolean(product?._id);
+  const fileInputRef = useRef(null);
   const [form, setForm] = useState(DEFAULT_FORM);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
     if (!open) return;
     setError('');
+    setUploadingImage(false);
     if (product) {
       setForm({
         name: product.name || '',
@@ -30,6 +46,8 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
         minPrice: product.minPrice ?? 25,
         maxPrice: product.maxPrice ?? 35,
         currentPrice: product.currentPrice ?? product.minPrice ?? 25,
+        initialStock: product.stock?.availableStock ?? 0,
+        lowStockThreshold: product.stock?.lowStockThreshold ?? 10,
         status: product.status || 'active',
       });
     } else {
@@ -44,6 +62,47 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
+  const handleFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      setError('Please select a valid image file (PNG, JPG, WEBP, GIF, or SVG).');
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setError('Image size must be 5 MB or smaller.');
+      return;
+    }
+
+    setError('');
+    setUploadingImage(true);
+
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const res = await uploadOwnerProductImage({
+          dataUrl: String(reader.result || ''),
+          fileName: file.name,
+        });
+        setForm((prev) => ({ ...prev, image: res.data.imageUrl }));
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setUploadingImage(false);
+        if (fileInputRef.current) {
+          fileInputRef.current.value = '';
+        }
+      }
+    };
+    reader.onerror = () => {
+      setError('Failed to read the selected image file.');
+      setUploadingImage(false);
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
@@ -51,6 +110,8 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
     const minP = Number(form.minPrice);
     const maxP = Number(form.maxPrice);
     const curP = Number(form.currentPrice);
+    const initStock = Number(form.initialStock);
+    const lowThresh = Number(form.lowStockThreshold);
 
     if (maxP < minP) {
       setError('Maximum price must be greater than or equal to minimum price.');
@@ -58,6 +119,14 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
     }
     if (curP < minP || curP > maxP) {
       setError(`Current price (₹${curP}) must stay between ₹${minP} and ₹${maxP}.`);
+      return;
+    }
+    if (!isEditing && (!Number.isInteger(initStock) || initStock < 0)) {
+      setError('Initial stock must be a whole number (0 or greater).');
+      return;
+    }
+    if (!isEditing && (!Number.isInteger(lowThresh) || lowThresh < 0)) {
+      setError('Low stock threshold must be a whole number (0 or greater).');
       return;
     }
 
@@ -72,6 +141,7 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
         maxPrice: maxP,
         currentPrice: curP,
         status: form.status,
+        ...(!isEditing ? { initialStock: initStock, lowStockThreshold: lowThresh } : {}),
       });
       onClose();
     } catch (err) {
@@ -80,6 +150,8 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
       setSaving(false);
     }
   };
+
+  const previewUrl = resolveProductImageUrl(form.image);
 
   return (
     <div className="fixed inset-0 z-50 bg-[#1E1B4B]/45 backdrop-blur-sm flex items-center justify-center p-4">
@@ -90,7 +162,7 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
               {isEditing ? `Edit ${product.name}` : 'Add New Beverage'}
             </h2>
             <p className="text-xs text-[#6B7280]">
-              Configure drink details, exchange price floor/cap, and visibility status.
+              Upload a product picture (shown as card background) and set beverage details.
             </p>
           </div>
           <button
@@ -102,12 +174,99 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+        <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
           {error && (
             <div className="rounded-xl bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs font-semibold text-red-700">
               {error}
             </div>
           )}
+
+          {/* Product Picture Upload & Live Card Background Preview */}
+          <div>
+            <label className="block text-xs font-semibold text-[#1E1B4B] mb-1.5">
+              Product Picture (Displayed as Card Background)
+            </label>
+
+            <div className="relative rounded-2xl border border-dashed border-[#6D3FE0]/40 bg-[#F8F7FC] overflow-hidden p-4">
+              {previewUrl && (
+                <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+                  <img
+                    src={previewUrl}
+                    alt={form.name || 'Beverage preview'}
+                    className="h-full w-full object-cover opacity-35"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-r from-white/85 via-white/75 to-white/90" />
+                </div>
+              )}
+
+              <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="h-12 w-12 rounded-xl bg-white border border-[#E5E7EB] flex items-center justify-center overflow-hidden shrink-0 shadow-sm">
+                    {previewUrl ? (
+                      <img
+                        src={previewUrl}
+                        alt="Preview"
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <ImagePlus className="h-5 w-5 text-[#6D3FE0]" />
+                    )}
+                  </div>
+                  <div>
+                    <p className="text-xs font-bold text-[#1E1B4B]">
+                      {uploadingImage
+                        ? 'Uploading picture...'
+                        : previewUrl
+                          ? 'Picture ready — shown on Owner & Customer cards'
+                          : 'Upload PNG, JPG, WEBP, or SVG (max 5 MB)'}
+                    </p>
+                    <p className="text-[11px] text-[#6B7280] mt-0.5">
+                      Appears as the subtle background of every product card.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml"
+                    onChange={handleFileChange}
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    disabled={uploadingImage}
+                    onClick={() => fileInputRef.current?.click()}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#6D3FE0] hover:bg-[#5B2BD6] text-white text-xs font-bold shadow-sm cursor-pointer disabled:opacity-60"
+                  >
+                    <Upload className="h-3.5 w-3.5" />
+                    <span>{previewUrl ? 'Replace Pic' : 'Upload Pic'}</span>
+                  </button>
+                  {previewUrl && (
+                    <button
+                      type="button"
+                      onClick={() => setForm((prev) => ({ ...prev, image: '' }))}
+                      title="Remove picture"
+                      className="p-2 rounded-xl bg-white border border-red-200 text-[#EF4444] hover:bg-red-50 cursor-pointer"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <input
+              name="image"
+              type="text"
+              maxLength={2000}
+              value={form.image}
+              onChange={handleChange}
+              placeholder="Or paste an image URL (/uploads/... or https://...)"
+              className="mt-2 w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-xs text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0] focus:bg-white"
+            />
+          </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -122,7 +281,7 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
                 maxLength={60}
                 value={form.name}
                 onChange={handleChange}
-                placeholder="e.g. Mango"
+                placeholder="e.g. Lychee Sparkle"
                 className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0] focus:bg-white"
               />
             </div>
@@ -132,6 +291,7 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
               <input
                 name="category"
                 type="text"
+                list="beverage-categories"
                 required
                 minLength={2}
                 maxLength={50}
@@ -140,6 +300,11 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
                 placeholder="Fresh Beverages"
                 className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0] focus:bg-white"
               />
+              <datalist id="beverage-categories">
+                {CATEGORY_PRESETS.map((cat) => (
+                  <option key={cat} value={cat} />
+                ))}
+              </datalist>
             </div>
           </div>
 
@@ -153,22 +318,7 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
               rows={3}
               value={form.description}
               onChange={handleChange}
-              placeholder="Freshly pressed tropical beverage served chilled..."
-              className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0] focus:bg-white"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-[#1E1B4B] mb-1">
-              Image URL (Optional)
-            </label>
-            <input
-              name="image"
-              type="text"
-              maxLength={500}
-              value={form.image}
-              onChange={handleChange}
-              placeholder="https://... or /images/mango.png"
+              placeholder="Describe flavor profile, serving style, and fresh ingredients..."
               className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0] focus:bg-white"
             />
           </div>
@@ -223,6 +373,42 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
             </div>
           </div>
 
+          {!isEditing && (
+            <div className="grid grid-cols-2 gap-3 rounded-xl bg-[#F8F7FC] border border-[#E5E7EB] p-3">
+              <div>
+                <label className="block text-xs font-semibold text-[#1E1B4B] mb-1">
+                  Initial Stock (Bottles)
+                </label>
+                <input
+                  name="initialStock"
+                  type="number"
+                  min={0}
+                  step={1}
+                  required
+                  value={form.initialStock}
+                  onChange={handleChange}
+                  className="w-full rounded-xl bg-white border border-[#E5E7EB] px-3 py-2 text-sm font-mono text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#1E1B4B] mb-1">
+                  Low Stock Threshold
+                </label>
+                <input
+                  name="lowStockThreshold"
+                  type="number"
+                  min={0}
+                  step={1}
+                  required
+                  value={form.lowStockThreshold}
+                  onChange={handleChange}
+                  className="w-full rounded-xl bg-white border border-[#E5E7EB] px-3 py-2 text-sm font-mono text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0]"
+                />
+              </div>
+            </div>
+          )}
+
           <div>
             <label className="block text-xs font-semibold text-[#1E1B4B] mb-1">Market Status</label>
             <select
@@ -246,7 +432,7 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
             </button>
             <button
               type="submit"
-              disabled={saving}
+              disabled={saving || uploadingImage}
               className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] text-white text-xs font-bold shadow-sm hover:brightness-95 cursor-pointer disabled:opacity-60"
             >
               {saving ? 'Saving...' : isEditing ? 'Save Changes' : 'Create Beverage'}

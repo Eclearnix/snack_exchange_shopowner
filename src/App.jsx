@@ -5,11 +5,13 @@ import { useAuth } from './hooks/useAuth';
 import ProtectedRoute from './routes/ProtectedRoute';
 import PublicOnlyRoute from './routes/PublicOnlyRoute';
 import LoginPage from './pages/auth/LoginPage';
+import AcceptInvitePage from './pages/auth/AcceptInvitePage';
 import OwnerDashboard from './pages/owner/OwnerDashboard';
 import ProductsManagerPage from './pages/owner/ProductsManagerPage';
 import PricingConsolePage from './pages/owner/PricingConsolePage';
 import InventoryPage from './pages/owner/InventoryPage';
 import OrdersPage from './pages/owner/OrdersPage';
+import TeamAccessPage from './pages/owner/TeamAccessPage';
 import OwnerProfilePage from './pages/owner/OwnerProfilePage';
 
 function RootRedirect() {
@@ -38,18 +40,11 @@ export default function App() {
               path="/login"
               element={
                 <PublicOnlyRoute>
-                  <LoginPage initialMode="signin" />
+                  <LoginPage />
                 </PublicOnlyRoute>
               }
             />
-            <Route
-              path="/register"
-              element={
-                <PublicOnlyRoute>
-                  <LoginPage initialMode="signup" />
-                </PublicOnlyRoute>
-              }
-            />
+            <Route path="/accept-invite" element={<AcceptInvitePage />} />
 
             <Route
               path="/owner/dashboard"
@@ -88,6 +83,14 @@ export default function App() {
               element={
                 <ProtectedRoute>
                   <OrdersPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/owner/team"
+              element={
+                <ProtectedRoute>
+                  <TeamAccessPage />
                 </ProtectedRoute>
               }
             />

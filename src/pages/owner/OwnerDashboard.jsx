@@ -16,6 +16,8 @@ import {
 } from 'lucide-react';
 import DashboardShell from '../../layouts/DashboardShell';
 import CombinedMarketChart from '../../components/charts/CombinedMarketChart';
+import ViewOnlyBanner from '../../components/common/ViewOnlyBanner';
+import { useAuth } from '../../hooks/useAuth';
 import { useSocket } from '../../hooks/useSocket';
 import { getOwnerAnalytics } from '../../services/analytics.service';
 import { getMarketOverview } from '../../services/pricing.service';
@@ -28,6 +30,7 @@ const DEMAND_BADGE = {
 };
 
 export default function OwnerDashboard() {
+  const { isPrimaryOwner } = useAuth();
   const { socket, connected: socketConnected, activityFeed } = useSocket();
   const [analytics, setAnalytics] = useState(null);
   const [overview, setOverview] = useState(null);
@@ -200,6 +203,8 @@ export default function OwnerDashboard() {
         </>
       }
     >
+      {!isPrimaryOwner && <ViewOnlyBanner />}
+
       {error && (
         <div className="mb-5 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-xs font-semibold text-red-700">
           {error}

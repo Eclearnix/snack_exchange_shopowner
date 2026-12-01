@@ -1,11 +1,17 @@
 import { createContext, useCallback, useEffect, useMemo, useState } from 'react';
 import { ALLOWED_OWNER_ROLES, TOKEN_STORAGE_KEY } from '../services/api';
-import { getCurrentUser, loginUser, registerOwnerAccount } from '../services/auth.service';
+import { getCurrentUser, loginUser } from '../services/auth.service';
 
 export const AuthContext = createContext(null);
 
 const CUSTOMER_REJECT_MESSAGE =
   'This portal is strictly for Shop Owners. Please use the Customer Portal at http://localhost:5173 for customer accounts.';
+
+const isAuthorizedOwner = (u) => {
+  if (!u || !ALLOWED_OWNER_ROLES.includes(u.role)) return false;
+  if (u.role === 'admin') return true;
+  return Boolean(u.ownerInviteAccepted || u.isPrimaryOwner);
+};
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -24,29 +30,38 @@ export function AuthProvider({ children }) {
     setUser(null);
   }, []);
 
-  const hydrateSession = useCallback(async () => {
-    const storedToken = localStorage.getItem(TOKEN_STORAGE_KEY);
-    if (!storedToken) {
-      setLoading(false);
-      return;
-    }
-
-    setLoading(true);
-    try {
-      const response = await getCurrentUser();
-      const fetchedUser = response.data.user;
-      if (!ALLOWED_OWNER_ROLES.includes(fetchedUser?.role)) {
-        logout();
+  const hydrateSession = useCallback(
+    async ({ silent = false } = {}) => {
+      const storedToken = localStorage.getItem(TOKEN_STORAGE_KEY);
+      if (!storedToken) {
+        setLoading(false);
         return;
       }
-      setUser(fetchedUser);
-      setToken(storedToken);
-    } catch {
-      logout();
-    } finally {
-      setLoading(false);
-    }
-  }, [logout]);
+
+      if (!silent) {
+        setLoading(true);
+      }
+      try {
+        const response = await getCurrentUser();
+        const fetchedUser = response.data.user;
+        if (!isAuthorizedOwner(fetchedUser)) {
+          logout();
+          return;
+        }
+        setUser(fetchedUser);
+        setToken(storedToken);
+      } catch {
+        logout();
+      } finally {
+        if (!silent) {
+          setLoading(false);
+        }
+      }
+    },
+    [logout]
+  );
+
+  const refreshUser = useCallback(() => hydrateSession({ silent: true }), [hydrateSession]);
 
   useEffect(() => {
     hydrateSession();
@@ -61,9 +76,9 @@ export function AuthProvider({ children }) {
         throw new Error(CUSTOMER_REJECT_MESSAGE);
       }
 
-      if (!ALLOWED_OWNER_ROLES.includes(loggedInUser?.role)) {
+      if (!isAuthorizedOwner(loggedInUser)) {
         throw new Error(
-          'Access denied. Only Shop Owner or Admin oversight accounts can sign in here.'
+          'Access restricted. Only authorized Shop Owners or accepted invitees can sign in.'
         );
       }
 
@@ -73,33 +88,27 @@ export function AuthProvider({ children }) {
     [persistSession]
   );
 
-  const registerOwner = useCallback(
-    async (payload) => {
-      const response = await registerOwnerAccount(payload);
-      const { token: accessToken, user: createdUser } = response.data;
-      persistSession(accessToken, createdUser);
-      return createdUser;
-    },
-    [persistSession]
-  );
-
   const updateLocalUser = useCallback((nextUser) => {
     setUser(nextUser);
   }, []);
+
+  const isPrimaryOwner = Boolean(
+    user && (user.role === 'admin' || user.isPrimaryOwner === true)
+  );
 
   const value = useMemo(
     () => ({
       user,
       token,
       loading,
-      isAuthenticated: Boolean(user && token && ALLOWED_OWNER_ROLES.includes(user.role)),
+      isAuthenticated: Boolean(user && token && isAuthorizedOwner(user)),
+      isPrimaryOwner,
       login,
-      registerOwner,
       logout,
-      refreshUser: hydrateSession,
+      refreshUser,
       updateLocalUser,
     }),
-    [user, token, loading, login, registerOwner, logout, hydrateSession, updateLocalUser]
+    [user, token, loading, isPrimaryOwner, login, logout, refreshUser, updateLocalUser]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -12,7 +12,10 @@ import {
 } from 'lucide-react';
 import DashboardShell from '../../layouts/DashboardShell';
 import ProductImage from '../../components/common/ProductImage';
+import ProductCardBackground from '../../components/common/ProductCardBackground';
+import ViewOnlyBanner from '../../components/common/ViewOnlyBanner';
 import StockMovementModal from '../../components/inventory/StockMovementModal';
+import { useAuth } from '../../hooks/useAuth';
 import { useSocket } from '../../hooks/useSocket';
 import {
   getOwnerInventory,
@@ -22,6 +25,7 @@ import {
 import { formatINR } from '../../utils/format';
 
 export default function InventoryPage() {
+  const { isPrimaryOwner } = useAuth();
   const { socket } = useSocket();
   const [summary, setSummary] = useState(null);
   const [alerts, setAlerts] = useState([]);
@@ -160,6 +164,10 @@ export default function InventoryPage() {
         </button>
       }
     >
+      {!isPrimaryOwner && (
+        <ViewOnlyBanner message="Normal Owner (View-Only): You can inspect bottle stock levels and movement ledgers. Only the Primary Owner can add incoming stock, record damaged/expired bottles, or adjust thresholds." />
+      )}
+
       {feedback && (
         <div className="mb-4 flex items-center gap-2 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-2.5 text-xs font-semibold text-emerald-700">
           <CheckCircle2 className="h-4 w-4 shrink-0" />
@@ -264,7 +272,7 @@ export default function InventoryPage() {
             return (
               <div
                 key={inv._id}
-                className={`rounded-2xl bg-white border p-5 shadow-sm space-y-4 ${
+                className={`relative overflow-hidden rounded-2xl bg-white border p-5 shadow-sm space-y-4 ${
                   isOut
                     ? 'border-red-300'
                     : isLow
@@ -272,7 +280,8 @@ export default function InventoryPage() {
                       : 'border-[#E5E7EB]'
                 }`}
               >
-                <div className="flex flex-wrap items-start justify-between gap-3">
+                <ProductCardBackground src={product.image} alt={product.name} />
+                <div className="relative z-10 flex flex-wrap items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
                     <ProductImage src={product.image} alt={product.name} className="h-12 w-12" />
                     <div>
@@ -309,7 +318,7 @@ export default function InventoryPage() {
                 </div>
 
                 {/* Stock Counters */}
-                <div className="grid grid-cols-5 gap-2 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] p-3 text-center">
+                <div className="relative z-10 grid grid-cols-5 gap-2 rounded-xl bg-white/85 backdrop-blur-[1px] border border-[#E5E7EB] p-3 text-center">
                   <div>
                     <span className="block text-[10px] font-semibold text-[#6B7280] uppercase">
                       Available
@@ -353,87 +362,93 @@ export default function InventoryPage() {
                 </div>
 
                 {/* Quick Stock-In Row */}
-                <div className="rounded-xl bg-[#F8F7FC] border border-[#E5E7EB] p-3 space-y-2">
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#1E1B4B]">
-                    <PackagePlus className="h-3.5 w-3.5 text-[#6D3FE0]" />
-                    <span>Stock-In Bottles</span>
+                {isPrimaryOwner && (
+                  <div className="relative z-10 rounded-xl bg-[#F8F7FC]/90 backdrop-blur-[1px] border border-[#E5E7EB] p-3 space-y-2">
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#1E1B4B]">
+                      <PackagePlus className="h-3.5 w-3.5 text-[#6D3FE0]" />
+                      <span>Stock-In Bottles</span>
+                    </div>
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <input
+                        type="number"
+                        min={1}
+                        step={1}
+                        value={stockInQty[pid] ?? ''}
+                        onChange={(e) =>
+                          setStockInQty((prev) => ({ ...prev, [pid]: e.target.value }))
+                        }
+                        placeholder="Qty"
+                        className="sm:w-20 h-9 rounded-xl bg-white border border-[#E5E7EB] px-3 text-xs font-mono text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0]"
+                      />
+                      <select
+                        value={stockInType[pid] || 'STOCK_IN'}
+                        onChange={(e) =>
+                          setStockInType((prev) => ({ ...prev, [pid]: e.target.value }))
+                        }
+                        className="h-9 rounded-xl bg-white border border-[#E5E7EB] px-2.5 text-xs font-semibold text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0]"
+                      >
+                        <option value="STOCK_IN">STOCK_IN</option>
+                        <option value="INITIAL_STOCK">INITIAL_STOCK</option>
+                      </select>
+                      <input
+                        type="text"
+                        value={stockInReason[pid] ?? ''}
+                        onChange={(e) =>
+                          setStockInReason((prev) => ({ ...prev, [pid]: e.target.value }))
+                        }
+                        placeholder="Replenishment note..."
+                        className="flex-1 h-9 rounded-xl bg-white border border-[#E5E7EB] px-3 text-xs text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0]"
+                      />
+                      <button
+                        type="button"
+                        disabled={submitting}
+                        onClick={() => handleStockIn(pid, product.name)}
+                        className="h-9 px-4 rounded-xl bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] hover:brightness-95 text-white text-xs font-bold cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                      >
+                        + Add Stock
+                      </button>
+                    </div>
                   </div>
-                  <div className="flex flex-col sm:flex-row gap-2">
-                    <input
-                      type="number"
-                      min={1}
-                      step={1}
-                      value={stockInQty[pid] ?? ''}
-                      onChange={(e) =>
-                        setStockInQty((prev) => ({ ...prev, [pid]: e.target.value }))
-                      }
-                      placeholder="Qty"
-                      className="sm:w-20 h-9 rounded-xl bg-white border border-[#E5E7EB] px-3 text-xs font-mono text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0]"
-                    />
-                    <select
-                      value={stockInType[pid] || 'STOCK_IN'}
-                      onChange={(e) =>
-                        setStockInType((prev) => ({ ...prev, [pid]: e.target.value }))
-                      }
-                      className="h-9 rounded-xl bg-white border border-[#E5E7EB] px-2.5 text-xs font-semibold text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0]"
-                    >
-                      <option value="STOCK_IN">STOCK_IN</option>
-                      <option value="INITIAL_STOCK">INITIAL_STOCK</option>
-                    </select>
-                    <input
-                      type="text"
-                      value={stockInReason[pid] ?? ''}
-                      onChange={(e) =>
-                        setStockInReason((prev) => ({ ...prev, [pid]: e.target.value }))
-                      }
-                      placeholder="Replenishment note..."
-                      className="flex-1 h-9 rounded-xl bg-white border border-[#E5E7EB] px-3 text-xs text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0]"
-                    />
-                    <button
-                      type="button"
-                      disabled={submitting}
-                      onClick={() => handleStockIn(pid, product.name)}
-                      className="h-9 px-4 rounded-xl bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] hover:brightness-95 text-white text-xs font-bold cursor-pointer disabled:opacity-50 whitespace-nowrap"
-                    >
-                      + Add Stock
-                    </button>
-                  </div>
-                </div>
+                )}
 
                 {/* Secondary Inventory Controls */}
-                <div className="flex flex-wrap items-center gap-2 pt-1">
-                  <button
-                    type="button"
-                    onClick={() => openActionModal(inv, 'damaged')}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-xs font-semibold text-[#EF4444] cursor-pointer"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    <span>Damaged</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => openActionModal(inv, 'expired')}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-xs font-semibold text-[#EF4444] cursor-pointer"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    <span>Expired</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => openActionModal(inv, 'adjust')}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#FAFAFC] hover:bg-gray-100 border border-[#E5E7EB] text-xs font-semibold text-[#1E1B4B] cursor-pointer"
-                  >
-                    <Boxes className="h-3.5 w-3.5 text-[#6D3FE0]" />
-                    <span>Adjust Stock</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => openActionModal(inv, 'threshold')}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#FAFAFC] hover:bg-gray-100 border border-[#E5E7EB] text-xs font-semibold text-[#1E1B4B] cursor-pointer"
-                  >
-                    <Sliders className="h-3.5 w-3.5 text-[#6D3FE0]" />
-                    <span>Threshold ({inv.lowStockThreshold})</span>
-                  </button>
+                <div className="relative z-10 flex flex-wrap items-center gap-2 pt-1">
+                  {isPrimaryOwner && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => openActionModal(inv, 'damaged')}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-xs font-semibold text-[#EF4444] cursor-pointer"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        <span>Damaged</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openActionModal(inv, 'expired')}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-xs font-semibold text-[#EF4444] cursor-pointer"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        <span>Expired</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openActionModal(inv, 'adjust')}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#FAFAFC] hover:bg-gray-100 border border-[#E5E7EB] text-xs font-semibold text-[#1E1B4B] cursor-pointer"
+                      >
+                        <Boxes className="h-3.5 w-3.5 text-[#6D3FE0]" />
+                        <span>Adjust Stock</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openActionModal(inv, 'threshold')}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#FAFAFC] hover:bg-gray-100 border border-[#E5E7EB] text-xs font-semibold text-[#1E1B4B] cursor-pointer"
+                      >
+                        <Sliders className="h-3.5 w-3.5 text-[#6D3FE0]" />
+                        <span>Threshold ({inv.lowStockThreshold})</span>
+                      </button>
+                    </>
+                  )}
 
                   <button
                     type="button"

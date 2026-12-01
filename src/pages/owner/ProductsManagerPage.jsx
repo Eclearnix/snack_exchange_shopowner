@@ -10,7 +10,10 @@ import {
 } from 'lucide-react';
 import DashboardShell from '../../layouts/DashboardShell';
 import ProductImage from '../../components/common/ProductImage';
+import ProductCardBackground from '../../components/common/ProductCardBackground';
+import ViewOnlyBanner from '../../components/common/ViewOnlyBanner';
 import ProductFormModal from '../../components/products/ProductFormModal';
+import { useAuth } from '../../hooks/useAuth';
 import { useSocket } from '../../hooks/useSocket';
 import {
   createOwnerProduct,
@@ -18,9 +21,11 @@ import {
   getOwnerProducts,
   updateOwnerProduct,
 } from '../../services/product.service';
+import { stockInProduct, updateProductInventory } from '../../services/inventory.service';
 import { formatINR } from '../../utils/format';
 
 export default function ProductsManagerPage() {
+  const { isPrimaryOwner } = useAuth();
   const { socket } = useSocket();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -122,12 +127,32 @@ export default function ProductsManagerPage() {
   };
 
   const handleSaveModal = async (payload) => {
+    const { initialStock, lowStockThreshold, ...productPayload } = payload;
+
     if (editingProduct) {
-      const res = await updateOwnerProduct(editingProduct._id, payload);
-      notify(res.message || `${payload.name} updated successfully.`);
+      const res = await updateOwnerProduct(editingProduct._id, productPayload);
+      notify(res.message || `${productPayload.name} updated successfully.`);
     } else {
-      const res = await createOwnerProduct(payload);
-      notify(res.message || `${payload.name} added to the exchange.`);
+      const res = await createOwnerProduct(productPayload);
+      const createdId = res.data?.product?._id;
+      if (createdId) {
+        if (lowStockThreshold !== undefined && lowStockThreshold !== 10) {
+          await updateProductInventory(createdId, {
+            action: 'threshold',
+            lowStockThreshold,
+            reason: 'Initial low-stock threshold from product creation',
+          });
+        }
+        if (initialStock > 0) {
+          await stockInProduct({
+            productId: createdId,
+            quantity: initialStock,
+            type: 'INITIAL_STOCK',
+            reason: 'Opening stock added on product creation',
+          });
+        }
+      }
+      notify(res.message || `${productPayload.name} added to the exchange.`);
     }
     await loadProducts({ silent: true });
   };
@@ -157,17 +182,19 @@ export default function ProductsManagerPage() {
       description="Create beverages, update descriptions, manage price floors/caps, and toggle active exchange listings."
       actions={
         <>
-          <button
-            type="button"
-            onClick={() => {
-              setEditingProduct(null);
-              setModalOpen(true);
-            }}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] text-white text-xs font-bold shadow-sm hover:brightness-95 cursor-pointer"
-          >
-            <Plus className="h-4 w-4" />
-            <span>Add Beverage</span>
-          </button>
+          {isPrimaryOwner && (
+            <button
+              type="button"
+              onClick={() => {
+                setEditingProduct(null);
+                setModalOpen(true);
+              }}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] text-white text-xs font-bold shadow-sm hover:brightness-95 cursor-pointer"
+            >
+              <Plus className="h-4 w-4" />
+              <span>Add Beverage</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={() => loadProducts({ silent: true })}
@@ -179,6 +206,9 @@ export default function ProductsManagerPage() {
         </>
       }
     >
+      {!isPrimaryOwner && (
+        <ViewOnlyBanner message="Normal Owner (View-Only): Only the Primary Owner can add, edit, upload pictures for, or deactivate beverages." />
+      )}
       {feedback && (
         <div className="mb-4 flex items-center gap-2 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-2.5 text-xs font-semibold text-emerald-700">
           <CheckCircle2 className="h-4 w-4 shrink-0" />
@@ -266,11 +296,12 @@ export default function ProductsManagerPage() {
             return (
               <div
                 key={product._id}
-                className={`rounded-2xl bg-white border p-5 shadow-sm flex flex-col justify-between transition-all ${
-                  isActive ? 'border-[#E5E7EB]' : 'border-gray-200 opacity-80 bg-gray-50/40'
+                className={`relative overflow-hidden rounded-2xl bg-white border p-5 shadow-sm flex flex-col justify-between transition-all ${
+                  isActive ? 'border-[#E5E7EB]' : 'border-gray-200 opacity-85'
                 }`}
               >
-                <div>
+                <ProductCardBackground src={product.image} alt={product.name} />
+                <div className="relative z-10">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
                       <ProductImage src={product.image} alt={product.name} className="h-12 w-12" />
@@ -297,7 +328,7 @@ export default function ProductsManagerPage() {
                     {product.description}
                   </p>
 
-                  <div className="mt-4 rounded-xl bg-[#F8F7FC] border border-[#E5E7EB] p-3.5">
+                  <div className="mt-4 rounded-xl bg-white/85 backdrop-blur-[1px] border border-[#E5E7EB] p-3.5">
                     <div className="flex items-baseline justify-between">
                       <span className="text-xs font-semibold text-[#6B7280]">Current Price</span>
                       <span className="text-lg font-extrabold font-mono text-[#1E1B4B]">
@@ -330,42 +361,44 @@ export default function ProductsManagerPage() {
                   </div>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-[#E5E7EB] flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setEditingProduct(product);
-                      setModalOpen(true);
-                    }}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#F3EEFF] hover:bg-[#6D3FE0] text-[#6D3FE0] hover:text-white text-xs font-bold transition-colors cursor-pointer"
-                  >
-                    <Edit3 className="h-3.5 w-3.5" />
-                    <span>Edit Product</span>
-                  </button>
+                {isPrimaryOwner && (
+                  <div className="relative z-10 mt-4 pt-3 border-t border-[#E5E7EB] flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingProduct(product);
+                        setModalOpen(true);
+                      }}
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#F3EEFF] hover:bg-[#6D3FE0] text-[#6D3FE0] hover:text-white text-xs font-bold transition-colors cursor-pointer"
+                    >
+                      <Edit3 className="h-3.5 w-3.5" />
+                      <span>Edit Product</span>
+                    </button>
 
-                  <button
-                    type="button"
-                    disabled={busyId === product._id}
-                    onClick={() => handleToggleStatus(product)}
-                    className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold transition-colors cursor-pointer disabled:opacity-60 ${
-                      isActive
-                        ? 'bg-white border-red-200 text-[#EF4444] hover:bg-red-50'
-                        : 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100'
-                    }`}
-                  >
-                    {isActive ? (
-                      <>
-                        <Archive className="h-3.5 w-3.5" />
-                        <span>Deactivate</span>
-                      </>
-                    ) : (
-                      <>
-                        <Power className="h-3.5 w-3.5" />
-                        <span>Activate</span>
-                      </>
-                    )}
-                  </button>
-                </div>
+                    <button
+                      type="button"
+                      disabled={busyId === product._id}
+                      onClick={() => handleToggleStatus(product)}
+                      className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold transition-colors cursor-pointer disabled:opacity-60 ${
+                        isActive
+                          ? 'bg-white border-red-200 text-[#EF4444] hover:bg-red-50'
+                          : 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100'
+                      }`}
+                    >
+                      {isActive ? (
+                        <>
+                          <Archive className="h-3.5 w-3.5" />
+                          <span>Deactivate</span>
+                        </>
+                      ) : (
+                        <>
+                          <Power className="h-3.5 w-3.5" />
+                          <span>Activate</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                )}
               </div>
             );
           })}
