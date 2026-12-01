@@ -16,6 +16,7 @@ import RefreshButton from '../../components/common/RefreshButton';
 import ViewOnlyBanner from '../../components/common/ViewOnlyBanner';
 import StockMovementModal from '../../components/inventory/StockMovementModal';
 import { useAuth } from '../../hooks/useAuth';
+import { useFallbackPoll } from '../../hooks/useFallbackPoll';
 import { useSocket } from '../../hooks/useSocket';
 import {
   getOwnerInventory,
@@ -52,9 +53,9 @@ export default function InventoryPage() {
     setTimeout(() => setFeedback(''), 5500);
   };
 
-  const loadInventory = useCallback(async ({ silent = false } = {}) => {
+  const loadInventory = useCallback(async ({ silent = false, showRefreshing = false } = {}) => {
     if (!silent) setLoading(true);
-    else setRefreshing(true);
+    else if (showRefreshing) setRefreshing(true);
     setError('');
     try {
       const res = await getOwnerInventory();
@@ -62,7 +63,9 @@ export default function InventoryPage() {
       setAlerts(res.data.alerts || []);
       setItems(res.data.items || []);
     } catch (err) {
-      setError(err.message);
+      if (!silent || showRefreshing) {
+        setError(err.message);
+      }
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -72,6 +75,11 @@ export default function InventoryPage() {
   useEffect(() => {
     loadInventory();
   }, [loadInventory]);
+
+  const pollInventory = useCallback(() => {
+    loadInventory({ silent: true });
+  }, [loadInventory]);
+  useFallbackPoll(pollInventory, 15000);
 
   useEffect(() => {
     if (!socket) return undefined;
@@ -160,7 +168,10 @@ export default function InventoryPage() {
         <RefreshButton
           refreshing={refreshing}
           onClick={async () => {
-            await Promise.all([loadInventory({ silent: true }), refreshUser()]);
+            await Promise.all([
+              loadInventory({ silent: true, showRefreshing: true }),
+              refreshUser(),
+            ]);
           }}
           label="Refresh Stock"
           activeLabel="Refreshing..."

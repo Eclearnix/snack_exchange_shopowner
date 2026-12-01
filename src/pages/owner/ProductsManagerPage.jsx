@@ -14,6 +14,7 @@ import RefreshButton from '../../components/common/RefreshButton';
 import ViewOnlyBanner from '../../components/common/ViewOnlyBanner';
 import ProductFormModal from '../../components/products/ProductFormModal';
 import { useAuth } from '../../hooks/useAuth';
+import { useFallbackPoll } from '../../hooks/useFallbackPoll';
 import { useSocket } from '../../hooks/useSocket';
 import {
   createOwnerProduct,
@@ -39,15 +40,17 @@ export default function ProductsManagerPage() {
   const [error, setError] = useState('');
   const [busyId, setBusyId] = useState('');
 
-  const loadProducts = useCallback(async ({ silent = false } = {}) => {
+  const loadProducts = useCallback(async ({ silent = false, showRefreshing = false } = {}) => {
     if (!silent) setLoading(true);
-    else setRefreshing(true);
+    else if (showRefreshing) setRefreshing(true);
     setError('');
     try {
       const res = await getOwnerProducts();
       setProducts(res.data.products || []);
     } catch (err) {
-      setError(err.message);
+      if (!silent || showRefreshing) {
+        setError(err.message);
+      }
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -57,6 +60,11 @@ export default function ProductsManagerPage() {
   useEffect(() => {
     loadProducts();
   }, [loadProducts]);
+
+  const pollProducts = useCallback(() => {
+    loadProducts({ silent: true });
+  }, [loadProducts]);
+  useFallbackPoll(pollProducts, 15000);
 
   useEffect(() => {
     if (!socket) return undefined;
@@ -201,7 +209,10 @@ export default function ProductsManagerPage() {
           <RefreshButton
             refreshing={refreshing}
             onClick={async () => {
-              await Promise.all([loadProducts({ silent: true }), refreshUser()]);
+              await Promise.all([
+                loadProducts({ silent: true, showRefreshing: true }),
+                refreshUser(),
+              ]);
             }}
             label="Refresh"
             activeLabel="Refreshing..."

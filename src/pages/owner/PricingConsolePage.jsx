@@ -18,6 +18,7 @@ import ViewOnlyBanner from '../../components/common/ViewOnlyBanner';
 import PriceSparkline from '../../components/charts/PriceSparkline';
 import PricingRuleModal from '../../components/pricing/PricingRuleModal';
 import { useAuth } from '../../hooks/useAuth';
+import { useFallbackPoll } from '../../hooks/useFallbackPoll';
 import { useSocket } from '../../hooks/useSocket';
 import {
   evaluateProductPricing,
@@ -68,9 +69,14 @@ export default function PricingConsolePage() {
   };
 
   const loadPricingData = useCallback(
-    async ({ silent = false, includeHistory = true, syncBreakTargets = false } = {}) => {
+    async ({
+      silent = false,
+      showRefreshing = false,
+      includeHistory = true,
+      syncBreakTargets = false,
+    } = {}) => {
       if (!silent) setLoading(true);
-      else setRefreshing(true);
+      else if (showRefreshing) setRefreshing(true);
       setError('');
       try {
         const res = await getOwnerPricing();
@@ -102,7 +108,9 @@ export default function PricingConsolePage() {
           setHistories(Object.fromEntries(histEntries));
         }
       } catch (err) {
-        setError(err.message);
+        if (!silent || showRefreshing) {
+          setError(err.message);
+        }
       } finally {
         setLoading(false);
         setRefreshing(false);
@@ -114,6 +122,11 @@ export default function PricingConsolePage() {
   useEffect(() => {
     loadPricingData();
   }, [loadPricingData]);
+
+  const pollPricing = useCallback(() => {
+    loadPricingData({ silent: true, includeHistory: true });
+  }, [loadPricingData]);
+  useFallbackPoll(pollPricing, 15000);
 
   // Tick active cooldown timers every second
   useEffect(() => {
@@ -298,7 +311,12 @@ export default function PricingConsolePage() {
           refreshing={refreshing}
           onClick={async () => {
             await Promise.all([
-              loadPricingData({ silent: true, includeHistory: true, syncBreakTargets: true }),
+              loadPricingData({
+                silent: true,
+                showRefreshing: true,
+                includeHistory: true,
+                syncBreakTargets: true,
+              }),
               refreshUser(),
             ]);
             notify('Market prices, rules, and history synced.');

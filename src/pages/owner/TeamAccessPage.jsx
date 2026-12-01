@@ -15,6 +15,7 @@ import {
 import DashboardShell from '../../layouts/DashboardShell';
 import RefreshButton from '../../components/common/RefreshButton';
 import { useAuth } from '../../hooks/useAuth';
+import { useFallbackPoll } from '../../hooks/useFallbackPoll';
 import { useSocket } from '../../hooks/useSocket';
 import {
   assignPrimaryOwner,
@@ -67,9 +68,9 @@ export default function TeamAccessPage() {
     setTimeout(() => setFeedback(''), 6500);
   };
 
-  const loadTeam = useCallback(async ({ silent = false } = {}) => {
+  const loadTeam = useCallback(async ({ silent = false, showRefreshing = false } = {}) => {
     if (!silent) setLoading(true);
-    else setRefreshing(true);
+    else if (showRefreshing) setRefreshing(true);
     setError('');
     try {
       const res = await getOwnerTeam();
@@ -79,7 +80,9 @@ export default function TeamAccessPage() {
       setSmtpConfigured(Boolean(res.data.smtpConfigured));
       setSmtpSender(res.data.smtpSender || '');
     } catch (err) {
-      setError(err.message);
+      if (!silent || showRefreshing) {
+        setError(err.message);
+      }
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -89,6 +92,12 @@ export default function TeamAccessPage() {
   useEffect(() => {
     loadTeam();
   }, [loadTeam]);
+
+  const pollTeam = useCallback(() => {
+    loadTeam({ silent: true });
+    refreshUser();
+  }, [loadTeam, refreshUser]);
+  useFallbackPoll(pollTeam, 15000);
 
   useEffect(() => {
     if (!socket) return undefined;
@@ -215,7 +224,10 @@ export default function TeamAccessPage() {
         <RefreshButton
           refreshing={refreshing}
           onClick={async () => {
-            await Promise.all([loadTeam({ silent: true }), refreshUser()]);
+            await Promise.all([
+              loadTeam({ silent: true, showRefreshing: true }),
+              refreshUser(),
+            ]);
           }}
           label="Refresh Team"
           activeLabel="Refreshing..."

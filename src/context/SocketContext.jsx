@@ -50,6 +50,7 @@ export function SocketProvider({ children }) {
 
     client.on('connect', () => {
       setConnected(true);
+      refreshUser();
     });
 
     client.on('disconnect', () => {
@@ -149,6 +150,15 @@ export function SocketProvider({ children }) {
       client.disconnect();
     };
   }, [token, isAuthenticated, pushActivity, refreshUser]);
+
+  // Keep owner role/permission state synced via fallback polling when Socket.IO is offline
+  useEffect(() => {
+    if (!isAuthenticated || connected) return undefined;
+    const rolePoll = setInterval(() => {
+      refreshUser();
+    }, 20000);
+    return () => clearInterval(rolePoll);
+  }, [isAuthenticated, connected, refreshUser]);
 
   const value = useMemo(
     () => ({

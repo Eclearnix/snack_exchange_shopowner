@@ -71,8 +71,8 @@ export default function DashboardShell({ title, description, actions = null, chi
               }`}
               title={
                 socketConnected
-                  ? 'Connected to owner:shop and market:public Socket.IO rooms'
-                  : 'Connecting to live Socket.IO stream...'
+                  ? 'Connected to real-time Socket.IO rooms (owner:shop & market:public)'
+                  : 'Socket.IO offline — automatic 15s fallback sync active'
               }
             >
               <Activity className="h-3.5 w-3.5 shrink-0" />
@@ -82,7 +82,7 @@ export default function DashboardShell({ title, description, actions = null, chi
                 }`}
               />
               <span className="hidden md:inline">
-                {socketConnected ? 'Live Sync' : 'Connecting'}
+                {socketConnected ? 'Live Sync' : 'Auto-Sync'}
               </span>
             </span>
 

@@ -12,6 +12,7 @@ import DashboardShell from '../../layouts/DashboardShell';
 import RefreshButton from '../../components/common/RefreshButton';
 import ViewOnlyBanner from '../../components/common/ViewOnlyBanner';
 import { useAuth } from '../../hooks/useAuth';
+import { useFallbackPoll } from '../../hooks/useFallbackPoll';
 import { useSocket } from '../../hooks/useSocket';
 import { getOwnerOrders, updateOwnerOrderStatus } from '../../services/order.service';
 import { formatDateTime, formatINR } from '../../utils/format';
@@ -49,15 +50,17 @@ export default function OrdersPage() {
     clearNewOrderCount();
   }, [clearNewOrderCount]);
 
-  const loadOrders = useCallback(async ({ silent = false } = {}) => {
+  const loadOrders = useCallback(async ({ silent = false, showRefreshing = false } = {}) => {
     if (!silent) setLoading(true);
-    else setRefreshing(true);
+    else if (showRefreshing) setRefreshing(true);
     setError('');
     try {
       const res = await getOwnerOrders();
       setOrders(res.data.orders || []);
     } catch (err) {
-      setError(err.message);
+      if (!silent || showRefreshing) {
+        setError(err.message);
+      }
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -67,6 +70,11 @@ export default function OrdersPage() {
   useEffect(() => {
     loadOrders();
   }, [loadOrders]);
+
+  const pollOrders = useCallback(() => {
+    loadOrders({ silent: true });
+  }, [loadOrders]);
+  useFallbackPoll(pollOrders, 15000);
 
   useEffect(() => {
     if (!socket) return undefined;
@@ -155,7 +163,10 @@ export default function OrdersPage() {
         <RefreshButton
           refreshing={refreshing}
           onClick={async () => {
-            await Promise.all([loadOrders({ silent: true }), refreshUser()]);
+            await Promise.all([
+              loadOrders({ silent: true, showRefreshing: true }),
+              refreshUser(),
+            ]);
           }}
           label="Refresh Orders"
           activeLabel="Refreshing..."

@@ -18,6 +18,7 @@ import CombinedMarketChart from '../../components/charts/CombinedMarketChart';
 import RefreshButton from '../../components/common/RefreshButton';
 import ViewOnlyBanner from '../../components/common/ViewOnlyBanner';
 import { useAuth } from '../../hooks/useAuth';
+import { useFallbackPoll } from '../../hooks/useFallbackPoll';
 import { useSocket } from '../../hooks/useSocket';
 import { getOwnerAnalytics } from '../../services/analytics.service';
 import { getMarketOverview } from '../../services/pricing.service';
@@ -38,9 +39,9 @@ export default function OwnerDashboard() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
 
-  const loadDashboard = useCallback(async ({ silent = false } = {}) => {
+  const loadDashboard = useCallback(async ({ silent = false, showRefreshing = false } = {}) => {
     if (!silent) setLoading(true);
-    else setRefreshing(true);
+    else if (showRefreshing) setRefreshing(true);
     setError('');
     try {
       const [analyticsRes, overviewRes] = await Promise.all([
@@ -50,7 +51,9 @@ export default function OwnerDashboard() {
       setAnalytics(analyticsRes.data || null);
       setOverview(overviewRes.data || null);
     } catch (err) {
-      setError(err.message);
+      if (!silent || showRefreshing) {
+        setError(err.message);
+      }
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -60,6 +63,11 @@ export default function OwnerDashboard() {
   useEffect(() => {
     loadDashboard();
   }, [loadDashboard]);
+
+  const pollDashboard = useCallback(() => {
+    loadDashboard({ silent: true });
+  }, [loadDashboard]);
+  useFallbackPoll(pollDashboard, 15000);
 
   // Live Socket.IO updates
   useEffect(() => {
@@ -194,7 +202,10 @@ export default function OwnerDashboard() {
           <RefreshButton
             refreshing={refreshing}
             onClick={async () => {
-              await Promise.all([loadDashboard({ silent: true }), refreshUser()]);
+              await Promise.all([
+                loadDashboard({ silent: true, showRefreshing: true }),
+                refreshUser(),
+              ]);
             }}
             label="Refresh"
             activeLabel="Refreshing..."
