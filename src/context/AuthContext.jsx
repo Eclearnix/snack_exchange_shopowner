@@ -11,6 +11,16 @@ const CUSTOMER_PORTAL_URL = (
 const CUSTOMER_REJECT_MESSAGE =
   `This Gmail is for a customer account, not a Shop Owner. Ask the Main Owner to invite you, or sign in on the Customer Shop (${CUSTOMER_PORTAL_URL}).`;
 
+const AUTO_OPEN_LIVE_DASHBOARD_KEY = 'snack_exchange_auto_open_live_analytics';
+
+const readAutoOpenLiveDashboard = () => {
+  try {
+    return localStorage.getItem(AUTO_OPEN_LIVE_DASHBOARD_KEY) === 'true';
+  } catch {
+    return false;
+  }
+};
+
 const isAuthorizedOwner = (u) => {
   if (!u || !ALLOWED_OWNER_ROLES.includes(u.role)) return false;
   if (u.role === 'admin') return true;
@@ -32,6 +42,8 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_STORAGE_KEY));
   const [loading, setLoading] = useState(Boolean(localStorage.getItem(TOKEN_STORAGE_KEY)));
+  const [showPostLoginMenu, setShowPostLoginMenu] = useState(false);
+  const [autoOpenLiveDashboard, setAutoOpenState] = useState(() => readAutoOpenLiveDashboard());
 
   const persistSession = useCallback((nextToken, nextUser) => {
     localStorage.setItem(TOKEN_STORAGE_KEY, nextToken);
@@ -43,6 +55,21 @@ export function AuthProvider({ children }) {
     localStorage.removeItem(TOKEN_STORAGE_KEY);
     setToken(null);
     setUser(null);
+    setShowPostLoginMenu(false);
+  }, []);
+
+  const dismissPostLoginMenu = useCallback(() => {
+    setShowPostLoginMenu(false);
+  }, []);
+
+  const setAutoOpenLiveDashboard = useCallback((enabled) => {
+    const next = Boolean(enabled);
+    try {
+      localStorage.setItem(AUTO_OPEN_LIVE_DASHBOARD_KEY, next ? 'true' : 'false');
+    } catch {
+      // Ignore storage errors
+    }
+    setAutoOpenState(next);
   }, []);
 
   const hydrateSession = useCallback(
@@ -87,6 +114,7 @@ export function AuthProvider({ children }) {
       const { token: accessToken, user: loggedInUser } = response.data;
       assertAuthorizedOwner(loggedInUser);
       persistSession(accessToken, loggedInUser);
+      setShowPostLoginMenu(!readAutoOpenLiveDashboard());
       return loggedInUser;
     },
     [persistSession]
@@ -123,6 +151,10 @@ export function AuthProvider({ children }) {
       loading,
       isAuthenticated: Boolean(user && token && isAuthorizedOwner(user)),
       isPrimaryOwner,
+      showPostLoginMenu,
+      dismissPostLoginMenu,
+      autoOpenLiveDashboard,
+      setAutoOpenLiveDashboard,
       login,
       loginWithGoogle,
       logout,
@@ -134,6 +166,10 @@ export function AuthProvider({ children }) {
       token,
       loading,
       isPrimaryOwner,
+      showPostLoginMenu,
+      dismissPostLoginMenu,
+      autoOpenLiveDashboard,
+      setAutoOpenLiveDashboard,
       login,
       loginWithGoogle,
       logout,

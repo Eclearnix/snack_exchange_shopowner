@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import DashboardShell from '../../layouts/DashboardShell';
 import CombinedMarketChart from '../../components/charts/CombinedMarketChart';
+import ProductImage from '../../components/common/ProductImage';
 import RefreshButton from '../../components/common/RefreshButton';
 import ViewOnlyBanner from '../../components/common/ViewOnlyBanner';
 import { useAuth } from '../../hooks/useAuth';
@@ -25,6 +26,7 @@ import { useSocket } from '../../hooks/useSocket';
 import { useToast } from '../../hooks/useToast';
 import { getOwnerAnalytics } from '../../services/analytics.service';
 import { getMarketOverview } from '../../services/pricing.service';
+import { getBeverageColor } from '../../utils/beverageColors';
 import {
   applyDropBaseline,
   formatDemandLabel,
@@ -33,6 +35,7 @@ import {
   formatPriceChangeLabel,
   formatShortTime,
   formatVolume,
+  litresToServings,
 } from '../../utils/format';
 
 const DEMAND_BADGE = {
@@ -227,12 +230,40 @@ export default function OwnerDashboard() {
       id: m._id,
       kind: m.changeType?.includes('BREAK') ? 'priceBreak' : 'price',
       direction: m.delta > 0 ? 'up' : m.delta < 0 ? 'down' : 'neutral',
+      delta: Number(m.delta || 0),
       title: `${m.productName}: ${formatINR(m.previousPrice)} → ${formatINR(m.newPrice)}`,
       subtitle:
         formatPlainReason(m.reason) || formatPriceChangeLabel(m.changeType),
       createdAt: m.createdAt,
     }));
   }, [activityFeed, overview]);
+
+  const startPricesByName = useMemo(() => {
+    const map = {};
+    const series = overview?.combinedSeries || [];
+    for (const p of productPerformance) {
+      const firstPt = series.find((pt) => typeof pt[p.name] === 'number');
+      if (firstPt) {
+        map[p.name] = Number(firstPt[p.name]);
+      }
+    }
+    return map;
+  }, [overview, productPerformance]);
+
+  const imagesById = useMemo(() => {
+    const map = new Map();
+    for (const p of overview?.products || []) {
+      map.set(String(p._id || p.productId), p.image || '');
+    }
+    return map;
+  }, [overview]);
+
+  const priceUpCount =
+    (analytics?.pricingBreakdown?.autoIncreases || 0) +
+    (analytics?.pricingBreakdown?.manualIncreases || 0);
+  const priceDownCount =
+    (analytics?.pricingBreakdown?.autoDecreases || 0) +
+    (analytics?.pricingBreakdown?.manualDecreases || 0);
 
   return (
     <DashboardShell
@@ -375,7 +406,7 @@ export default function OwnerDashboard() {
             <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-[#6B7280] uppercase tracking-wider">
-                  Money Received
+                  Cash Collected Today
                 </span>
                 <div className="h-8 w-8 rounded-lg bg-emerald-50 text-[#22C55E] flex items-center justify-center">
                   <IndianRupee className="h-4 w-4" />
@@ -392,7 +423,7 @@ export default function OwnerDashboard() {
             <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-[#6B7280] uppercase tracking-wider">
-                  Money to Collect
+                  Cash Waiting at Counter
                 </span>
                 <div className="h-8 w-8 rounded-lg bg-[#F3EEFF] text-[#6D3FE0] flex items-center justify-center">
                   <Clock className="h-4 w-4" />
@@ -402,14 +433,14 @@ export default function OwnerDashboard() {
                 {formatINR(summary.pendingRevenue || 0)}
               </p>
               <p className="mt-1 text-xs text-[#6B7280]">
-                {summary.pendingOrders || 0} orders waiting at counter
+                {summary.pendingOrders || 0} orders not picked up yet
               </p>
             </div>
 
             <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-[#6B7280] uppercase tracking-wider">
-                  Soda Served
+                  Total Soda Sold Today
                 </span>
                 <div className="h-8 w-8 rounded-lg bg-[#F3EEFF] text-[#6D3FE0] flex items-center justify-center">
                   <Package className="h-4 w-4" />
@@ -419,29 +450,37 @@ export default function OwnerDashboard() {
                 {totalServedLitresLabel}
               </p>
               <p className="mt-1 text-xs text-[#6B7280]">
-                {totalPiecesSold} customer servings across {summary.totalOrders || 0} bills
+                {totalPiecesSold} cups sold across {summary.totalOrders || 0} orders
               </p>
             </div>
 
             <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-[#6B7280] uppercase tracking-wider">
-                  Shop Warnings &amp; Moves
+                  Price Moves &amp; Tank Alerts
                 </span>
                 <div className="h-8 w-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
                   <TrendingUp className="h-4 w-4" />
                 </div>
               </div>
-              <p className="mt-2 text-2xl font-extrabold font-mono text-[#1E1B4B]">
-                {summary.lowStockCount || 0} Low Stock
-              </p>
-              <p className="mt-1 text-xs text-[#6B7280]">
-                {(analytics?.pricingBreakdown?.autoIncreases || 0) +
-                  (analytics?.pricingBreakdown?.manualIncreases || 0)}{' '}
-                price rises •{' '}
-                {(analytics?.pricingBreakdown?.autoDecreases || 0) +
-                  (analytics?.pricingBreakdown?.manualDecreases || 0)}{' '}
-                price drops
+              <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-extrabold text-emerald-700">
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                  {priceUpCount} Went Up
+                </span>
+                <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-red-50 border border-red-200 text-xs font-extrabold text-red-700">
+                  <ArrowDownRight className="h-3.5 w-3.5" />
+                  {priceDownCount} Went Down
+                </span>
+              </div>
+              <p className="mt-2 text-xs font-medium text-[#6B7280]">
+                {summary.lowStockCount > 0 ? (
+                  <span className="font-bold text-amber-700">
+                    {summary.lowStockCount} {summary.lowStockCount === 1 ? 'tank needs' : 'tanks need'} refill
+                  </span>
+                ) : (
+                  <span className="font-semibold text-emerald-700">All soda tanks are healthy</span>
+                )}
               </p>
             </div>
           </div>
@@ -449,11 +488,13 @@ export default function OwnerDashboard() {
           {/* Chart + Latest Updates */}
           <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
             <div className="xl:col-span-2 rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm">
-              <div className="flex items-center justify-between mb-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                 <div>
-                  <h2 className="text-base font-bold text-[#1E1B4B]">Live Drink Prices Today</h2>
+                  <h2 className="text-base font-bold text-[#1E1B4B]">
+                    Drink Prices &amp; Movement Today
+                  </h2>
                   <p className="text-xs text-[#6B7280]">
-                    See how each drink price moved up or down today
+                    See each drink&apos;s current Rupee price, whether it went up or down, and switch between Price Bars or Time Graph
                   </p>
                 </div>
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#F3EEFF] text-[#6D3FE0]">
@@ -469,7 +510,7 @@ export default function OwnerDashboard() {
                   {liveAnalyticsStopped
                     ? 'Analytics Stopped'
                     : socketConnected
-                      ? 'Live'
+                      ? 'Live Updates'
                       : 'Auto Refresh'}
                 </span>
               </div>
@@ -477,7 +518,9 @@ export default function OwnerDashboard() {
               <CombinedMarketChart
                 products={overview?.products || []}
                 combinedSeries={overview?.combinedSeries || []}
-                height={320}
+                productPerformance={productPerformance}
+                liveAnalyticsStopped={liveAnalyticsStopped}
+                height={290}
               />
             </div>
 
@@ -486,7 +529,7 @@ export default function OwnerDashboard() {
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
                   <Activity className="h-4 w-4 text-[#6D3FE0]" />
-                  <h2 className="text-base font-bold text-[#1E1B4B]">Latest Shop Updates</h2>
+                  <h2 className="text-base font-bold text-[#1E1B4B]">What Just Happened</h2>
                 </div>
                 <span className="text-[11px] font-semibold text-[#6B7280]">
                   {combinedFeed.length} updates
@@ -495,10 +538,10 @@ export default function OwnerDashboard() {
 
               {combinedFeed.length === 0 ? (
                 <div className="flex-1 flex items-center justify-center text-center text-xs text-[#6B7280] py-12">
-                  New orders, soda updates, and price changes will show up here.
+                  New orders, soda refills, and price rises/drops will appear here in plain words.
                 </div>
               ) : (
-                <div className="flex-1 max-h-[340px] overflow-y-auto space-y-2.5 pr-1 scrollbar-thin">
+                <div className="flex-1 max-h-[430px] overflow-y-auto space-y-2.5 pr-1 scrollbar-thin">
                   {combinedFeed.map((item) => (
                     <div
                       key={item.id}
@@ -536,11 +579,24 @@ export default function OwnerDashboard() {
                             {formatShortTime(item.createdAt)}
                           </span>
                         </div>
-                        {item.subtitle && (
-                          <p className="text-[11px] text-[#6B7280] mt-0.5 line-clamp-2">
-                            {item.subtitle}
-                          </p>
-                        )}
+                        <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                          {(item.direction === 'up' || item.direction === 'down') && (
+                            <span
+                              className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                                item.direction === 'up'
+                                  ? 'bg-emerald-50 text-emerald-700'
+                                  : 'bg-red-50 text-red-700'
+                              }`}
+                            >
+                              {item.direction === 'up' ? 'PRICE UP ▲' : 'PRICE DOWN ▼'}
+                            </span>
+                          )}
+                          {item.subtitle && (
+                            <p className="text-[11px] text-[#6B7280] line-clamp-2">
+                              {item.subtitle}
+                            </p>
+                          )}
+                        </div>
                       </div>
                     </div>
                   ))}
@@ -549,98 +605,219 @@ export default function OwnerDashboard() {
             </div>
           </div>
 
-          {/* Per-Drink Summary */}
+          {/* Visual Drink-by-Drink Shop Board */}
           <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
               <div>
-                <h2 className="text-base font-bold text-[#1E1B4B]">Each Drink Summary</h2>
+                <h2 className="text-base font-bold text-[#1E1B4B]">
+                  Each Drink Today (Prices, Tank Left &amp; Cash Earned)
+                </h2>
                 <p className="text-xs text-[#6B7280]">
-                  Today&apos;s price, allowed range, buying speed, soda left (16 L tank), and
-                  money earned
+                  Easy summary card for every drink — see today&apos;s price, how much soda is left in
+                  the tank, cups served, and money earned.
                 </p>
               </div>
-              <Link
-                to="/owner/orders"
-                className="text-xs font-bold text-[#6D3FE0] hover:text-[#5B2BD6] hover:underline"
-              >
-                See All Orders →
-              </Link>
+              <div className="flex items-center gap-3 shrink-0">
+                <Link
+                  to="/owner/inventory"
+                  className="text-xs font-bold text-[#6D3FE0] hover:text-[#5B2BD6] hover:underline"
+                >
+                  Refill Tanks →
+                </Link>
+                <Link
+                  to="/owner/orders"
+                  className="text-xs font-bold text-[#6D3FE0] hover:text-[#5B2BD6] hover:underline"
+                >
+                  See All Orders →
+                </Link>
+              </div>
             </div>
 
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-[#E5E7EB] text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
-                    <th className="py-2.5 pr-4">Drink</th>
-                    <th className="py-2.5 px-3">Price Now</th>
-                    <th className="py-2.5 px-3">Price Range</th>
-                    <th className="py-2.5 px-3">Buying Speed</th>
-                    <th className="py-2.5 px-3">Soda Left</th>
-                    <th className="py-2.5 px-3">Served (250 ml)</th>
-                    <th className="py-2.5 pl-3 text-right">Money Earned</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#E5E7EB] text-xs">
-                  {productPerformance.map((item) => (
-                    <tr key={item.productId} className="hover:bg-[#FAFAFC]">
-                      <td className="py-3 pr-4">
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold text-[#1E1B4B]">{item.name}</span>
-                          {item.status === 'inactive' && (
-                            <span className="px-1.5 py-0.5 rounded bg-gray-100 text-[#6B7280] text-[10px] font-semibold">
-                              Hidden
-                            </span>
-                          )}
+            {productPerformance.length === 0 ? (
+              <div className="py-10 text-center text-xs text-[#6B7280] rounded-xl bg-[#FAFAFC] border border-[#E5E7EB]">
+                No drinks added yet. Add your first drink in the Drinks page.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                {productPerformance.map((item, idx) => {
+                  const color = getBeverageColor(item.name, idx);
+                  const stepMl = item.servingMl || 250;
+                  const fullTankServings = litresToServings(item.tankLitres || 16, stepMl) || 64;
+                  const tankPct = Math.min(
+                    100,
+                    Math.max(0, Math.round(((item.availableStock || 0) / fullTankServings) * 100))
+                  );
+                  const startPrice = startPricesByName[item.name];
+                  const priceDiff =
+                    Number.isFinite(startPrice) && startPrice > 0
+                      ? Number((item.currentPrice - startPrice).toFixed(2))
+                      : 0;
+                  const priceRange = Math.max(1, (item.maxPrice || 1) - (item.minPrice || 0));
+                  const pricePct = Math.min(
+                    100,
+                    Math.max(0, Math.round(((item.currentPrice - item.minPrice) / priceRange) * 100))
+                  );
+                  const isEmpty = !item.needsSetup && item.availableStock <= 0;
+                  const isLow = !item.needsSetup && item.isLowStock;
+
+                  return (
+                    <div
+                      key={item.productId}
+                      className="rounded-2xl bg-[#FAFAFC] border border-[#E5E7EB] p-4 flex flex-col justify-between gap-3.5"
+                    >
+                      {/* Top Header */}
+                      <div className="flex items-start justify-between gap-2.5">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <ProductImage
+                            src={imagesById.get(String(item.productId)) || item.image}
+                            alt={item.name}
+                            className="h-11 w-11"
+                          />
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5">
+                              <span
+                                className="h-2.5 w-2.5 rounded-full shrink-0"
+                                style={{ backgroundColor: color }}
+                              />
+                              <h3 className="text-sm font-extrabold text-[#1E1B4B] truncate">
+                                {item.name}
+                              </h3>
+                              {item.status === 'inactive' && (
+                                <span className="px-1.5 py-0.5 rounded bg-gray-200 text-[#6B7280] text-[10px] font-semibold">
+                                  Hidden
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-[11px] text-[#6B7280] truncate">{item.category}</p>
+                          </div>
                         </div>
-                        <span className="text-[11px] text-[#6B7280]">{item.category}</span>
-                      </td>
-                      <td className="py-3 px-3 font-mono font-bold text-[#1E1B4B]">
-                        {formatINR(item.currentPrice)}
-                      </td>
-                      <td className="py-3 px-3 font-mono text-[#6B7280]">
-                        {formatINR(item.minPrice)} – {formatINR(item.maxPrice)}
-                      </td>
-                      <td className="py-3 px-3">
+
                         <span
-                          className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                          className={`inline-flex px-2.5 py-1 rounded-full text-[10px] font-bold border shrink-0 ${
                             item.needsSetup || liveAnalyticsStopped
                               ? 'bg-amber-50 text-amber-800 border-amber-200'
                               : DEMAND_BADGE[item.demandState] || DEMAND_BADGE.NORMAL
                           }`}
                         >
                           {item.needsSetup || liveAnalyticsStopped
-                            ? 'New Day (Paused)'
+                            ? 'Paused'
                             : formatDemandLabel(item.demandState)}
                         </span>
-                      </td>
-                      <td className="py-3 px-3 font-mono font-semibold">
-                        <span
-                          className={
-                            item.isLowStock ? 'text-[#EF4444] font-bold' : 'text-[#1E1B4B]'
-                          }
-                        >
-                          {formatVolume(item.availableStock, item.servingMl)}
-                        </span>
-                      </td>
-                      <td className="py-3 px-3 font-mono font-semibold text-[#1E1B4B]">
-                        {item.effectivePiecesSold} (
-                        {formatVolume(item.effectivePiecesSold, item.servingMl)})
-                      </td>
-                      <td className="py-3 pl-3 text-right font-mono font-bold text-[#22C55E]">
-                        {formatINR(item.revenue)}
-                      </td>
-                    </tr>
-                  ))}
-                  {productPerformance.length === 0 && (
-                    <tr>
-                      <td colSpan={7} className="py-8 text-center text-[#6B7280]">
-                        No drinks added yet. Add your first drink in the Drinks page.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
+                      </div>
+
+                      {/* Price Today + Up/Down Indicator */}
+                      <div className="rounded-xl bg-white border border-[#E5E7EB] p-3 space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <div>
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">
+                              Price Per {stepMl} ml
+                            </span>
+                            <p className="text-2xl font-extrabold font-mono text-[#1E1B4B]">
+                              {formatINR(item.currentPrice)}
+                            </p>
+                          </div>
+
+                          {priceDiff > 0 ? (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                              <ArrowUpRight className="h-3.5 w-3.5" />
+                              Up +{formatINR(priceDiff)}
+                            </span>
+                          ) : priceDiff < 0 ? (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold bg-red-50 text-red-700 border border-red-200">
+                              <ArrowDownRight className="h-3.5 w-3.5" />
+                              Down -{formatINR(Math.abs(priceDiff))}
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-gray-100 text-[#6B7280] border border-[#E5E7EB]">
+                              Same price
+                            </span>
+                          )}
+                        </div>
+
+                        <div>
+                          <div className="h-1.5 w-full rounded-full bg-gray-100 overflow-hidden">
+                            <div
+                              className="h-full rounded-full transition-all"
+                              style={{ width: `${pricePct}%`, backgroundColor: color }}
+                            />
+                          </div>
+                          <div className="mt-1 flex items-center justify-between text-[10px] font-mono text-[#6B7280]">
+                            <span>Lowest {formatINR(item.minPrice)}</span>
+                            <span>Highest {formatINR(item.maxPrice)}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Tank Remaining Bar */}
+                      <div className="rounded-xl bg-white border border-[#E5E7EB] p-3 space-y-1.5">
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <span className="font-bold text-[#1E1B4B]">Soda Left in Tank</span>
+                          <span
+                            className={`font-mono font-extrabold ${
+                              isEmpty
+                                ? 'text-[#EF4444]'
+                                : isLow
+                                  ? 'text-amber-600'
+                                  : 'text-emerald-700'
+                            }`}
+                          >
+                            {item.needsSetup
+                              ? 'Needs Setup'
+                              : `${formatVolume(item.availableStock, stepMl)} (${item.availableStock || 0} cups)`}
+                          </span>
+                        </div>
+                        <div className="h-2.5 w-full rounded-full bg-gray-100 overflow-hidden">
+                          <div
+                            className={`h-full rounded-full transition-all ${
+                              isEmpty
+                                ? 'bg-[#EF4444]'
+                                : isLow
+                                  ? 'bg-amber-500'
+                                  : 'bg-[#22C55E]'
+                            }`}
+                            style={{ width: `${item.needsSetup ? 0 : tankPct}%` }}
+                          />
+                        </div>
+                        <div className="flex items-center justify-between text-[10px] text-[#6B7280]">
+                          <span>
+                            {isEmpty
+                              ? 'Empty! Refill needed'
+                              : isLow
+                                ? 'Running low — refill soon'
+                                : 'Tank level healthy'}
+                          </span>
+                          <span className="font-mono">{tankPct}% of {item.tankLitres || 16} L tank</span>
+                        </div>
+                      </div>
+
+                      {/* Sales & Money Earned */}
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <div className="rounded-xl bg-white border border-[#E5E7EB] px-3 py-2">
+                          <span className="text-[10px] font-bold uppercase text-[#6B7280]">
+                            Sold Today
+                          </span>
+                          <p className="text-sm font-extrabold font-mono text-[#1E1B4B]">
+                            {item.effectivePiecesSold} cups
+                          </p>
+                          <span className="text-[10px] font-mono text-[#6B7280]">
+                            {formatVolume(item.effectivePiecesSold, stepMl)}
+                          </span>
+                        </div>
+                        <div className="rounded-xl bg-white border border-[#E5E7EB] px-3 py-2">
+                          <span className="text-[10px] font-bold uppercase text-[#6B7280]">
+                            Money Earned
+                          </span>
+                          <p className="text-sm font-extrabold font-mono text-[#22C55E]">
+                            {formatINR(item.revenue)}
+                          </p>
+                          <span className="text-[10px] text-[#6B7280]">Today&apos;s sales</span>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </div>
       )}

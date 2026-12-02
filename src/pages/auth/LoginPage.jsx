@@ -21,7 +21,7 @@ import { requestGoogleAccessToken } from '../../utils/googleAuth';
 const REMEMBERED_OWNER_EMAIL_KEY = 'snack_exchange_owner_email';
 
 export default function LoginPage() {
-  const { login, loginWithGoogle } = useAuth();
+  const { login, loginWithGoogle, autoOpenLiveDashboard } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -46,6 +46,7 @@ export default function LoginPage() {
   const [googleSubmitting, setGoogleSubmitting] = useState(false);
 
   const getPostLoginTarget = () => {
+    if (!autoOpenLiveDashboard) return '/owner/welcome';
     const fromPath = location.state?.from?.pathname;
     return fromPath && fromPath.startsWith('/owner') ? fromPath : '/owner/dashboard';
   };

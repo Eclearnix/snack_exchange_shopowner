@@ -6,7 +6,9 @@ import ProtectedRoute from './routes/ProtectedRoute';
 import PublicOnlyRoute from './routes/PublicOnlyRoute';
 import LoginPage from './pages/auth/LoginPage';
 import AcceptInvitePage from './pages/auth/AcceptInvitePage';
+import PostLoginChoicePage from './pages/owner/PostLoginChoicePage';
 import OwnerDashboard from './pages/owner/OwnerDashboard';
+import LiveMarketPage from './pages/owner/LiveMarketPage';
 import ProductsManagerPage from './pages/owner/ProductsManagerPage';
 import PricingConsolePage from './pages/owner/PricingConsolePage';
 import InventoryPage from './pages/owner/InventoryPage';
@@ -50,10 +52,26 @@ export default function App() {
             <Route path="/accept-invite" element={<AcceptInvitePage />} />
 
             <Route
+              path="/owner/welcome"
+              element={
+                <ProtectedRoute>
+                  <PostLoginChoicePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
               path="/owner/dashboard"
               element={
                 <ProtectedRoute>
                   <OwnerDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/owner/live-market"
+              element={
+                <ProtectedRoute>
+                  <LiveMarketPage />
                 </ProtectedRoute>
               }
             />

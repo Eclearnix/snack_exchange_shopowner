@@ -11,6 +11,7 @@ import {
   PauseCircle,
   PlayCircle,
   SlidersHorizontal,
+  Store,
   UserCircle,
   Users,
 } from 'lucide-react';
@@ -22,6 +23,7 @@ import { useSocket } from '../hooks/useSocket';
 
 const OWNER_NAV_LINKS = [
   { label: 'Shop Home', to: '/owner/dashboard', icon: LayoutDashboard },
+  { label: 'Live Market', to: '/owner/live-market', icon: Store },
   { label: 'Drinks', to: '/owner/products', icon: Package },
   { label: 'Price & Trigger Manipulation', to: '/owner/price-manipulation', icon: SlidersHorizontal },
   { label: 'Soda Stock', to: '/owner/inventory', icon: Boxes },

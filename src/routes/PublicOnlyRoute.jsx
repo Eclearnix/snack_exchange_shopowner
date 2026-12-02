@@ -1,8 +1,9 @@
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 
 export default function PublicOnlyRoute({ children }) {
-  const { isAuthenticated, loading } = useAuth();
+  const { isAuthenticated, loading, showPostLoginMenu, autoOpenLiveDashboard } = useAuth();
+  const location = useLocation();
 
   if (loading) {
     return (
@@ -13,7 +14,12 @@ export default function PublicOnlyRoute({ children }) {
   }
 
   if (isAuthenticated) {
-    return <Navigate to="/owner/dashboard" replace />;
+    const fromPath = location.state?.from?.pathname;
+    if (showPostLoginMenu && !autoOpenLiveDashboard) {
+      return <Navigate to="/owner/welcome" replace />;
+    }
+    const target = fromPath && fromPath.startsWith('/owner') ? fromPath : '/owner/dashboard';
+    return <Navigate to={target} replace />;
   }
 
   return children;
