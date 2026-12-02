@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { History, X } from 'lucide-react';
+import { useToast } from '../../hooks/useToast';
 import { getProductInventory } from '../../services/inventory.service';
 import {
   applyDropBaseline,
@@ -24,19 +25,23 @@ const EVENT_BADGE = {
 export default function StockMovementModal({ productId, productName, onClose }) {
   const [inventory, setInventory] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [loadFailed, setLoadFailed] = useState(false);
+  const toast = useToast();
 
   useEffect(() => {
     if (!productId) return;
     let active = true;
     setLoading(true);
-    setError('');
+    setLoadFailed(false);
     getProductInventory(productId)
       .then((res) => {
         if (active) setInventory(res.data.inventory);
       })
       .catch((err) => {
-        if (active) setError(err.message);
+        if (active) {
+          setLoadFailed(true);
+          toast.error(err.message);
+        }
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -68,7 +73,7 @@ export default function StockMovementModal({ productId, productName, onClose }) 
             </div>
             <div>
               <h2 className="text-base font-extrabold text-[#1E1B4B]">
-                Juice History — {productName}
+                Soda History — {productName}
               </h2>
               <p className="text-xs text-[#6B7280]">
                 {effective.needsSetup
@@ -89,11 +94,11 @@ export default function StockMovementModal({ productId, productName, onClose }) 
         <div className="p-6 max-h-[75vh] overflow-y-auto">
           {loading ? (
             <div className="py-10 text-center text-xs text-[#6B7280]">
-              Loading juice history...
+              Loading soda history...
             </div>
-          ) : error ? (
-            <div className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-xs font-semibold text-red-700">
-              {error}
+          ) : loadFailed ? (
+            <div className="py-10 text-center text-xs font-medium text-[#6B7280]">
+              Unable to load stock readings right now.
             </div>
           ) : (
             <>
@@ -142,7 +147,7 @@ export default function StockMovementModal({ productId, productName, onClose }) 
 
               {history.length === 0 ? (
                 <p className="text-center text-xs text-[#6B7280] py-8">
-                  No juice changes recorded yet for this drink.
+                  No soda changes recorded yet for this drink.
                 </p>
               ) : (
                 <div className="space-y-2">

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ImagePlus, Trash2, Upload, X } from 'lucide-react';
+import { useToast } from '../../hooks/useToast';
 import { uploadOwnerProductImage } from '../../services/product.service';
 import {
   DEFAULT_TANK_LITRES,
@@ -23,12 +24,12 @@ const DEFAULT_FORM = {
 };
 
 const CATEGORY_PRESETS = [
-  'Fresh Beverages',
-  'Tropical Juices',
-  'Citrus Juices',
-  'Orchard Juices',
-  'Sparkling Coolers',
-  'Herbal Infusions',
+  'Fresh Sodas',
+  'Tropical Sodas',
+  'Citrus Sodas',
+  'Fruit Sodas',
+  'Classic Coolers',
+  'Herbal Sodas',
 ];
 
 export default function ProductFormModal({ open, product, onClose, onSave }) {
@@ -37,11 +38,10 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
   const [form, setForm] = useState(DEFAULT_FORM);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
+  const toast = useToast();
 
   useEffect(() => {
     if (!open) return;
-    setError('');
     setUploadingImage(false);
     if (product) {
       setForm({
@@ -73,16 +73,15 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
-      setError('Please select a valid image file (PNG, JPG, WEBP, GIF, or SVG).');
+      toast.error('Please select a valid image file (PNG, JPG, WEBP, GIF, or SVG).');
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      setError('Image size must be 5 MB or smaller.');
+      toast.error('Image size must be 5 MB or smaller.');
       return;
     }
 
-    setError('');
     setUploadingImage(true);
 
     const reader = new FileReader();
@@ -94,7 +93,7 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
         });
         setForm((prev) => ({ ...prev, image: res.data.imageUrl }));
       } catch (err) {
-        setError(err.message);
+        toast.error(err.message);
       } finally {
         setUploadingImage(false);
         if (fileInputRef.current) {
@@ -103,7 +102,7 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
       }
     };
     reader.onerror = () => {
-      setError('Failed to read the selected image file.');
+      toast.error('Failed to read the selected image file.');
       setUploadingImage(false);
     };
     reader.readAsDataURL(file);
@@ -111,7 +110,6 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
 
     const minP = Number(form.minPrice);
     const maxP = Number(form.maxPrice);
@@ -120,19 +118,19 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
     const lowServings = litresToServings(form.lowStockThreshold);
 
     if (maxP < minP) {
-      setError('Highest price must be equal to or more than Lowest price.');
+      toast.error('Highest price must be equal to or more than Lowest price.');
       return;
     }
     if (curP < minP || curP > maxP) {
-      setError(`Today's price (₹${curP}) must stay between ₹${minP} and ₹${maxP}.`);
+      toast.error(`Today's price (₹${curP}) must stay between ₹${minP} and ₹${maxP}.`);
       return;
     }
     if (!isEditing && (!Number.isInteger(initServings) || initServings < 0)) {
-      setError('Starting juice must be entered in 0.25 L (250 ml) steps, e.g. 16 L.');
+      toast.error('Starting soda must be entered in 0.25 L (250 ml) steps, e.g. 16 L.');
       return;
     }
     if (!isEditing && (!Number.isInteger(lowServings) || lowServings < 0)) {
-      setError('Low juice alert must be entered in 0.25 L (250 ml) steps, e.g. 2.5 L.');
+      toast.error('Low soda alert must be entered in 0.25 L (250 ml) steps, e.g. 2.5 L.');
       return;
     }
 
@@ -151,7 +149,7 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
       });
       onClose();
     } catch (err) {
-      setError(err.message);
+      toast.error(err.message);
     } finally {
       setSaving(false);
     }
@@ -168,7 +166,7 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
               {isEditing ? `Edit ${product.name}` : 'Add New Drink'}
             </h2>
             <p className="text-xs text-[#6B7280]">
-              Choose a drink photo and enter the name, price range, and 16 L starting juice.
+              Choose a drink photo and enter the name, price range, and 16 L starting soda.
             </p>
           </div>
           <button
@@ -181,12 +179,6 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
-          {error && (
-            <div className="rounded-xl bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs font-semibold text-red-700">
-              {error}
-            </div>
-          )}
-
           {/* Drink Photo Upload */}
           <div>
             <label className="block text-xs font-semibold text-[#1E1B4B] mb-1.5">
@@ -287,7 +279,7 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
                 maxLength={60}
                 value={form.name}
                 onChange={handleChange}
-                placeholder="e.g. Mango Juice"
+                placeholder="e.g. Mango Soda"
                 className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0] focus:bg-white"
               />
             </div>
@@ -385,7 +377,7 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
             <div className="grid grid-cols-2 gap-3 rounded-xl bg-[#F8F7FC] border border-[#E5E7EB] p-3">
               <div>
                 <label className="block text-xs font-semibold text-[#1E1B4B] mb-1">
-                  Starting Juice (Litres)
+                  Starting Soda (Litres)
                 </label>
                 <input
                   name="initialStock"
@@ -407,7 +399,7 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
 
               <div>
                 <label className="block text-xs font-semibold text-[#1E1B4B] mb-1">
-                  Low Juice Alert (Litres)
+                  Low Soda Alert (Litres)
                 </label>
                 <input
                   name="lowStockThreshold"

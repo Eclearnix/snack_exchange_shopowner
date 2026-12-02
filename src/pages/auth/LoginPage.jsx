@@ -1,10 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
-  AlertCircle,
   ArrowRight,
   Boxes,
-  CheckCircle2,
   Eye,
   EyeOff,
   Lock,
@@ -14,18 +12,28 @@ import {
   TrendingUp,
   Zap,
 } from 'lucide-react';
+import GoogleIcon from '../../components/common/GoogleIcon';
 import SnackExchangeLogo from '../../components/common/SnackExchangeLogo';
 import { useAuth } from '../../hooks/useAuth';
+import { useToast } from '../../hooks/useToast';
+import { requestGoogleAccessToken } from '../../utils/googleAuth';
 
 const REMEMBERED_OWNER_EMAIL_KEY = 'snack_exchange_owner_email';
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
   const invitedEmailFromState = location.state?.invitedEmail || '';
+  const toast = useToast();
   const acceptedBannerFromState = location.state?.inviteAcceptedMessage || '';
+
+  useEffect(() => {
+    if (acceptedBannerFromState) {
+      toast.success(acceptedBannerFromState);
+    }
+  }, [acceptedBannerFromState, toast]);
   const savedEmail = invitedEmailFromState || localStorage.getItem(REMEMBERED_OWNER_EMAIL_KEY) || '';
 
   const [formData, setFormData] = useState({
@@ -35,7 +43,12 @@ export default function LoginPage() {
   const [rememberMe, setRememberMe] = useState(Boolean(savedEmail));
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState('');
+  const [googleSubmitting, setGoogleSubmitting] = useState(false);
+
+  const getPostLoginTarget = () => {
+    const fromPath = location.state?.from?.pathname;
+    return fromPath && fromPath.startsWith('/owner') ? fromPath : '/owner/dashboard';
+  };
 
   useEffect(() => {
     if (invitedEmailFromState) {
@@ -50,7 +63,6 @@ export default function LoginPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
     setSubmitting(true);
 
     try {
@@ -62,13 +74,25 @@ export default function LoginPage() {
         localStorage.removeItem(REMEMBERED_OWNER_EMAIL_KEY);
       }
 
-      const fromPath = location.state?.from?.pathname;
-      const target = fromPath && fromPath.startsWith('/owner') ? fromPath : '/owner/dashboard';
-      navigate(target, { replace: true });
+      navigate(getPostLoginTarget(), { replace: true });
     } catch (err) {
-      setError(err.message);
+      toast.error(err.message);
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    setGoogleSubmitting(true);
+
+    try {
+      const accessToken = await requestGoogleAccessToken();
+      await loginWithGoogle({ accessToken });
+      navigate(getPostLoginTarget(), { replace: true });
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setGoogleSubmitting(false);
     }
   };
 
@@ -101,7 +125,7 @@ export default function LoginPage() {
           </h2>
 
           <p className="mt-4 text-sm lg:text-base text-white/90 leading-relaxed">
-            Built for shop owners to see orders, manage 16 L juice tanks (250 ml servings), and
+            Built for shop owners to see orders, manage 16 L soda tanks (250 ml servings), and
             change drink prices easily in one place.
           </p>
 
@@ -186,23 +210,6 @@ export default function LoginPage() {
             </p>
           </div>
 
-          {acceptedBannerFromState && (
-            <div className="mb-4 flex items-start gap-2.5 rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 text-xs text-emerald-700 font-semibold">
-              <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5 text-[#22C55E]" />
-              <span>{acceptedBannerFromState}</span>
-            </div>
-          )}
-
-          {error && (
-            <div
-              role="alert"
-              className="mb-4 flex items-start gap-2.5 rounded-xl bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs text-red-700 font-medium"
-            >
-              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-[#EF4444]" />
-              <span>{error}</span>
-            </div>
-          )}
-
           <form onSubmit={handleSubmit} className="space-y-3.5">
             <div>
               <label htmlFor="email" className="block text-xs font-semibold text-[#1E1B4B] mb-1">
@@ -276,7 +283,7 @@ export default function LoginPage() {
 
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || googleSubmitting}
               className="w-full h-11 rounded-xl bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] hover:brightness-95 text-white text-sm font-bold inline-flex items-center justify-center gap-2 shadow-md shadow-[#5B2BD6]/25 transition-all cursor-pointer disabled:opacity-60"
             >
               {submitting ? (
@@ -292,6 +299,22 @@ export default function LoginPage() {
               )}
             </button>
           </form>
+
+          <div className="my-4 flex items-center gap-3 text-[11px] font-semibold text-[#9CA3AF] uppercase tracking-wider">
+            <span className="h-px flex-1 bg-[#E5E7EB]" />
+            <span>or</span>
+            <span className="h-px flex-1 bg-[#E5E7EB]" />
+          </div>
+
+          <button
+            type="button"
+            disabled={submitting || googleSubmitting}
+            onClick={handleGoogleSignIn}
+            className="w-full h-11 rounded-xl bg-white hover:bg-[#FAFAFC] border border-[#E5E7EB] hover:border-[#6D3FE0]/45 text-[#1E1B4B] text-sm font-bold inline-flex items-center justify-center gap-2.5 shadow-sm transition-all cursor-pointer disabled:opacity-60"
+          >
+            <GoogleIcon size={18} />
+            <span>{googleSubmitting ? 'Connecting to Google...' : 'Continue with Google'}</span>
+          </button>
 
           <div className="mt-6 rounded-xl bg-[#F8F7FC] border border-[#E5E7EB] p-3.5 text-center">
             <p className="text-xs text-[#6B7280]">

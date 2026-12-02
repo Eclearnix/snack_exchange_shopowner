@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   Activity,
-  CheckCircle2,
   Clock,
   Minus,
   PauseCircle,
@@ -21,6 +20,7 @@ import PricingRuleModal from '../../components/pricing/PricingRuleModal';
 import { useAuth } from '../../hooks/useAuth';
 import { useFallbackPoll } from '../../hooks/useFallbackPoll';
 import { useSocket } from '../../hooks/useSocket';
+import { useToast } from '../../hooks/useToast';
 import {
   evaluateProductPricing,
   getOwnerPricing,
@@ -37,6 +37,8 @@ import {
   formatPlainReason,
   formatPriceChangeLabel,
   formatVolume,
+  getPausedPricingRules,
+  savePausedPricingRules,
 } from '../../utils/format';
 
 const DEMAND_BADGE = {
@@ -65,8 +67,6 @@ export default function PricingConsolePage() {
   const [histories, setHistories] = useState({});
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState('');
-  const [feedback, setFeedback] = useState('');
 
   // Two clear sub-modules under Price & Trigger Manipulation
   const [activeTab, setActiveTab] = useState('prices'); // 'prices' | 'triggers'
@@ -74,16 +74,22 @@ export default function PricingConsolePage() {
   // Per-card control states keyed by productId
   const [customSteps, setCustomSteps] = useState({});
   const [manualReasons, setManualReasons] = useState({});
+  const [salesCountTargets, setSalesCountTargets] = useState({});
+  const [raiseAmounts, setRaiseAmounts] = useState({});
   const [targetPrices, setTargetPrices] = useState({});
   const [targetReasons, setTargetReasons] = useState({});
   const [skipWaitTimers, setSkipWaitTimers] = useState({});
   const [busyAction, setBusyAction] = useState('');
   const [ruleModalItem, setRuleModalItem] = useState(null);
 
-  const notify = (msg) => {
-    setFeedback(formatPlainReason(msg));
-    setTimeout(() => setFeedback(''), 6000);
-  };
+  const toast = useToast();
+
+  const notify = useCallback(
+    (msg) => {
+      toast.success(formatPlainReason(msg));
+    },
+    [toast]
+  );
 
   const loadPricingData = useCallback(
     async ({
@@ -94,7 +100,6 @@ export default function PricingConsolePage() {
     } = {}) => {
       if (!silent) setLoading(true);
       else if (showRefreshing) setRefreshing(true);
-      setError('');
       try {
         const res = await getOwnerPricing();
         const list = res.data.items || [];
@@ -106,6 +111,29 @@ export default function PricingConsolePage() {
             const pid = entry.product._id;
             if (syncTargets || next[pid] === undefined) {
               next[pid] = String(entry.config.priceBreakTarget ?? entry.product.minPrice);
+            }
+          }
+          return next;
+        });
+
+        setSalesCountTargets((prev) => {
+          const next = { ...prev };
+          for (const entry of list) {
+            const pid = entry.product._id;
+            if (syncTargets || next[pid] === undefined) {
+              const rawCount = Number(entry.config.salesThreshold);
+              next[pid] = String(rawCount > 0 && rawCount < 90000 ? rawCount : 5);
+            }
+          }
+          return next;
+        });
+
+        setRaiseAmounts((prev) => {
+          const next = { ...prev };
+          for (const entry of list) {
+            const pid = entry.product._id;
+            if (syncTargets || next[pid] === undefined) {
+              next[pid] = String(entry.config.increaseAmount ?? 2);
             }
           }
           return next;
@@ -126,7 +154,7 @@ export default function PricingConsolePage() {
         }
       } catch (err) {
         if (!silent || showRefreshing) {
-          setError(formatPlainReason(err.message));
+          toast.error(formatPlainReason(err.message));
         }
       } finally {
         setLoading(false);
@@ -260,7 +288,6 @@ export default function PricingConsolePage() {
 
   const handleManualAdjust = async (productId, direction) => {
     setBusyAction(`${productId}-${direction}`);
-    setError('');
     try {
       const rawStep = customSteps[productId];
       const amount = rawStep && Number(rawStep) > 0 ? Number(rawStep) : undefined;
@@ -270,7 +297,7 @@ export default function PricingConsolePage() {
       setManualReasons((prev) => ({ ...prev, [productId]: '' }));
       await loadPricingData({ silent: true, includeHistory: false });
     } catch (err) {
-      setError(formatPlainReason(err.message));
+      toast.error(formatPlainReason(err.message));
     } finally {
       setBusyAction('');
     }
@@ -278,7 +305,6 @@ export default function PricingConsolePage() {
 
   const handleAutoCheckNow = async (productId) => {
     setBusyAction(`${productId}-check`);
-    setError('');
     try {
       const res = await evaluateProductPricing(productId, {
         ignoreCooldown: Boolean(skipWaitTimers[productId]),
@@ -286,7 +312,7 @@ export default function PricingConsolePage() {
       notify(res.message || 'Buying speed checked and price updated.');
       await loadPricingData({ silent: true, includeHistory: false });
     } catch (err) {
-      setError(formatPlainReason(err.message));
+      toast.error(formatPlainReason(err.message));
     } finally {
       setBusyAction('');
     }
@@ -294,7 +320,6 @@ export default function PricingConsolePage() {
 
   const handleApplyDirectPrice = async (productId, targetOverride) => {
     setBusyAction(`${productId}-trigger`);
-    setError('');
     try {
       const targetPrice = Number(targetOverride ?? targetPrices[productId]);
       if (!Number.isFinite(targetPrice) || targetPrice < 1) {
@@ -306,7 +331,7 @@ export default function PricingConsolePage() {
       setTargetReasons((prev) => ({ ...prev, [productId]: '' }));
       await loadPricingData({ silent: true, includeHistory: false });
     } catch (err) {
-      setError(formatPlainReason(err.message));
+      toast.error(formatPlainReason(err.message));
     } finally {
       setBusyAction('');
     }
@@ -314,9 +339,74 @@ export default function PricingConsolePage() {
 
   const handleSaveRules = async (productId, payload) => {
     await updateOwnerPricingConfig(productId, payload);
+    if (liveAnalyticsStopped) {
+      const paused = getPausedPricingRules();
+      paused[productId] = {
+        continuousPurchaseEnabled: payload.continuousPurchaseEnabled,
+        salesThreshold: payload.salesThreshold,
+        lowDemandThreshold: payload.lowDemandThreshold,
+        cooldownMinutes: payload.cooldownMinutes,
+        autoPriceBreak: payload.autoPriceBreak,
+      };
+      savePausedPricingRules(paused);
+    }
     notify('Automatic price rules saved.');
     setTargetPrices((prev) => ({ ...prev, [productId]: String(payload.priceBreakTarget) }));
+    setSalesCountTargets((prev) => ({ ...prev, [productId]: String(payload.salesThreshold) }));
+    setRaiseAmounts((prev) => ({ ...prev, [productId]: String(payload.increaseAmount) }));
     await loadPricingData({ silent: true, includeHistory: false });
+  };
+
+  const handleSaveCountRule = async (entry) => {
+    const pid = entry.product._id;
+    const cfg = entry.config || {};
+    const countVal = Number(salesCountTargets[pid]);
+    const raiseVal = Number(raiseAmounts[pid]);
+
+    if (!Number.isInteger(countVal) || countVal < 1) {
+      toast.error('Enter a whole number for soda count (at least 1, e.g. 5).');
+      return;
+    }
+    if (!Number.isFinite(raiseVal) || raiseVal < 0.5) {
+      toast.error('Enter a valid Rupee increase amount (at least ₹0.5).');
+      return;
+    }
+
+    const nextLowDemand = Math.min(Number(cfg.lowDemandThreshold ?? 2), Math.max(0, countVal - 1));
+    const windowMins = Number(cfg.evaluationWindowMinutes ?? 15);
+    const nextCooldown = Math.max(Number(cfg.cooldownMinutes ?? 5), windowMins);
+
+    setBusyAction(`${pid}-count-rule`);
+    try {
+      await updateOwnerPricingConfig(pid, {
+        salesThreshold: countVal,
+        lowDemandThreshold: nextLowDemand,
+        increaseAmount: raiseVal,
+        continuousPurchaseEnabled: false,
+        cooldownMinutes: nextCooldown,
+      });
+
+      if (liveAnalyticsStopped) {
+        const paused = getPausedPricingRules();
+        paused[pid] = {
+          ...(paused[pid] || {}),
+          continuousPurchaseEnabled: false,
+          salesThreshold: countVal,
+          lowDemandThreshold: nextLowDemand,
+          cooldownMinutes: nextCooldown,
+        };
+        savePausedPricingRules(paused);
+      }
+
+      notify(
+        `${entry.product.name} will now stay steady and increase by +₹${raiseVal} only after ${countVal} serving(s) sold.`
+      );
+      await loadPricingData({ silent: true, includeHistory: false });
+    } catch (err) {
+      toast.error(formatPlainReason(err.message));
+    } finally {
+      setBusyAction('');
+    }
   };
 
   return (
@@ -332,10 +422,8 @@ export default function PricingConsolePage() {
               onClick={async () => {
                 if (liveAnalyticsStopped) {
                   await startLiveAnalytics();
-                  notify('Live Analytics started again — automatic price rules are active.');
                 } else {
                   await stopLiveAnalytics({ resetPricesToInitial: true });
-                  notify('Live Analytics stopped — all drink prices reset and held steady.');
                 }
                 await loadPricingData({ silent: true, includeHistory: true });
               }}
@@ -410,19 +498,6 @@ export default function PricingConsolePage() {
           <span>Trigger Manipulation</span>
         </button>
       </div>
-
-      {feedback && (
-        <div className="mb-4 flex items-center gap-2 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm font-semibold text-emerald-700">
-          <CheckCircle2 className="h-4 w-4 shrink-0" />
-          <span>{feedback}</span>
-        </div>
-      )}
-
-      {error && (
-        <div className="mb-4 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm font-semibold text-red-700">
-          {error}
-        </div>
-      )}
 
       {loading ? (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -508,13 +583,19 @@ export default function PricingConsolePage() {
                         <span>•</span>
                         <span
                           className={`inline-flex items-center gap-1 font-semibold ${
-                            cooldown?.active ? 'text-amber-600' : 'text-[#22C55E]'
+                            liveAnalyticsStopped || Number(config.cooldownMinutes) >= 720
+                              ? 'text-[#6B7280]'
+                              : cooldown?.active
+                                ? 'text-amber-600'
+                                : 'text-[#22C55E]'
                           }`}
                         >
                           <Clock className="h-3.5 w-3.5" />
-                          {cooldown?.active
-                            ? `Wait ${formatWaitTime(cooldown.remainingSeconds)}`
-                            : 'Ready Now'}
+                          {liveAnalyticsStopped || Number(config.cooldownMinutes) >= 720
+                            ? 'Auto Paused'
+                            : cooldown?.active
+                              ? `Wait ${formatWaitTime(cooldown.remainingSeconds)}`
+                              : 'Ready Now'}
                         </span>
                       </div>
                     </div>
@@ -639,6 +720,73 @@ export default function PricingConsolePage() {
                       placeholder="Short note (optional, e.g. Busy crowd)"
                       className="h-10 rounded-xl bg-white border border-[#E5E7EB] px-3 text-xs text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0] disabled:opacity-60"
                     />
+                  </div>
+
+                  {/* Raise Price Only After X Sodas Sold (Stops Sudden Every-Order Bursts) */}
+                  <div className="rounded-xl bg-white border border-[#6D3FE0]/25 p-3 space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-[#1E1B4B]">
+                        Auto Raise After How Many Sold?
+                      </span>
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                          config.continuousPurchaseEnabled
+                            ? 'bg-amber-50 text-amber-800 border-amber-200'
+                            : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        }`}
+                      >
+                        {config.continuousPurchaseEnabled
+                          ? `Sudden Burst ON (${config.continuousPurchaseOrderCount} orders)`
+                          : Number(config.salesThreshold) < 90000
+                            ? `Safe: +₹${config.increaseAmount} after ${config.salesThreshold} sold`
+                            : 'Paused (New Day)'}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                      <div className="flex-1">
+                        <label className="block text-[10px] font-semibold text-[#6B7280] mb-0.5">
+                          Sodas Sold Count (e.g. 5)
+                        </label>
+                        <input
+                          type="number"
+                          min={1}
+                          step={1}
+                          disabled={!isPrimaryOwner}
+                          value={salesCountTargets[pid] ?? '5'}
+                          onChange={(e) =>
+                            setSalesCountTargets((prev) => ({ ...prev, [pid]: e.target.value }))
+                          }
+                          className="w-full h-9 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2.5 text-xs font-mono font-bold text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0] disabled:opacity-60"
+                        />
+                      </div>
+
+                      <div className="flex-1">
+                        <label className="block text-[10px] font-semibold text-[#6B7280] mb-0.5">
+                          Raise Price By (₹)
+                        </label>
+                        <input
+                          type="number"
+                          min={0.5}
+                          step={0.5}
+                          disabled={!isPrimaryOwner}
+                          value={raiseAmounts[pid] ?? String(config.increaseAmount ?? 2)}
+                          onChange={(e) =>
+                            setRaiseAmounts((prev) => ({ ...prev, [pid]: e.target.value }))
+                          }
+                          className="w-full h-9 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2.5 text-xs font-mono font-bold text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0] disabled:opacity-60"
+                        />
+                      </div>
+
+                      <button
+                        type="button"
+                        disabled={!isPrimaryOwner || busyAction === `${pid}-count-rule`}
+                        onClick={() => handleSaveCountRule(entry)}
+                        className="sm:mt-4 h-9 px-3.5 rounded-lg bg-[#6D3FE0] hover:bg-[#5B2BD6] text-white text-xs font-bold cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                      >
+                        {busyAction === `${pid}-count-rule` ? 'Saving...' : 'Save Rule'}
+                      </button>
+                    </div>
                   </div>
 
                   {/* Check Sales Speed Automatically */}

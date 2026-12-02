@@ -1,13 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   Check,
-  CheckCircle2,
   Copy,
   Crown,
   Eye,
   Mail,
   Send,
-  ShieldAlert,
   Trash2,
   UserPlus,
   XCircle,
@@ -17,6 +15,7 @@ import RefreshButton from '../../components/common/RefreshButton';
 import { useAuth } from '../../hooks/useAuth';
 import { useFallbackPoll } from '../../hooks/useFallbackPoll';
 import { useSocket } from '../../hooks/useSocket';
+import { useToast } from '../../hooks/useToast';
 import {
   assignPrimaryOwner,
   deleteOwnerInvite,
@@ -53,8 +52,7 @@ export default function TeamAccessPage() {
   const [smtpSender, setSmtpSender] = useState('');
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState('');
-  const [feedback, setFeedback] = useState('');
+  const toast = useToast();
   const [latestInviteLink, setLatestInviteLink] = useState(null);
 
   const [inviteEmail, setInviteEmail] = useState('');
@@ -64,14 +62,12 @@ export default function TeamAccessPage() {
   const [copiedId, setCopiedId] = useState('');
 
   const notify = (msg) => {
-    setFeedback(msg);
-    setTimeout(() => setFeedback(''), 6500);
+    toast.success(msg);
   };
 
   const loadTeam = useCallback(async ({ silent = false, showRefreshing = false } = {}) => {
     if (!silent) setLoading(true);
     else if (showRefreshing) setRefreshing(true);
-    setError('');
     try {
       const res = await getOwnerTeam();
       setOwners(res.data.owners || []);
@@ -81,7 +77,7 @@ export default function TeamAccessPage() {
       setSmtpSender(res.data.smtpSender || '');
     } catch (err) {
       if (!silent || showRefreshing) {
-        setError(err.message);
+        toast.error(err.message);
       }
     } finally {
       setLoading(false);
@@ -116,13 +112,12 @@ export default function TeamAccessPage() {
       setCopiedId(key);
       setTimeout(() => setCopiedId(''), 2000);
     } catch {
-      setError('Could not copy to clipboard.');
+      toast.error('Could not copy to clipboard.');
     }
   };
 
   const handleSendInvite = async (e) => {
     e.preventDefault();
-    setError('');
     setLatestInviteLink(null);
     setSending(true);
     try {
@@ -133,7 +128,7 @@ export default function TeamAccessPage() {
       if (res.data.emailSent) {
         notify(res.message);
       } else {
-        setError(
+        toast.warning(
           'Invite created! Automatic email is not turned on right now — click "Copy Invite Link" or "Open in Gmail" below to share it.'
         );
       }
@@ -147,7 +142,7 @@ export default function TeamAccessPage() {
       setInviteName('');
       await loadTeam({ silent: true });
     } catch (err) {
-      setError(err.message);
+      toast.error(err.message);
     } finally {
       setSending(false);
     }
@@ -155,7 +150,6 @@ export default function TeamAccessPage() {
 
   const handleAssignPrimary = async (targetOwner) => {
     setBusyId(targetOwner._id);
-    setError('');
     try {
       const res = await assignPrimaryOwner(targetOwner._id);
       setOwners(res.data.owners || []);
@@ -163,7 +157,7 @@ export default function TeamAccessPage() {
       await refreshUser();
       notify(res.message);
     } catch (err) {
-      setError(err.message);
+      toast.error(err.message);
     } finally {
       setBusyId('');
     }
@@ -171,17 +165,16 @@ export default function TeamAccessPage() {
 
   const handleResend = async (invite) => {
     setBusyId(invite._id);
-    setError('');
     try {
       const res = await resendOwnerInvite(invite._id);
       if (res.data.emailSent) {
         notify(res.message);
       } else {
-        setError(res.data.emailNotice || res.message);
+        toast.warning(res.data.emailNotice || res.message);
       }
       await loadTeam({ silent: true });
     } catch (err) {
-      setError(err.message);
+      toast.error(err.message);
     } finally {
       setBusyId('');
     }
@@ -189,13 +182,12 @@ export default function TeamAccessPage() {
 
   const handleRevoke = async (invite) => {
     setBusyId(invite._id);
-    setError('');
     try {
       const res = await revokeOwnerInvite(invite._id);
       notify(res.message);
       await loadTeam({ silent: true });
     } catch (err) {
-      setError(err.message);
+      toast.error(err.message);
     } finally {
       setBusyId('');
     }
@@ -203,13 +195,12 @@ export default function TeamAccessPage() {
 
   const handleDelete = async (invite) => {
     setBusyId(invite._id);
-    setError('');
     try {
       const res = await deleteOwnerInvite(invite._id);
       notify(res.message);
       await loadTeam({ silent: true });
     } catch (err) {
-      setError(err.message);
+      toast.error(err.message);
     } finally {
       setBusyId('');
     }
@@ -239,25 +230,11 @@ export default function TeamAccessPage() {
           <div>
             <p className="text-sm font-bold text-amber-950">View-Only Access</p>
             <p className="text-xs text-amber-800 mt-0.5">
-              You can check shop numbers, juice stock, prices, and orders. Only the{' '}
+              You can check shop numbers, soda stock, prices, and orders. Only the{' '}
               <strong>Main Owner</strong> can invite helpers, switch Main Owner control, or change
               drinks, prices, and stock.
             </p>
           </div>
-        </div>
-      )}
-
-      {feedback && (
-        <div className="mb-4 flex items-center gap-2 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-2.5 text-xs font-semibold text-emerald-700">
-          <CheckCircle2 className="h-4 w-4 shrink-0" />
-          <span>{feedback}</span>
-        </div>
-      )}
-
-      {error && (
-        <div className="mb-4 flex items-center gap-2 rounded-xl bg-red-50 border border-red-200 px-4 py-2.5 text-xs font-semibold text-red-700">
-          <ShieldAlert className="h-4 w-4 shrink-0" />
-          <span>{error}</span>
         </div>
       )}
 

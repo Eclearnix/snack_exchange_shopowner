@@ -247,15 +247,15 @@ export const formatVolumeChange = (servings, servingMl = SERVING_SIZE_ML) => {
 export const formatStockEventLabel = (type) => {
   switch (String(type || '').toUpperCase()) {
     case 'INITIAL_STOCK':
-      return 'Starting Tank Juice';
+      return 'Starting Tank Soda';
     case 'STOCK_IN':
-      return 'Juice Refilled';
+      return 'Soda Refilled';
     case 'ADJUSTMENT':
       return 'Tank Level Fixed';
     case 'DAMAGED':
       return 'Wasted / Spilled';
     case 'EXPIRED':
-      return 'Spoiled Juice';
+      return 'Spoiled Soda';
     case 'RESERVED':
       return 'Held for Order';
     case 'RELEASED':
@@ -263,7 +263,7 @@ export const formatStockEventLabel = (type) => {
     case 'FULFILLED':
       return 'Served to Customer';
     default:
-      return 'Juice Updated';
+      return 'Soda Updated';
   }
 };
 

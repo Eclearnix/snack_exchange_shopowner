@@ -1,3 +1,4 @@
+import { useEffect, useMemo, useState } from 'react';
 import {
   Activity,
   Boxes,
@@ -13,7 +14,8 @@ import {
   UserCircle,
   Users,
 } from 'lucide-react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import JellyRadio from '../components/common/JellyRadio';
 import SnackExchangeLogo from '../components/common/SnackExchangeLogo';
 import { useAuth } from '../hooks/useAuth';
 import { useSocket } from '../hooks/useSocket';
@@ -22,11 +24,19 @@ const OWNER_NAV_LINKS = [
   { label: 'Shop Home', to: '/owner/dashboard', icon: LayoutDashboard },
   { label: 'Drinks', to: '/owner/products', icon: Package },
   { label: 'Price & Trigger Manipulation', to: '/owner/price-manipulation', icon: SlidersHorizontal },
-  { label: 'Juice Stock', to: '/owner/inventory', icon: Boxes },
+  { label: 'Soda Stock', to: '/owner/inventory', icon: Boxes },
   { label: 'Orders', to: '/owner/orders', icon: ClipboardList, showOrderBadge: true },
   { label: 'Helpers & Access', to: '/owner/team', icon: Users },
   { label: 'My Profile', to: '/owner/profile', icon: UserCircle },
 ];
+
+let pendingNavTransition = null;
+
+const resolveNavRoute = (pathname) => {
+  if (pathname === '/owner/pricing') return '/owner/price-manipulation';
+  const matched = OWNER_NAV_LINKS.find((item) => item.to === pathname);
+  return matched ? matched.to : '/owner/dashboard';
+};
 
 export default function DashboardShell({ title, description, actions = null, children }) {
   const { user, isPrimaryOwner, logout } = useAuth();
@@ -39,6 +49,66 @@ export default function DashboardShell({ title, description, actions = null, chi
     startLiveAnalytics,
   } = useSocket();
   const navigate = useNavigate();
+  const location = useLocation();
+  const activeRoute = resolveNavRoute(location.pathname);
+
+  const [navValue, setNavValue] = useState(() => {
+    if (
+      pendingNavTransition &&
+      pendingNavTransition.to === activeRoute &&
+      Date.now() - pendingNavTransition.at < 1500
+    ) {
+      return pendingNavTransition.from;
+    }
+    return activeRoute;
+  });
+
+  useEffect(() => {
+    if (navValue === activeRoute) return undefined;
+    const frame = requestAnimationFrame(() => {
+      pendingNavTransition = null;
+      setNavValue(activeRoute);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [navValue, activeRoute]);
+
+  const navItems = useMemo(
+    () =>
+      OWNER_NAV_LINKS.map((item) => {
+        const Icon = item.icon;
+        const isCurrent = navValue === item.to;
+        return {
+          value: item.to,
+          icon: <Icon className="h-3.5 w-3.5 shrink-0" />,
+          label:
+            item.showOrderBadge && newOrderCount > 0 ? (
+              <span className="inline-flex items-center gap-1.5">
+                <span>{item.label}</span>
+                <span
+                  className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold leading-none ${
+                    isCurrent ? 'bg-white text-[#6D3FE0]' : 'bg-[#6D3FE0] text-white'
+                  }`}
+                >
+                  {newOrderCount}
+                </span>
+              </span>
+            ) : (
+              item.label
+            ),
+        };
+      }),
+    [newOrderCount, navValue]
+  );
+
+  const handleNavChange = (nextRoute) => {
+    if (nextRoute === activeRoute) return;
+    pendingNavTransition = {
+      from: activeRoute,
+      to: nextRoute,
+      at: Date.now(),
+    };
+    navigate(nextRoute);
+  };
 
   const handleLogout = () => {
     logout();
@@ -152,32 +222,29 @@ export default function DashboardShell({ title, description, actions = null, chi
         {/* Dedicated Full-Width Navigation Strip (never overlaps top bar controls) */}
         <nav
           aria-label="Shop Owner Navigation"
-          className="border-t border-[#E5E7EB]/80 bg-[#FAFAFC]/90 px-4 sm:px-6 lg:px-8 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar"
+          className="border-t border-[#E5E7EB]/80 bg-[#FAFAFC]/90 px-1 sm:px-3 lg:px-5 py-1 flex items-center overflow-x-auto no-scrollbar"
         >
-          {OWNER_NAV_LINKS.map((item) => {
-            const Icon = item.icon;
-            return (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                className={({ isActive }) =>
-                  `inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all whitespace-nowrap shrink-0 border ${
-                    isActive
-                      ? 'bg-[#F3EEFF] text-[#6D3FE0] border-[#6D3FE0]/30 shadow-sm'
-                      : 'text-[#6B7280] border-transparent hover:text-[#1E1B4B] hover:bg-white hover:border-[#E5E7EB]'
-                  }`
-                }
-              >
-                <Icon className="h-3.5 w-3.5 shrink-0" />
-                <span>{item.label}</span>
-                {item.showOrderBadge && newOrderCount > 0 && (
-                  <span className="ml-0.5 px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold bg-[#6D3FE0] text-white">
-                    {newOrderCount}
-                  </span>
-                )}
-              </NavLink>
-            );
-          })}
+          <JellyRadio
+            items={navItems}
+            value={navValue}
+            animateValueChange
+            onChange={handleNavChange}
+            chipColor="#FFFFFF"
+            activeColor="#6D3FE0"
+            textColor="#4B5563"
+            activeTextColor="#FFFFFF"
+            size="md"
+            gap={8}
+            radius={12}
+            swell={0.12}
+            barge={4}
+            shrink={0.04}
+            jelly={1.1}
+            bounce={0.26}
+            stagger={20}
+            stiffness={560}
+            ariaLabel="Shop Owner Navigation"
+          />
         </nav>
       </header>
 

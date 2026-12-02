@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Boxes,
-  CheckCircle2,
   Droplets,
   Flame,
   History,
@@ -23,6 +22,7 @@ import StockMovementModal from '../../components/inventory/StockMovementModal';
 import { useAuth } from '../../hooks/useAuth';
 import { useFallbackPoll } from '../../hooks/useFallbackPoll';
 import { useSocket } from '../../hooks/useSocket';
+import { useToast } from '../../hooks/useToast';
 import {
   getOwnerInventory,
   stockInProduct,
@@ -53,8 +53,7 @@ export default function InventoryPage() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState('');
-  const [feedback, setFeedback] = useState('');
+  const toast = useToast();
 
   // Refill state (litres) per product
   const [refillLitres, setRefillLitres] = useState({});
@@ -73,21 +72,19 @@ export default function InventoryPage() {
   const [ledgerTarget, setLedgerTarget] = useState(null); // { productId, productName }
 
   const notify = (msg) => {
-    setFeedback(formatPlainReason(msg));
-    setTimeout(() => setFeedback(''), 5500);
+    toast.success(formatPlainReason(msg));
   };
 
   const loadInventory = useCallback(async ({ silent = false, showRefreshing = false } = {}) => {
     if (!silent) setLoading(true);
     else if (showRefreshing) setRefreshing(true);
-    setError('');
     try {
       const res = await getOwnerInventory();
       setSummary(res.data.summary || null);
       setItems(res.data.items || []);
     } catch (err) {
       if (!silent || showRefreshing) {
-        setError(formatPlainReason(err.message));
+        toast.error(formatPlainReason(err.message));
       }
     } finally {
       setLoading(false);
@@ -187,25 +184,24 @@ export default function InventoryPage() {
     typeOverride
   ) => {
     if (!Number.isInteger(qtyServings) || qtyServings < 1) {
-      setError(`Please enter Litres in steps of ${servingMl} ml (${servingMl / 1000} L).`);
+      toast.error(`Please enter Litres in steps of ${servingMl} ml (${servingMl / 1000} L).`);
       return;
     }
 
     setSubmitting(true);
-    setError('');
     try {
       await stockInProduct({
         productId,
         quantity: qtyServings,
         type: typeOverride || stockInType[productId] || 'STOCK_IN',
-        reason: stockInReason[productId]?.trim() || 'Juice tank refill',
+        reason: stockInReason[productId]?.trim() || 'Soda tank refill',
       });
       notify(`Added ${formatVolume(qtyServings, servingMl)} to ${productName}.`);
       setRefillLitres((prev) => ({ ...prev, [productId]: '' }));
       setStockInReason((prev) => ({ ...prev, [productId]: '' }));
       await loadInventory({ silent: true });
     } catch (err) {
-      setError(formatPlainReason(err.message));
+      toast.error(formatPlainReason(err.message));
     } finally {
       setSubmitting(false);
     }
@@ -271,16 +267,16 @@ export default function InventoryPage() {
     const lowAlertLitres = Number(fields.lowAlertLitres || 0);
 
     if (!Number.isInteger(servingMl) || servingMl < 50) {
-      setError('Enter a valid customer serving size in ml (at least 50 ml, e.g. 250).');
+      toast.error('Enter a valid customer serving size in ml (at least 50 ml, e.g. 250).');
       return;
     }
     if (!Number.isFinite(tankLitres) || tankLitres <= 0) {
-      setError('Enter the full tank size in Litres (e.g. 16).');
+      toast.error('Enter the full tank size in Litres (e.g. 16).');
       return;
     }
     const tankServingsCheck = litresToServings(tankLitres, servingMl);
     if (!Number.isInteger(tankServingsCheck) || tankServingsCheck < 1) {
-      setError(
+      toast.error(
         `Full tank (${tankLitres} L) must divide evenly by ${servingMl} ml per customer.`
       );
       return;
@@ -288,27 +284,26 @@ export default function InventoryPage() {
 
     const startServings = litresToServings(initialLitres, servingMl);
     if (!Number.isInteger(startServings) || startServings < 0) {
-      setError(
-        `Starting juice (${initialLitres} L) must divide evenly by ${servingMl} ml per customer.`
+      toast.error(
+        `Starting soda (${initialLitres} L) must divide evenly by ${servingMl} ml per customer.`
       );
       return;
     }
 
     const lowServings = litresToServings(lowAlertLitres, servingMl);
     if (!Number.isInteger(lowServings) || lowServings < 0) {
-      setError(
+      toast.error(
         `Low warning (${lowAlertLitres} L) must divide evenly by ${servingMl} ml per customer.`
       );
       return;
     }
 
     setSubmitting(true);
-    setError('');
     try {
       await updateProductInventory(pid, {
         action: 'threshold',
         lowStockThreshold: lowServings,
-        reason: `Setup fresh juice: ${tankLitres} L tank, ${servingMl} ml serving`,
+        reason: `Setup fresh soda: ${tankLitres} L tank, ${servingMl} ml serving`,
       });
 
       if (startServings > 0) {
@@ -340,7 +335,7 @@ export default function InventoryPage() {
       );
       await loadInventory({ silent: true });
     } catch (err) {
-      setError(formatPlainReason(err.message));
+      toast.error(formatPlainReason(err.message));
     } finally {
       setSubmitting(false);
     }
@@ -370,12 +365,11 @@ export default function InventoryPage() {
       ((mode === 'damaged' || mode === 'expired') && servings < 1) ||
       servings < 0
     ) {
-      setError(`Please enter Litres in steps of ${stepMl} ml (${stepMl / 1000} L).`);
+      toast.error(`Please enter Litres in steps of ${stepMl} ml (${stepMl / 1000} L).`);
       return;
     }
 
     setSubmitting(true);
-    setError('');
     try {
       const payload = { action: mode, reason: modalReason.trim() };
       if (mode === 'damaged' || mode === 'expired') {
@@ -387,11 +381,11 @@ export default function InventoryPage() {
       }
 
       await updateProductInventory(productId, payload);
-      notify(`Juice stock updated for ${item.productId.name}.`);
+      notify(`Soda stock updated for ${item.productId.name}.`);
       setActionModal(null);
       await loadInventory({ silent: true });
     } catch (err) {
-      setError(formatPlainReason(err.message));
+      toast.error(formatPlainReason(err.message));
     } finally {
       setSubmitting(false);
     }
@@ -400,7 +394,6 @@ export default function InventoryPage() {
   const handleConfirmDialog = async () => {
     if (!confirmDialog) return;
     setSubmitting(true);
-    setError('');
     try {
       if (confirmDialog.kind === 'drop') {
         // Auto-stop live analytics first so dropping stock doesn't trigger continuous surge hikes
@@ -459,7 +452,7 @@ export default function InventoryPage() {
               updateProductInventory(row.pid, {
                 action: 'adjust',
                 availableStock: 0,
-                reason: 'All juice tanks reset to 0 L for fresh refill',
+                reason: 'All soda tanks reset to 0 L for fresh refill',
               })
             )
           );
@@ -488,7 +481,7 @@ export default function InventoryPage() {
       setConfirmDialog(null);
       await loadInventory({ silent: true });
     } catch (err) {
-      setError(formatPlainReason(err.message));
+      toast.error(formatPlainReason(err.message));
     } finally {
       setSubmitting(false);
     }
@@ -501,8 +494,8 @@ export default function InventoryPage() {
 
   return (
     <DashboardShell
-      title="Juice Stock"
-      description="Manage juice Litres and customer serving size (ml). Use Drop anytime to clear all readings and start entering volume and Litres fresh."
+      title="Soda Stock"
+      description="Manage soda Litres and customer serving size (ml). Use Drop anytime to clear all readings and start entering volume and Litres fresh."
       actions={
         <>
           {isPrimaryOwner && (
@@ -512,12 +505,8 @@ export default function InventoryPage() {
               onClick={async () => {
                 if (liveAnalyticsStopped) {
                   await startLiveAnalytics();
-                  notify('Live Analytics started again — automatic price updates are now active.');
                 } else {
                   await stopLiveAnalytics({ resetPricesToInitial: true });
-                  notify(
-                    'Live Analytics stopped — prices stay at starting rate while you set up new-day Litres.'
-                  );
                 }
                 await loadInventory({ silent: true });
               }}
@@ -577,20 +566,7 @@ export default function InventoryPage() {
       }
     >
       {!isPrimaryOwner && (
-        <ViewOnlyBanner message="View-Only Access: You can check remaining juice Litres and history. Only the Main Owner can refill juice, drop readings, or change low warnings." />
-      )}
-
-      {feedback && (
-        <div className="mb-4 flex items-center gap-2 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-2.5 text-xs font-semibold text-emerald-700">
-          <CheckCircle2 className="h-4 w-4 shrink-0" />
-          <span>{feedback}</span>
-        </div>
-      )}
-
-      {error && (
-        <div className="mb-4 rounded-xl bg-red-50 border border-red-200 px-4 py-2.5 text-xs font-semibold text-red-700">
-          {error}
-        </div>
+        <ViewOnlyBanner message="View-Only Access: You can check remaining soda Litres and history. Only the Main Owner can refill soda, drop readings, or change low warnings." />
       )}
 
       {/* Concept + Drop Banner */}
@@ -601,7 +577,7 @@ export default function InventoryPage() {
           </div>
           <div>
             <p className="text-sm font-bold text-[#1E1B4B]">
-              Juice Tank Capacity &amp; Serving Size (Default: 16 L Tank • 250 ml / Customer)
+              Soda Tank Capacity &amp; Serving Size (Default: 16 L Tank • 250 ml / Customer)
             </p>
             <p className="text-xs text-[#6B7280] mt-0.5">
               Need a completely clean slate? Click <strong>Drop All</strong> (or{' '}
@@ -613,7 +589,7 @@ export default function InventoryPage() {
         {volumeSummary.lowCount > 0 && (
           <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-100 text-amber-800 text-xs font-bold shrink-0">
             <AlertTriangle className="h-3.5 w-3.5" />
-            {volumeSummary.lowCount} Low Juice Warning{volumeSummary.lowCount === 1 ? '' : 's'}
+            {volumeSummary.lowCount} Low Soda Warning{volumeSummary.lowCount === 1 ? '' : 's'}
           </span>
         )}
       </div>
@@ -767,7 +743,7 @@ export default function InventoryPage() {
                         type="button"
                         disabled={submitting}
                         onClick={() => setConfirmDialog({ kind: 'drop', mode: 'single', row })}
-                        title="Clear all juice readings and start entering volume and Litres fresh"
+                        title="Clear all soda readings and start entering volume and Litres fresh"
                         className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-[11px] font-bold text-[#EF4444] cursor-pointer disabled:opacity-50"
                       >
                         <Trash2 className="h-3 w-3" />
@@ -868,7 +844,7 @@ export default function InventoryPage() {
 
                         <div>
                           <label className="block text-[11px] font-semibold text-[#1E1B4B] mb-1">
-                            Add Juice Now (L)
+                            Add Soda Now (L)
                           </label>
                           <input
                             type="number"
@@ -911,7 +887,7 @@ export default function InventoryPage() {
                               )
                               ? `${fields.initialLitres || 0} L at ${fields.servingMl} ml = ${litresToServings(fields.initialLitres, fields.servingMl)} servings`
                               : `Make sure Litres divide evenly by ${fields.servingMl} ml`
-                            : 'Fill volume (ml) and Litres to start tracking this juice'}
+                            : 'Fill volume (ml) and Litres to start tracking this soda'}
                         </span>
 
                         <button
@@ -919,13 +895,13 @@ export default function InventoryPage() {
                           disabled={submitting}
                           className="h-9 px-4 rounded-xl bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] hover:brightness-95 text-white text-xs font-bold shadow-sm cursor-pointer disabled:opacity-50"
                         >
-                          {submitting ? 'Saving...' : 'Save & Start Juice'}
+                          {submitting ? 'Saving...' : 'Save & Start Soda'}
                         </button>
                       </div>
                     </form>
                   ) : (
                     <div className="relative z-10 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] p-3.5 text-xs text-[#6B7280] text-center">
-                      All juice readings were dropped. Main Owner needs to enter new volume &amp;
+                      All soda readings were dropped. Main Owner needs to enter new volume &amp;
                       Litres.
                     </div>
                   )
@@ -961,7 +937,7 @@ export default function InventoryPage() {
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex items-center gap-1.5 text-xs font-bold text-[#1E1B4B]">
                             <PackagePlus className="h-3.5 w-3.5 text-[#6D3FE0]" />
-                            <span>Refill Juice (Litres)</span>
+                            <span>Refill Soda (Litres)</span>
                           </div>
 
                           <div className="flex flex-wrap items-center gap-1.5">
@@ -1053,7 +1029,7 @@ export default function InventoryPage() {
                             }
                             className="h-9 rounded-xl bg-white border border-[#E5E7EB] px-2.5 text-xs font-semibold text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0]"
                           >
-                            <option value="STOCK_IN">Refill Juice</option>
+                            <option value="STOCK_IN">Refill Soda</option>
                             <option value="INITIAL_STOCK">
                               Fresh {effective.tankLitres} L Tank
                             </option>
@@ -1073,13 +1049,13 @@ export default function InventoryPage() {
                             onClick={() => handleStockIn(row)}
                             className="h-9 px-4 rounded-xl bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] hover:brightness-95 text-white text-xs font-bold cursor-pointer disabled:opacity-50 whitespace-nowrap"
                           >
-                            + Add Juice
+                            + Add Soda
                           </button>
                         </div>
                       </div>
                     )}
 
-                    {/* Other Juice Actions */}
+                    {/* Other Soda Actions */}
                     <div className="relative z-10 flex flex-wrap items-center gap-2 pt-1">
                       {isPrimaryOwner && (
                         <>
@@ -1126,7 +1102,7 @@ export default function InventoryPage() {
                         className="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F3EEFF] hover:bg-[#6D3FE0] text-[#6D3FE0] hover:text-white text-xs font-bold transition-colors cursor-pointer"
                       >
                         <History className="h-3.5 w-3.5" />
-                        <span>Juice History</span>
+                        <span>Soda History</span>
                       </button>
                     </div>
                   </>
@@ -1148,11 +1124,11 @@ export default function InventoryPage() {
               {actionModal.mode === 'damaged' &&
                 `Mark Wasted / Spilled — ${actionModal.item.productId.name}`}
               {actionModal.mode === 'expired' &&
-                `Mark Spoiled Juice — ${actionModal.item.productId.name}`}
+                `Mark Spoiled Soda — ${actionModal.item.productId.name}`}
               {actionModal.mode === 'adjust' &&
                 `Fix Tank Level — ${actionModal.item.productId.name}`}
               {actionModal.mode === 'threshold' &&
-                `Low Juice Warning — ${actionModal.item.productId.name}`}
+                `Low Soda Warning — ${actionModal.item.productId.name}`}
             </h2>
 
             <div>
@@ -1164,7 +1140,7 @@ export default function InventoryPage() {
                     )})`
                   : actionModal.mode === 'adjust'
                     ? `Exact Litres Currently in Tank (${actionModal.effective.servingMl} ml step)`
-                    : 'Warn me when juice left reaches (Litres)'}
+                    : 'Warn me when soda left reaches (Litres)'}
               </label>
               <input
                 type="number"
@@ -1245,10 +1221,10 @@ export default function InventoryPage() {
                 <h2 className="text-base font-extrabold text-[#1E1B4B]">
                   {confirmDialog.kind === 'drop'
                     ? confirmDialog.mode === 'all'
-                      ? 'Drop All Juice Readings & Litres?'
+                      ? 'Drop All Soda Readings & Litres?'
                       : `Drop ${confirmDialog.row.product.name} Readings & Litres?`
                     : confirmDialog.mode === 'all'
-                      ? 'Restart All Juice Tanks from 0 L?'
+                      ? 'Restart All Soda Tanks from 0 L?'
                       : `Restart ${confirmDialog.row.product.name} from 0 L?`}
                 </h2>
                 <p className="text-xs text-[#6B7280] mt-1 leading-relaxed">
@@ -1257,11 +1233,11 @@ export default function InventoryPage() {
                       ? 'This clears all stock readings, litres, serving sizes, and tank levels for every drink so only your drinks remain, ready to enter fresh volume and litres from the start.'
                       : `This clears all stock readings, litres, serving size, and tank level for ${confirmDialog.row.product.name} while keeping the drink itself, so you can enter volume and litres from the start.`
                     : confirmDialog.mode === 'all'
-                      ? 'This sets every drink tank back to 0 L so you can start adding fresh juice from 0 Litres.'
+                      ? 'This sets every drink tank back to 0 L so you can start adding fresh soda from 0 Litres.'
                       : `This clears the ${formatVolume(
                           confirmDialog.row.effective.availableStock,
                           confirmDialog.row.effective.servingMl
-                        )} left in ${confirmDialog.row.product.name} back to 0 L so you can add fresh juice from 0 L.`}
+                        )} left in ${confirmDialog.row.product.name} back to 0 L so you can add fresh soda from 0 L.`}
                 </p>
               </div>
             </div>

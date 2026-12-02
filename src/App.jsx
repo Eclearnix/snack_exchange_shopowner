@@ -28,11 +28,14 @@ function RootRedirect() {
   return <Navigate to={isAuthenticated ? '/owner/dashboard' : '/login'} replace />;
 }
 
+import { ToastProvider } from './context/ToastContext';
+
 export default function App() {
   return (
-    <AuthProvider>
-      <SocketProvider>
-        <BrowserRouter>
+    <ToastProvider>
+      <AuthProvider>
+        <SocketProvider>
+          <BrowserRouter>
           <Routes>
             <Route path="/" element={<RootRedirect />} />
 
@@ -116,5 +119,6 @@ export default function App() {
         </BrowserRouter>
       </SocketProvider>
     </AuthProvider>
+    </ToastProvider>
   );
 }

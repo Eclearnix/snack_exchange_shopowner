@@ -1,17 +1,17 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, Eye, EyeOff, KeyRound, Mail, Phone, ShieldCheck, User } from 'lucide-react';
+import { Eye, EyeOff, KeyRound, Mail, Phone, ShieldCheck, User } from 'lucide-react';
 import DashboardShell from '../../layouts/DashboardShell';
 import { useAuth } from '../../hooks/useAuth';
+import { useToast } from '../../hooks/useToast';
 import { changePassword, updateProfile } from '../../services/auth.service';
 
 export default function OwnerProfilePage() {
   const { user, isPrimaryOwner, updateLocalUser } = useAuth();
+  const toast = useToast();
 
   const [name, setName] = useState(user?.name || '');
   const [phone, setPhone] = useState(user?.phone || '');
   const [savingProfile, setSavingProfile] = useState(false);
-  const [profileMsg, setProfileMsg] = useState('');
-  const [profileErr, setProfileErr] = useState('');
 
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -19,8 +19,6 @@ export default function OwnerProfilePage() {
   const [showCurrent, setShowCurrent] = useState(false);
   const [showNew, setShowNew] = useState(false);
   const [savingPassword, setSavingPassword] = useState(false);
-  const [passwordMsg, setPasswordMsg] = useState('');
-  const [passwordErr, setPasswordErr] = useState('');
 
   useEffect(() => {
     setName(user?.name || '');
@@ -29,15 +27,13 @@ export default function OwnerProfilePage() {
 
   const handleSaveProfile = async (e) => {
     e.preventDefault();
-    setProfileMsg('');
-    setProfileErr('');
     setSavingProfile(true);
     try {
       const response = await updateProfile({ name: name.trim(), phone: phone.trim() });
       updateLocalUser(response.data.user);
-      setProfileMsg('Shop Owner profile details updated.');
+      toast.success('Shop Owner profile details updated.');
     } catch (err) {
-      setProfileErr(err.message);
+      toast.error(err.message);
     } finally {
       setSavingProfile(false);
     }
@@ -45,11 +41,9 @@ export default function OwnerProfilePage() {
 
   const handleChangePassword = async (e) => {
     e.preventDefault();
-    setPasswordMsg('');
-    setPasswordErr('');
 
     if (newPassword !== confirmPassword) {
-      setPasswordErr('New password and confirmation do not match.');
+      toast.error('New password and confirmation do not match.');
       return;
     }
 
@@ -59,9 +53,9 @@ export default function OwnerProfilePage() {
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
-      setPasswordMsg('Password updated successfully.');
+      toast.success('Password updated successfully.');
     } catch (err) {
-      setPasswordErr(err.message);
+      toast.error(err.message);
     } finally {
       setSavingPassword(false);
     }
@@ -123,18 +117,6 @@ export default function OwnerProfilePage() {
               <User className="h-4 w-4 text-[#6D3FE0]" />
               <h3 className="text-base font-bold text-[#1E1B4B]">Owner Details</h3>
             </div>
-
-            {profileMsg && (
-              <div className="flex items-center gap-2 rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 text-xs font-semibold text-emerald-700">
-                <CheckCircle2 className="h-4 w-4 shrink-0" />
-                {profileMsg}
-              </div>
-            )}
-            {profileErr && (
-              <div className="rounded-xl bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs font-semibold text-red-700">
-                {profileErr}
-              </div>
-            )}
 
             <div>
               <label className="block text-xs font-semibold text-[#1E1B4B] mb-1.5">
@@ -199,18 +181,6 @@ export default function OwnerProfilePage() {
               <ShieldCheck className="h-4 w-4 text-[#6D3FE0]" />
               <h3 className="text-base font-bold text-[#1E1B4B]">Change Password</h3>
             </div>
-
-            {passwordMsg && (
-              <div className="flex items-center gap-2 rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 text-xs font-semibold text-emerald-700">
-                <CheckCircle2 className="h-4 w-4 shrink-0" />
-                {passwordMsg}
-              </div>
-            )}
-            {passwordErr && (
-              <div className="rounded-xl bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs font-semibold text-red-700">
-                {passwordErr}
-              </div>
-            )}
 
             <div>
               <label className="block text-xs font-semibold text-[#1E1B4B] mb-1.5">

@@ -22,6 +22,7 @@ import ViewOnlyBanner from '../../components/common/ViewOnlyBanner';
 import { useAuth } from '../../hooks/useAuth';
 import { useFallbackPoll } from '../../hooks/useFallbackPoll';
 import { useSocket } from '../../hooks/useSocket';
+import { useToast } from '../../hooks/useToast';
 import { getOwnerAnalytics } from '../../services/analytics.service';
 import { getMarketOverview } from '../../services/pricing.service';
 import {
@@ -55,12 +56,11 @@ export default function OwnerDashboard() {
   const [overview, setOverview] = useState(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState('');
+  const toast = useToast();
 
   const loadDashboard = useCallback(async ({ silent = false, showRefreshing = false } = {}) => {
     if (!silent) setLoading(true);
     else if (showRefreshing) setRefreshing(true);
-    setError('');
     try {
       const [analyticsRes, overviewRes] = await Promise.all([
         getOwnerAnalytics(),
@@ -70,7 +70,7 @@ export default function OwnerDashboard() {
       setOverview(overviewRes.data || null);
     } catch (err) {
       if (!silent || showRefreshing) {
-        setError(err.message);
+        toast.error(err.message);
       }
     } finally {
       setLoading(false);
@@ -237,7 +237,7 @@ export default function OwnerDashboard() {
   return (
     <DashboardShell
       title="My Shop Today"
-      description="See today's cash collected, juice sold (250 ml servings), drink prices, and customer orders in one simple place."
+      description="See today's cash collected, soda sold (250 ml servings), drink prices, and customer orders in one simple place."
       actions={
         <>
           {isPrimaryOwner && (
@@ -305,7 +305,7 @@ export default function OwnerDashboard() {
                 Live Analytics Stopped — New Day Setup Mode
               </p>
               <p className="text-xs text-[#6B7280] mt-0.5">
-                Prices stay steady at their starting rate while you fill initial juice Litres.
+                Prices stay steady at their starting rate while you fill initial soda Litres.
                 Click <strong>Start Live Analytics</strong> when your shop is ready for customers.
               </p>
             </div>
@@ -327,13 +327,7 @@ export default function OwnerDashboard() {
         </div>
       )}
 
-      {error && (
-        <div className="mb-5 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-xs font-semibold text-red-700">
-          {error}
-        </div>
-      )}
-
-      {/* Low Juice Banner */}
+      {/* Low Soda Banner */}
       {lowStockHighDemandProducts.length > 0 && (
         <div className="mb-6 rounded-2xl bg-amber-50 border border-amber-200 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="flex items-start gap-3">
@@ -342,7 +336,7 @@ export default function OwnerDashboard() {
             </div>
             <div>
               <p className="text-sm font-bold text-amber-950">
-                Low Juice Alert ({lowStockHighDemandProducts.length}{' '}
+                Low Soda Alert ({lowStockHighDemandProducts.length}{' '}
                 {lowStockHighDemandProducts.length === 1 ? 'drink' : 'drinks'})
               </p>
               <p className="text-xs text-amber-800 mt-0.5">
@@ -360,7 +354,7 @@ export default function OwnerDashboard() {
             to="/owner/inventory"
             className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition-colors"
           >
-            Refill Juice
+            Refill Soda
           </Link>
         </div>
       )}
@@ -415,7 +409,7 @@ export default function OwnerDashboard() {
             <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-[#6B7280] uppercase tracking-wider">
-                  Juice Served
+                  Soda Served
                 </span>
                 <div className="h-8 w-8 rounded-lg bg-[#F3EEFF] text-[#6D3FE0] flex items-center justify-center">
                   <Package className="h-4 w-4" />
@@ -501,7 +495,7 @@ export default function OwnerDashboard() {
 
               {combinedFeed.length === 0 ? (
                 <div className="flex-1 flex items-center justify-center text-center text-xs text-[#6B7280] py-12">
-                  New orders, juice updates, and price changes will show up here.
+                  New orders, soda updates, and price changes will show up here.
                 </div>
               ) : (
                 <div className="flex-1 max-h-[340px] overflow-y-auto space-y-2.5 pr-1 scrollbar-thin">
@@ -561,7 +555,7 @@ export default function OwnerDashboard() {
               <div>
                 <h2 className="text-base font-bold text-[#1E1B4B]">Each Drink Summary</h2>
                 <p className="text-xs text-[#6B7280]">
-                  Today&apos;s price, allowed range, buying speed, juice left (16 L tank), and
+                  Today&apos;s price, allowed range, buying speed, soda left (16 L tank), and
                   money earned
                 </p>
               </div>
@@ -581,7 +575,7 @@ export default function OwnerDashboard() {
                     <th className="py-2.5 px-3">Price Now</th>
                     <th className="py-2.5 px-3">Price Range</th>
                     <th className="py-2.5 px-3">Buying Speed</th>
-                    <th className="py-2.5 px-3">Juice Left</th>
+                    <th className="py-2.5 px-3">Soda Left</th>
                     <th className="py-2.5 px-3">Served (250 ml)</th>
                     <th className="py-2.5 pl-3 text-right">Money Earned</th>
                   </tr>

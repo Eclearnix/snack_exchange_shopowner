@@ -3,6 +3,8 @@ import api from './api';
 export const loginUser = (credentials) =>
   api.post('/auth/login', { ...credentials, portal: 'owner' });
 
+export const loginWithGoogleToken = (payload) => api.post('/auth/google', payload);
+
 export const registerOwnerAccount = (payload) => api.post('/auth/register-owner', payload);
 
 export const previewOwnerInvite = (token) =>

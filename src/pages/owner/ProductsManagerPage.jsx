@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Archive,
-  CheckCircle2,
   Edit3,
   Plus,
   Power,
@@ -16,6 +15,7 @@ import ProductFormModal from '../../components/products/ProductFormModal';
 import { useAuth } from '../../hooks/useAuth';
 import { useFallbackPoll } from '../../hooks/useFallbackPoll';
 import { useSocket } from '../../hooks/useSocket';
+import { useToast } from '../../hooks/useToast';
 import {
   createOwnerProduct,
   deactivateOwnerProduct,
@@ -36,20 +36,18 @@ export default function ProductsManagerPage() {
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [modalOpen, setModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
-  const [feedback, setFeedback] = useState('');
-  const [error, setError] = useState('');
   const [busyId, setBusyId] = useState('');
+  const toast = useToast();
 
   const loadProducts = useCallback(async ({ silent = false, showRefreshing = false } = {}) => {
     if (!silent) setLoading(true);
     else if (showRefreshing) setRefreshing(true);
-    setError('');
     try {
       const res = await getOwnerProducts();
       setProducts(res.data.products || []);
     } catch (err) {
       if (!silent || showRefreshing) {
-        setError(err.message);
+        toast.error(err.message);
       }
     } finally {
       setLoading(false);
@@ -133,8 +131,7 @@ export default function ProductsManagerPage() {
   }, [products, search, statusFilter, categoryFilter]);
 
   const notify = (msg) => {
-    setFeedback(msg);
-    setTimeout(() => setFeedback(''), 5000);
+    toast.success(msg);
   };
 
   const handleSaveModal = async (payload) => {
@@ -159,7 +156,7 @@ export default function ProductsManagerPage() {
             productId: createdId,
             quantity: initialStock,
             type: 'INITIAL_STOCK',
-            reason: 'Initial juice tank stock on drink creation',
+            reason: 'Initial soda tank stock on drink creation',
           });
         }
       }
@@ -171,7 +168,6 @@ export default function ProductsManagerPage() {
   const handleToggleStatus = async (product) => {
     const nextStatus = product.status === 'active' ? 'inactive' : 'active';
     setBusyId(product._id);
-    setError('');
     try {
       if (nextStatus === 'inactive') {
         await deactivateOwnerProduct(product._id);
@@ -183,7 +179,7 @@ export default function ProductsManagerPage() {
       );
       await loadProducts({ silent: true });
     } catch (err) {
-      setError(err.message);
+      toast.error(err.message);
     } finally {
       setBusyId('');
     }
@@ -225,19 +221,6 @@ export default function ProductsManagerPage() {
       {!isPrimaryOwner && (
         <ViewOnlyBanner message="View-Only Access: Only the Main Owner can add, edit, upload photos for, or hide drinks." />
       )}
-      {feedback && (
-        <div className="mb-4 flex items-center gap-2 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-2.5 text-xs font-semibold text-emerald-700">
-          <CheckCircle2 className="h-4 w-4 shrink-0" />
-          <span>{feedback}</span>
-        </div>
-      )}
-
-      {error && (
-        <div className="mb-4 rounded-xl bg-red-50 border border-red-200 px-4 py-2.5 text-xs font-semibold text-red-700">
-          {error}
-        </div>
-      )}
-
       {/* Search & Filters */}
       <div className="mb-6 rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm flex flex-col md:flex-row md:items-center gap-3 justify-between">
         <div className="relative flex-1 max-w-md">
@@ -372,7 +355,7 @@ export default function ProductsManagerPage() {
 
                     <div className="mt-3 pt-2.5 border-t border-[#E5E7EB] flex items-center justify-between text-[11px]">
                       <span className="text-[#6B7280]">
-                        Juice Left:{' '}
+                        Soda Left:{' '}
                         <strong className="font-mono text-[#1E1B4B]">
                           {formatVolume(eff.availableStock, eff.servingMl)}
                         </strong>

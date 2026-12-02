@@ -8,6 +8,7 @@ import {
 } from 'react';
 import { io } from 'socket.io-client';
 import { useAuth } from '../hooks/useAuth';
+import { useToast } from '../hooks/useToast';
 import {
   getOwnerPricing,
   triggerPriceBreak,
@@ -51,6 +52,7 @@ const clampStartingPrice = (product, config) => {
 
 export function SocketProvider({ children }) {
   const { token, isAuthenticated, isPrimaryOwner, refreshUser } = useAuth();
+  const toast = useToast();
   const [socket, setSocket] = useState(null);
   const [connected, setConnected] = useState(false);
   const [activityFeed, setActivityFeed] = useState([]);
@@ -128,11 +130,20 @@ export function SocketProvider({ children }) {
         analyticsStoppedRef.current = true;
         setLiveAnalyticsStopped(true);
         setActivityFeed([]);
+        toast.info(
+          resetPricesToInitial
+            ? 'Live analytics stopped. Soda prices reset to starting rates.'
+            : 'Live analytics stopped.'
+        );
+        return true;
+      } catch (err) {
+        toast.error(err?.message || 'Could not stop live analytics right now.');
+        return false;
       } finally {
         setAnalyticsToggling(false);
       }
     },
-    [isPrimaryOwner]
+    [isPrimaryOwner, toast]
   );
 
   const startLiveAnalytics = useCallback(async () => {
@@ -179,10 +190,15 @@ export function SocketProvider({ children }) {
       saveLiveAnalyticsStopped(false);
       analyticsStoppedRef.current = false;
       setLiveAnalyticsStopped(false);
+      toast.success('Live analytics started. Auto price updates are running.');
+      return true;
+    } catch (err) {
+      toast.error(err?.message || 'Could not start live analytics right now.');
+      return false;
     } finally {
       setAnalyticsToggling(false);
     }
-  }, [isPrimaryOwner]);
+  }, [isPrimaryOwner, toast]);
 
   useEffect(() => {
     if (!isAuthenticated || !token) {
@@ -259,7 +275,7 @@ export function SocketProvider({ children }) {
       pushActivity({
         id: `inv-${payload.productId}-${Date.now()}`,
         kind: 'inventory',
-        title: `Juice update${payload.productName ? `: ${payload.productName}` : ''}`,
+        title: `Soda update${payload.productName ? `: ${payload.productName}` : ''}`,
         subtitle: label,
         createdAt: payload.updatedAt || new Date().toISOString(),
       });

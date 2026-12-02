@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  BellRing,
   CheckCircle2,
   ClipboardCheck,
   CreditCard,
@@ -14,6 +13,7 @@ import ViewOnlyBanner from '../../components/common/ViewOnlyBanner';
 import { useAuth } from '../../hooks/useAuth';
 import { useFallbackPoll } from '../../hooks/useFallbackPoll';
 import { useSocket } from '../../hooks/useSocket';
+import { useToast } from '../../hooks/useToast';
 import { getOwnerOrders, updateOwnerOrderStatus } from '../../services/order.service';
 import {
   formatDateTime,
@@ -48,9 +48,7 @@ export default function OrdersPage() {
   const [search, setSearch] = useState('');
   const [paymentChoice, setPaymentChoice] = useState({});
   const [busyId, setBusyId] = useState('');
-  const [liveToast, setLiveToast] = useState('');
-  const [feedback, setFeedback] = useState('');
-  const [error, setError] = useState('');
+  const toast = useToast();
 
   useEffect(() => {
     clearNewOrderCount();
@@ -59,13 +57,12 @@ export default function OrdersPage() {
   const loadOrders = useCallback(async ({ silent = false, showRefreshing = false } = {}) => {
     if (!silent) setLoading(true);
     else if (showRefreshing) setRefreshing(true);
-    setError('');
     try {
       const res = await getOwnerOrders();
       setOrders(res.data.orders || []);
     } catch (err) {
       if (!silent || showRefreshing) {
-        setError(err.message);
+        toast.error(err.message);
       }
     } finally {
       setLoading(false);
@@ -88,11 +85,11 @@ export default function OrdersPage() {
     const handleNewOrder = ({ order }) => {
       if (!order) return;
       setOrders((prev) => [order, ...prev.filter((o) => o._id !== order._id)]);
-      setLiveToast(
-        `New Order ${order.billNumber} (${formatINR(order.totalAmount)}) — Collection Code ${order.collectionCode}`
+      toast.info(
+        `New Order ${order.billNumber} (${formatINR(order.totalAmount)}) — Collection Code ${order.collectionCode}`,
+        { title: 'New Order' }
       );
       clearNewOrderCount();
-      setTimeout(() => setLiveToast(''), 9000);
     };
 
     const handleOrderStatus = (payload) => {
@@ -141,7 +138,6 @@ export default function OrdersPage() {
 
   const handleStatusChange = async (order, nextStatus) => {
     setBusyId(order._id);
-    setError('');
     try {
       const payload = { orderStatus: nextStatus };
       if (nextStatus === 'completed') {
@@ -152,10 +148,9 @@ export default function OrdersPage() {
 
       const res = await updateOwnerOrderStatus(order._id, payload);
       setOrders((prev) => prev.map((o) => (o._id === order._id ? res.data.order : o)));
-      setFeedback(res.message || `Order ${order.billNumber} updated.`);
-      setTimeout(() => setFeedback(''), 5000);
+      toast.success(res.message || `Order ${order.billNumber} updated.`);
     } catch (err) {
-      setError(err.message);
+      toast.error(err.message);
     } finally {
       setBusyId('');
     }
@@ -181,26 +176,6 @@ export default function OrdersPage() {
     >
       {!isPrimaryOwner && (
         <ViewOnlyBanner message="View-Only Access: You can watch incoming customer orders. Only the Main Owner can mark orders ready or complete pickup." />
-      )}
-
-      {liveToast && (
-        <div className="mb-4 flex items-center gap-2.5 rounded-2xl bg-[#F3EEFF] border border-[#6D3FE0]/30 px-4 py-3 text-xs font-bold text-[#5B2BD6] shadow-sm">
-          <BellRing className="h-4 w-4 text-[#6D3FE0] shrink-0 animate-bounce" />
-          <span>{liveToast}</span>
-        </div>
-      )}
-
-      {feedback && (
-        <div className="mb-4 flex items-center gap-2 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-2.5 text-xs font-semibold text-emerald-700">
-          <CheckCircle2 className="h-4 w-4 shrink-0" />
-          <span>{feedback}</span>
-        </div>
-      )}
-
-      {error && (
-        <div className="mb-4 rounded-xl bg-red-50 border border-red-200 px-4 py-2.5 text-xs font-semibold text-red-700">
-          {error}
-        </div>
       )}
 
       {/* Filter Tabs + Search */}

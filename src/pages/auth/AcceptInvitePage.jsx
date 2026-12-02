@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
-  AlertCircle,
   CheckCircle2,
   Lock,
   Mail,
@@ -11,6 +10,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import SnackExchangeLogo from '../../components/common/SnackExchangeLogo';
+import { useToast } from '../../hooks/useToast';
 import { acceptOwnerInvite, previewOwnerInvite } from '../../services/auth.service';
 
 export default function AcceptInvitePage() {
@@ -21,7 +21,7 @@ export default function AcceptInvitePage() {
   const [token, setToken] = useState(tokenFromUrl);
   const [inviteInfo, setInviteInfo] = useState(null);
   const [checking, setChecking] = useState(Boolean(tokenFromUrl));
-  const [checkError, setCheckError] = useState('');
+  const toast = useToast();
 
   const [form, setForm] = useState({
     name: '',
@@ -30,7 +30,6 @@ export default function AcceptInvitePage() {
     confirmPassword: '',
   });
   const [submitting, setSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState('');
   const [acceptedMsg, setAcceptedMsg] = useState('');
 
   useEffect(() => {
@@ -40,7 +39,6 @@ export default function AcceptInvitePage() {
     }
     let active = true;
     setChecking(true);
-    setCheckError('');
     previewOwnerInvite(tokenFromUrl)
       .then((res) => {
         if (!active) return;
@@ -51,7 +49,7 @@ export default function AcceptInvitePage() {
         }
       })
       .catch((err) => {
-        if (active) setCheckError(err.message);
+        if (active) toast.error(err.message);
       })
       .finally(() => {
         if (active) setChecking(false);
@@ -65,14 +63,13 @@ export default function AcceptInvitePage() {
     e.preventDefault();
     if (!token.trim()) return;
     setChecking(true);
-    setCheckError('');
     try {
       const res = await previewOwnerInvite(token.trim());
       const inv = res.data.invite;
       setInviteInfo(inv);
       if (inv.name) setForm((prev) => ({ ...prev, name: inv.name }));
     } catch (err) {
-      setCheckError(err.message);
+      toast.error(err.message);
     } finally {
       setChecking(false);
     }
@@ -80,10 +77,9 @@ export default function AcceptInvitePage() {
 
   const handleAccept = async (e) => {
     e.preventDefault();
-    setSubmitError('');
 
     if (form.password !== form.confirmPassword) {
-      setSubmitError('Passwords do not match.');
+      toast.error('Passwords do not match.');
       return;
     }
 
@@ -106,7 +102,7 @@ export default function AcceptInvitePage() {
         });
       }, 1500);
     } catch (err) {
-      setSubmitError(err.message);
+      toast.error(err.message);
     } finally {
       setSubmitting(false);
     }
@@ -138,12 +134,6 @@ export default function AcceptInvitePage() {
           </div>
         ) : !inviteInfo ? (
           <form onSubmit={handleVerifyToken} className="space-y-3">
-            {checkError && (
-              <div className="flex items-start gap-2 rounded-xl bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs text-red-700 font-medium">
-                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-[#EF4444]" />
-                <span>{checkError}</span>
-              </div>
-            )}
             <div>
               <label className="block text-xs font-semibold text-[#1E1B4B] mb-1">
                 Invite Code
@@ -184,13 +174,6 @@ export default function AcceptInvitePage() {
                 you full control.
               </p>
             </div>
-
-            {submitError && (
-              <div className="flex items-start gap-2 rounded-xl bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs text-red-700 font-medium">
-                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-[#EF4444]" />
-                <span>{submitError}</span>
-              </div>
-            )}
 
             <div className="relative flex items-center">
               <Mail className="h-4 w-4 text-[#9CA3AF] absolute left-3.5 pointer-events-none" />

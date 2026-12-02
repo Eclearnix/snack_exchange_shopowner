@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { SlidersHorizontal, X } from 'lucide-react';
+import { useToast } from '../../hooks/useToast';
 import {
   formatVolume,
   getJuiceSpec,
@@ -14,11 +15,10 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
 
   const [form, setForm] = useState(null);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
+  const toast = useToast();
 
   useEffect(() => {
     if (!open || !config || !product) return;
-    setError('');
     setForm({
       initialPrice: config.initialPrice ?? product.currentPrice,
       minPrice: config.minPrice ?? product.minPrice,
@@ -54,7 +54,6 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
 
     const minPrice = Number(form.minPrice);
     const maxPrice = Number(form.maxPrice);
@@ -66,23 +65,23 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
     const lowStockServings = litresToServings(form.lowStockThreshold, servingMl);
 
     if (maxPrice < minPrice) {
-      setError('Highest price must be equal to or more than Lowest price.');
+      toast.error('Highest price must be equal to or more than Lowest price.');
       return;
     }
     if (initialPrice < minPrice || initialPrice > maxPrice) {
-      setError(`Starting price must stay between ₹${minPrice} and ₹${maxPrice}.`);
+      toast.error(`Starting price must stay between ₹${minPrice} and ₹${maxPrice}.`);
       return;
     }
     if (priceBreakTarget < minPrice || priceBreakTarget > maxPrice) {
-      setError(`Saved trigger price must stay between ₹${minPrice} and ₹${maxPrice}.`);
+      toast.error(`Saved trigger price must stay between ₹${minPrice} and ₹${maxPrice}.`);
       return;
     }
     if (lowDemandThreshold >= salesThreshold) {
-      setError('Slow sales number must be smaller than Busy sales number.');
+      toast.error('Slow sales number must be smaller than Busy sales number.');
       return;
     }
     if (!Number.isInteger(lowStockServings) || lowStockServings < 0) {
-      setError(`Low juice alert must divide cleanly by ${servingMl} ml.`);
+      toast.error(`Low soda alert must divide cleanly by ${servingMl} ml.`);
       return;
     }
 
@@ -114,7 +113,7 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
       await onSave(product._id, payload);
       onClose();
     } catch (err) {
-      setError(err.message);
+      toast.error(err.message);
     } finally {
       setSaving(false);
     }
@@ -147,12 +146,6 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-5 max-h-[82vh] overflow-y-auto">
-          {error && (
-            <div className="rounded-xl bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs font-semibold text-red-700">
-              {error}
-            </div>
-          )}
-
           {/* 1. Price Limits & Steps */}
           <div>
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#6D3FE0] mb-2.5">
@@ -232,10 +225,10 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
             </div>
           </div>
 
-          {/* 2. Customer Buying Speed & Low Juice */}
+          {/* 2. Customer Buying Speed & Low Soda */}
           <div>
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#6D3FE0] mb-2.5">
-              2. Buying Speed &amp; Low Juice Alerts
+              2. Buying Speed &amp; Low Soda Alerts
             </h3>
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
               <div>
@@ -253,7 +246,7 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
               </div>
               <div>
                 <label className="block text-[11px] font-semibold text-[#1E1B4B] mb-1">
-                  Busy Sales (≥ 250 ml)
+                  Raise After Sold (count)
                 </label>
                 <input
                   type="number"
@@ -279,7 +272,7 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
               </div>
               <div>
                 <label className="block text-[11px] font-semibold text-[#1E1B4B] mb-1">
-                  Low Juice Alert (L)
+                  Low Soda Alert (L)
                 </label>
                 <input
                   type="number"
@@ -312,18 +305,20 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
             </div>
           </div>
 
-          {/* 3. Busy-Time Extra Rise */}
+          {/* 3. Sudden Order Burst (Keep Off to Avoid Frequent Jumps) */}
           <div className="rounded-xl bg-[#F8F7FC] border border-[#E5E7EB] p-4 space-y-3">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <h3 className="text-xs font-bold uppercase tracking-wider text-[#6D3FE0]">
-                  3. Busy-Time Auto Rise
+                  3. Quick Order Burst Rise
                 </h3>
                 <p className="text-[11px] text-[#6B7280] mt-0.5">
-                  Raise the price automatically when several orders come in back-to-back.
+                  Leave <strong>Turn On</strong> unchecked so price waits for your{' '}
+                  <strong>Raise After Sold</strong> count (e.g. 5) instead of jumping on every small
+                  order.
                 </p>
               </div>
-              <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#1E1B4B] cursor-pointer">
+              <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#1E1B4B] cursor-pointer shrink-0">
                 <input
                   type="checkbox"
                   checked={form.continuousPurchaseEnabled}

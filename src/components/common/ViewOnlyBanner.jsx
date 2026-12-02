@@ -2,7 +2,7 @@ import { Eye } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export default function ViewOnlyBanner({
-  message = 'View-Only Access: You can check all shop numbers, juice levels, and orders. Only the Main Owner can add drinks, change prices, or update juice stock.',
+  message = 'View-Only Access: You can check all shop numbers, soda levels, and orders. Only the Main Owner can add drinks, change prices, or update soda stock.',
 }) {
   return (
     <div className="mb-5 rounded-2xl bg-amber-50 border border-amber-200 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">

@@ -1,6 +1,6 @@
 import { createContext, useCallback, useEffect, useMemo, useState } from 'react';
 import { ALLOWED_OWNER_ROLES, TOKEN_STORAGE_KEY } from '../services/api';
-import { getCurrentUser, loginUser } from '../services/auth.service';
+import { getCurrentUser, loginUser, loginWithGoogleToken } from '../services/auth.service';
 
 export const AuthContext = createContext(null);
 
@@ -9,12 +9,23 @@ const CUSTOMER_PORTAL_URL = (
 ).replace(/\/+$/, '');
 
 const CUSTOMER_REJECT_MESSAGE =
-  `This portal is strictly for Shop Owners. Please use the Customer Portal (${CUSTOMER_PORTAL_URL}) for customer accounts.`;
+  `This Gmail is for a customer account, not a Shop Owner. Ask the Main Owner to invite you, or sign in on the Customer Shop (${CUSTOMER_PORTAL_URL}).`;
 
 const isAuthorizedOwner = (u) => {
   if (!u || !ALLOWED_OWNER_ROLES.includes(u.role)) return false;
   if (u.role === 'admin') return true;
   return Boolean(u.ownerInviteAccepted || u.isPrimaryOwner);
+};
+
+const assertAuthorizedOwner = (u) => {
+  if (u?.role === 'customer') {
+    throw new Error(CUSTOMER_REJECT_MESSAGE);
+  }
+  if (!isAuthorizedOwner(u)) {
+    throw new Error(
+      'Access restricted. Only authorized Shop Owners or accepted Gmail invitees can sign in.'
+    );
+  }
 };
 
 export function AuthProvider({ children }) {
@@ -71,25 +82,30 @@ export function AuthProvider({ children }) {
     hydrateSession();
   }, [hydrateSession]);
 
-  const login = useCallback(
-    async (credentials) => {
-      const response = await loginUser(credentials);
+  const completeOwnerAuth = useCallback(
+    (response) => {
       const { token: accessToken, user: loggedInUser } = response.data;
-
-      if (loggedInUser?.role === 'customer') {
-        throw new Error(CUSTOMER_REJECT_MESSAGE);
-      }
-
-      if (!isAuthorizedOwner(loggedInUser)) {
-        throw new Error(
-          'Access restricted. Only authorized Shop Owners or accepted invitees can sign in.'
-        );
-      }
-
+      assertAuthorizedOwner(loggedInUser);
       persistSession(accessToken, loggedInUser);
       return loggedInUser;
     },
     [persistSession]
+  );
+
+  const login = useCallback(
+    async (credentials) => {
+      const response = await loginUser(credentials);
+      return completeOwnerAuth(response);
+    },
+    [completeOwnerAuth]
+  );
+
+  const loginWithGoogle = useCallback(
+    async (tokenPayload) => {
+      const response = await loginWithGoogleToken(tokenPayload);
+      return completeOwnerAuth(response);
+    },
+    [completeOwnerAuth]
   );
 
   const updateLocalUser = useCallback((nextUser) => {
@@ -108,11 +124,22 @@ export function AuthProvider({ children }) {
       isAuthenticated: Boolean(user && token && isAuthorizedOwner(user)),
       isPrimaryOwner,
       login,
+      loginWithGoogle,
       logout,
       refreshUser,
       updateLocalUser,
     }),
-    [user, token, loading, isPrimaryOwner, login, logout, refreshUser, updateLocalUser]
+    [
+      user,
+      token,
+      loading,
+      isPrimaryOwner,
+      login,
+      loginWithGoogle,
+      logout,
+      refreshUser,
+      updateLocalUser,
+    ]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
