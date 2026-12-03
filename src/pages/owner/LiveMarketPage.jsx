@@ -4,14 +4,19 @@ import {
   Activity,
   ArrowDownRight,
   ArrowUpRight,
+  BarChart3,
+  Clock,
   ExternalLink,
+  IndianRupee,
   Maximize2,
   Minimize2,
+  Package,
   PauseCircle,
   PlayCircle,
   SlidersHorizontal,
   Store,
   TrendingUp,
+  Tv,
   Zap,
 } from 'lucide-react';
 import CombinedMarketChart from '../../components/charts/CombinedMarketChart';
@@ -23,6 +28,7 @@ import { useFallbackPoll } from '../../hooks/useFallbackPoll';
 import { useSocket } from '../../hooks/useSocket';
 import { useToast } from '../../hooks/useToast';
 import DashboardShell from '../../layouts/DashboardShell';
+import { getOwnerAnalytics } from '../../services/analytics.service';
 import { getMarketOverview, getOwnerPricing } from '../../services/pricing.service';
 import { getBeverageColor } from '../../utils/beverageColors';
 import {
@@ -59,6 +65,7 @@ export default function LiveMarketPage() {
   const toast = useToast();
 
   const [overview, setOverview] = useState(null);
+  const [analytics, setAnalytics] = useState(null);
   const [pricingItems, setPricingItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -69,12 +76,14 @@ export default function LiveMarketPage() {
       if (!silent) setLoading(true);
       else if (showRefreshing) setRefreshing(true);
       try {
-        const [overviewRes, pricingRes] = await Promise.all([
+        const [overviewRes, pricingRes, analyticsRes] = await Promise.all([
           getMarketOverview(40),
           getOwnerPricing(),
+          getOwnerAnalytics(),
         ]);
         setOverview(overviewRes.data || null);
         setPricingItems(pricingRes.data?.items || []);
+        setAnalytics(analyticsRes.data || null);
       } catch (err) {
         if (!silent || showRefreshing) {
           toast.error(formatPlainReason(err.message));
@@ -204,6 +213,43 @@ export default function LiveMarketPage() {
     return map;
   }, [overview]);
 
+  const perfById = useMemo(() => {
+    const map = new Map();
+    for (const p of analytics?.productPerformance || []) {
+      const eff = applyDropBaseline(p.productId, {
+        availableStock: p.availableStock,
+        soldStock: p.piecesSold,
+      });
+      map.set(String(p.productId), {
+        ...p,
+        effectivePiecesSold: eff.piecesSold,
+        servingMl: eff.servingMl,
+      });
+    }
+    return map;
+  }, [analytics]);
+
+  const analyticsSummary = analytics?.summary || {};
+  const priceUpCount =
+    (analytics?.pricingBreakdown?.autoIncreases || 0) +
+    (analytics?.pricingBreakdown?.manualIncreases || 0);
+  const priceDownCount =
+    (analytics?.pricingBreakdown?.autoDecreases || 0) +
+    (analytics?.pricingBreakdown?.manualDecreases || 0);
+  const totalPiecesSold = useMemo(
+    () => Array.from(perfById.values()).reduce((sum, p) => sum + (p.effectivePiecesSold || 0), 0),
+    [perfById]
+  );
+  const totalServedLabel = useMemo(() => {
+    const totalMl = Array.from(perfById.values()).reduce(
+      (sum, p) => sum + (p.effectivePiecesSold || 0) * (p.servingMl || 250),
+      0
+    );
+    if (totalMl <= 0) return '0 L';
+    if (totalMl < 1000) return `${totalMl} ml`;
+    return `${Number((totalMl / 1000).toFixed(3))} L`;
+  }, [perfById]);
+
   const marketCards = useMemo(() => {
     const sourceList = pricingItems.length
       ? pricingItems
@@ -218,6 +264,8 @@ export default function LiveMarketPage() {
       .map((entry, idx) => {
         const product = entry.product;
         const cfg = entry.config || {};
+        const pid = String(product._id || product.productId || product.name);
+        const perf = perfById.get(pid);
         const inv = applyDropBaseline(product._id || product.productId, entry.inventory || {});
         const color = getBeverageColor(product.name, idx);
         const currentPrice = Number(product.currentPrice ?? 0);
@@ -235,7 +283,7 @@ export default function LiveMarketPage() {
         const isLow = !inv.needsSetup && !isOut && inv.availableStock <= inv.lowStockThreshold;
 
         return {
-          id: String(product._id || product.productId || product.name),
+          id: pid,
           name: product.name,
           category: product.category || 'Fresh Soda',
           image: product.image || '',
@@ -252,11 +300,13 @@ export default function LiveMarketPage() {
           servingMl: stepMl,
           isOut,
           isLow,
+          effectivePiecesSold: perf?.effectivePiecesSold || 0,
+          revenue: perf?.revenue || 0,
           cooldownActive: Boolean(entry.cooldown?.active),
           cooldownSeconds: Number(entry.cooldown?.remainingSeconds || 0),
         };
       });
-  }, [pricingItems, overview, startPricesByName]);
+  }, [pricingItems, overview, startPricesByName, perfById]);
 
   const liveMovesFeed = useMemo(() => {
     if (activityFeed.length > 0) return activityFeed.slice(0, 12);
@@ -282,7 +332,7 @@ export default function LiveMarketPage() {
         needsSetup: c.needsSetup,
         availableStock: c.availableStock,
         servingMl: c.servingMl,
-        effectivePiecesSold: 0,
+        effectivePiecesSold: c.effectivePiecesSold,
       })),
     [marketCards]
   );
@@ -387,6 +437,80 @@ export default function LiveMarketPage() {
         </div>
       ) : (
         <>
+          {/* Live Dashboard Analytics Summary Strip */}
+          <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <BarChart3 className="h-4 w-4 text-[#6D3FE0]" />
+                <h2 className="text-sm font-extrabold text-[#1E1B4B]">Live Dashboard Analytics</h2>
+              </div>
+              {!displayMode && (
+                <Link
+                  to="/owner/dashboard"
+                  className="text-xs font-bold text-[#6D3FE0] hover:underline"
+                >
+                  Open Full Live Analytics Dashboard →
+                </Link>
+              )}
+            </div>
+
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2.5">
+                <div className="flex items-center justify-between text-[11px] font-semibold text-[#6B7280]">
+                  <span>Cash Collected</span>
+                  <IndianRupee className="h-3.5 w-3.5 text-[#22C55E]" />
+                </div>
+                <p className="mt-1 text-lg font-extrabold font-mono text-[#1E1B4B]">
+                  {formatINR(analyticsSummary.collectedRevenue || 0)}
+                </p>
+                <p className="text-[10px] text-[#6B7280]">
+                  {analyticsSummary.completedOrders || 0} completed orders
+                </p>
+              </div>
+
+              <div className="rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2.5">
+                <div className="flex items-center justify-between text-[11px] font-semibold text-[#6B7280]">
+                  <span>Waiting at Counter</span>
+                  <Clock className="h-3.5 w-3.5 text-[#6D3FE0]" />
+                </div>
+                <p className="mt-1 text-lg font-extrabold font-mono text-[#6D3FE0]">
+                  {formatINR(analyticsSummary.pendingRevenue || 0)}
+                </p>
+                <p className="text-[10px] text-[#6B7280]">
+                  {analyticsSummary.pendingOrders || 0} orders pending
+                </p>
+              </div>
+
+              <div className="rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2.5">
+                <div className="flex items-center justify-between text-[11px] font-semibold text-[#6B7280]">
+                  <span>Soda Sold Today</span>
+                  <Package className="h-3.5 w-3.5 text-[#6D3FE0]" />
+                </div>
+                <p className="mt-1 text-lg font-extrabold font-mono text-[#1E1B4B]">
+                  {totalServedLabel}
+                </p>
+                <p className="text-[10px] text-[#6B7280]">
+                  {totalPiecesSold} cups sold
+                </p>
+              </div>
+
+              <div className="rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2.5">
+                <div className="flex items-center justify-between text-[11px] font-semibold text-[#6B7280]">
+                  <span>Today&apos;s Price Moves</span>
+                  <TrendingUp className="h-3.5 w-3.5 text-amber-600" />
+                </div>
+                <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                  <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-[11px] font-extrabold text-emerald-700">
+                    ▲ {priceUpCount} Up
+                  </span>
+                  <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md bg-red-50 border border-red-200 text-[11px] font-extrabold text-red-700">
+                    ▼ {priceDownCount} Down
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
           {/* Live Drink Market Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             {marketCards.map((card) => (
@@ -470,7 +594,7 @@ export default function LiveMarketPage() {
                 </div>
 
                 {/* Stock Status & Quick Link */}
-                <div className="relative z-10 flex items-center justify-between gap-2 text-xs">
+                <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 text-xs">
                   <span
                     className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-bold border ${
                       card.needsSetup
@@ -491,13 +615,17 @@ export default function LiveMarketPage() {
                           : `Available (${formatVolume(card.availableStock, card.servingMl)})`}
                   </span>
 
+                  <span className="font-mono font-bold text-[#1E1B4B]">
+                    {card.effectivePiecesSold} sold • {formatINR(card.revenue)}
+                  </span>
+
                   {!displayMode && (
                     <Link
                       to="/owner/price-manipulation"
                       className="inline-flex items-center gap-1 text-xs font-bold text-[#6D3FE0] hover:underline"
                     >
                       <SlidersHorizontal className="h-3.5 w-3.5" />
-                      <span>Adjust Price</span>
+                      <span>Adjust</span>
                     </Link>
                   )}
                 </div>
@@ -645,6 +773,20 @@ export default function LiveMarketPage() {
               )}
             </button>
           )}
+          <Link
+            to="/owner/dashboard"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#E5E7EB] hover:border-[#6D3FE0] text-xs font-bold text-[#1E1B4B] cursor-pointer"
+          >
+            <BarChart3 className="h-3.5 w-3.5 text-[#6D3FE0]" />
+            <span>Live Analytics Dashboard</span>
+          </Link>
+          <Link
+            to="/owner/tv"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0B121E] hover:bg-[#1E293B] text-white text-xs font-bold cursor-pointer shadow-sm"
+          >
+            <Tv className="h-3.5 w-3.5 text-[#22C55E]" />
+            <span>Live TV Display</span>
+          </Link>
           <button
             type="button"
             onClick={toggleDisplayMode}

@@ -9,15 +9,20 @@ import {
   servingsToLitres,
 } from '../../utils/format';
 import { resolveProductImageUrl } from '../../utils/image';
+import {
+  FIXED_MAX_PRICE,
+  FIXED_MIN_PRICE,
+  clampWholeMarketPrice,
+} from '../../utils/wholeRupees';
 
 const DEFAULT_FORM = {
   name: '',
   category: 'Fresh Beverages',
   description: '',
   image: '',
-  minPrice: 25,
-  maxPrice: 35,
-  currentPrice: 25,
+  minPrice: FIXED_MIN_PRICE,
+  maxPrice: FIXED_MAX_PRICE,
+  currentPrice: FIXED_MIN_PRICE,
   initialStock: DEFAULT_TANK_LITRES, // 16 L = 64 servings of 250 ml
   lowStockThreshold: 2.5, // 2.5 L = 10 servings of 250 ml
   status: 'active',
@@ -49,9 +54,9 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
         category: product.category || 'Fresh Beverages',
         description: product.description || '',
         image: product.image || '',
-        minPrice: product.minPrice ?? 25,
-        maxPrice: product.maxPrice ?? 35,
-        currentPrice: product.currentPrice ?? product.minPrice ?? 25,
+        minPrice: FIXED_MIN_PRICE,
+        maxPrice: FIXED_MAX_PRICE,
+        currentPrice: clampWholeMarketPrice(product.currentPrice, FIXED_MIN_PRICE),
         initialStock: servingsToLitres(product.stock?.availableStock ?? 0),
         lowStockThreshold: servingsToLitres(product.stock?.lowStockThreshold ?? 10),
         status: product.status || 'active',
@@ -111,18 +116,18 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const minP = Number(form.minPrice);
-    const maxP = Number(form.maxPrice);
+    const minP = FIXED_MIN_PRICE;
+    const maxP = FIXED_MAX_PRICE;
     const curP = Number(form.currentPrice);
     const initServings = litresToServings(form.initialStock);
     const lowServings = litresToServings(form.lowStockThreshold);
 
-    if (maxP < minP) {
-      toast.error('Highest price must be equal to or more than Lowest price.');
+    if (!Number.isInteger(curP)) {
+      toast.error('Please enter whole Rupees only (no decimal points, e.g. ₹28).');
       return;
     }
     if (curP < minP || curP > maxP) {
-      toast.error(`Today's price (₹${curP}) must stay between ₹${minP} and ₹${maxP}.`);
+      toast.error(`Today's price (₹${curP}) must stay between constant ₹${minP} and ₹${maxP}.`);
       return;
     }
     if (!isEditing && (!Number.isInteger(initServings) || initServings < 0)) {
@@ -326,17 +331,15 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
           <div className="grid grid-cols-3 gap-3">
             <div>
               <label className="block text-xs font-semibold text-[#1E1B4B] mb-1">
-                Lowest Price (₹)
+                Base Price (Fixed)
               </label>
               <input
                 name="minPrice"
                 type="number"
-                required
-                min={1}
-                step="0.5"
-                value={form.minPrice}
-                onChange={handleChange}
-                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 py-2 text-sm font-mono text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0] focus:bg-white"
+                readOnly
+                value={FIXED_MIN_PRICE}
+                title="Base price is constant at ₹25"
+                className="w-full rounded-xl bg-[#F3F4F6] border border-[#E5E7EB] px-3 py-2 text-sm font-mono font-bold text-[#6B7280] cursor-not-allowed"
               />
             </div>
 
@@ -348,8 +351,9 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
                 name="currentPrice"
                 type="number"
                 required
-                min={1}
-                step="0.5"
+                min={FIXED_MIN_PRICE}
+                max={FIXED_MAX_PRICE}
+                step={1}
                 value={form.currentPrice}
                 onChange={handleChange}
                 className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 py-2 text-sm font-mono text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0] focus:bg-white"
@@ -358,17 +362,15 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
 
             <div>
               <label className="block text-xs font-semibold text-[#1E1B4B] mb-1">
-                Highest Price (₹)
+                Max Price (Fixed)
               </label>
               <input
                 name="maxPrice"
                 type="number"
-                required
-                min={1}
-                step="0.5"
-                value={form.maxPrice}
-                onChange={handleChange}
-                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 py-2 text-sm font-mono text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0] focus:bg-white"
+                readOnly
+                value={FIXED_MAX_PRICE}
+                title="Max price is constant at ₹35"
+                className="w-full rounded-xl bg-[#F3F4F6] border border-[#E5E7EB] px-3 py-2 text-sm font-mono font-bold text-[#6B7280] cursor-not-allowed"
               />
             </div>
           </div>

@@ -39,6 +39,7 @@ import {
   markProductDropped,
   servingsToLitres,
 } from '../../utils/format';
+import { FIXED_MIN_PRICE, clampWholeMarketPrice } from '../../utils/wholeRupees';
 
 export default function InventoryPage() {
   const { isPrimaryOwner, refreshUser } = useAuth();
@@ -238,9 +239,7 @@ export default function InventoryPage() {
           .filter((entry) => entry.product?._id && idSet.has(String(entry.product._id)))
           .map(async (entry) => {
             const cfg = entry.config || {};
-            const minP = Number(cfg.minPrice ?? entry.product.minPrice ?? 1);
-            const maxP = Number(cfg.maxPrice ?? entry.product.maxPrice ?? minP);
-            const startPrice = Math.min(maxP, Math.max(minP, Number(cfg.initialPrice ?? minP)));
+            const startPrice = clampWholeMarketPrice(cfg.initialPrice, FIXED_MIN_PRICE);
             if (
               cfg.manualPriceBreak !== false &&
               Number(entry.product.currentPrice) !== startPrice

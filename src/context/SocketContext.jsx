@@ -28,6 +28,13 @@ import {
   saveLiveAnalyticsStopped,
   savePausedPricingRules,
 } from '../utils/format';
+import {
+  FIXED_MAX_PRICE,
+  FIXED_MIN_PRICE,
+  buildWholeRupeeConfigPatch,
+  clampWholeMarketPrice,
+  healDecimalPricesAndConfigs,
+} from '../utils/wholeRupees';
 
 export const SocketContext = createContext(null);
 
@@ -43,12 +50,8 @@ const resolveSocketUrl = () => {
   return 'http://localhost:5000';
 };
 
-const clampStartingPrice = (product, config) => {
-  const minP = Number(config?.minPrice ?? product?.minPrice ?? 1);
-  const maxP = Number(config?.maxPrice ?? product?.maxPrice ?? minP);
-  const raw = Number(config?.initialPrice ?? minP);
-  return Math.min(maxP, Math.max(minP, raw));
-};
+const clampStartingPrice = (_product, config) =>
+  clampWholeMarketPrice(config?.initialPrice, FIXED_MIN_PRICE);
 
 export function SocketProvider({ children }) {
   const { token, isAuthenticated, isPrimaryOwner, refreshUser } = useAuth();
@@ -61,6 +64,26 @@ export function SocketProvider({ children }) {
   const [analyticsToggling, setAnalyticsToggling] = useState(false);
 
   const analyticsStoppedRef = useRef(liveAnalyticsStopped);
+  const healedSessionRef = useRef('');
+
+  useEffect(() => {
+    if (!isAuthenticated || !token || !isPrimaryOwner) {
+      healedSessionRef.current = '';
+      return;
+    }
+    if (healedSessionRef.current === token) return;
+    healedSessionRef.current = token;
+
+    getOwnerPricing()
+      .then((res) =>
+        healDecimalPricesAndConfigs(res.data?.items || [], {
+          updateOwnerPricingConfig,
+          triggerPriceBreak,
+        })
+      )
+      .catch(() => null);
+  }, [isAuthenticated, token, isPrimaryOwner]);
+
   useEffect(() => {
     analyticsStoppedRef.current = liveAnalyticsStopped;
   }, [liveAnalyticsStopped]);
@@ -101,6 +124,7 @@ export function SocketProvider({ children }) {
               }
 
               await updateOwnerPricingConfig(pid, {
+                ...(buildWholeRupeeConfigPatch(entry.product, cfg) || {}),
                 continuousPurchaseEnabled: false,
                 salesThreshold: 99999,
                 lowDemandThreshold: 0,
@@ -174,13 +198,32 @@ export function SocketProvider({ children }) {
                   ? cfg.lowDemandThreshold
                   : 2;
 
+            const wholePatch = buildWholeRupeeConfigPatch(entry.product, cfg);
             await updateOwnerPricingConfig(pid, {
+              ...(wholePatch || {}),
               continuousPurchaseEnabled: saved?.continuousPurchaseEnabled ?? true,
               salesThreshold: restoredSalesThreshold,
               lowDemandThreshold: restoredLowDemand,
               cooldownMinutes: saved?.cooldownMinutes ?? 5,
               autoPriceBreak: saved?.autoPriceBreak ?? false,
             });
+
+            const curPrice = Number(entry.product?.currentPrice);
+            if (
+              Number.isFinite(curPrice) &&
+              (!Number.isInteger(curPrice) ||
+                curPrice < FIXED_MIN_PRICE ||
+                curPrice > FIXED_MAX_PRICE) &&
+              cfg.manualPriceBreak !== false
+            ) {
+              const snapped = clampWholeMarketPrice(curPrice, FIXED_MIN_PRICE);
+              if (snapped !== curPrice) {
+                await triggerPriceBreak(pid, {
+                  targetPrice: snapped,
+                  reason: `Adjusted to whole Rupee within ₹${FIXED_MIN_PRICE}–₹${FIXED_MAX_PRICE} (₹${snapped})`,
+                }).catch(() => null);
+              }
+            }
           })
         );
 

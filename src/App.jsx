@@ -9,6 +9,7 @@ import AcceptInvitePage from './pages/auth/AcceptInvitePage';
 import PostLoginChoicePage from './pages/owner/PostLoginChoicePage';
 import OwnerDashboard from './pages/owner/OwnerDashboard';
 import LiveMarketPage from './pages/owner/LiveMarketPage';
+import MarketTvPage from './pages/owner/MarketTvPage';
 import ProductsManagerPage from './pages/owner/ProductsManagerPage';
 import PricingConsolePage from './pages/owner/PricingConsolePage';
 import InventoryPage from './pages/owner/InventoryPage';
@@ -72,6 +73,14 @@ export default function App() {
               element={
                 <ProtectedRoute>
                   <LiveMarketPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/owner/tv"
+              element={
+                <ProtectedRoute>
+                  <MarketTvPage />
                 </ProtectedRoute>
               }
             />

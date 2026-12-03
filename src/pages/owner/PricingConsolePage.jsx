@@ -40,6 +40,12 @@ import {
   getPausedPricingRules,
   savePausedPricingRules,
 } from '../../utils/format';
+import {
+  FIXED_MAX_PRICE,
+  FIXED_MIN_PRICE,
+  clampWholeMarketPrice,
+  healDecimalPricesAndConfigs,
+} from '../../utils/wholeRupees';
 
 const DEMAND_BADGE = {
   HIGH: 'bg-emerald-50 text-emerald-700 border-emerald-200',
@@ -102,7 +108,17 @@ export default function PricingConsolePage() {
       else if (showRefreshing) setRefreshing(true);
       try {
         const res = await getOwnerPricing();
-        const list = res.data.items || [];
+        let list = res.data.items || [];
+        if (isPrimaryOwner) {
+          const healed = await healDecimalPricesAndConfigs(list, {
+            updateOwnerPricingConfig,
+            triggerPriceBreak,
+          });
+          if (healed) {
+            const freshRes = await getOwnerPricing();
+            list = freshRes.data.items || list;
+          }
+        }
         setItems(list);
 
         setTargetPrices((prev) => {
@@ -110,7 +126,9 @@ export default function PricingConsolePage() {
           for (const entry of list) {
             const pid = entry.product._id;
             if (syncTargets || next[pid] === undefined) {
-              next[pid] = String(entry.config.priceBreakTarget ?? entry.product.minPrice);
+              next[pid] = String(
+                Math.max(1, Math.round(Number(entry.config.priceBreakTarget ?? entry.product.minPrice)))
+              );
             }
           }
           return next;
@@ -133,7 +151,7 @@ export default function PricingConsolePage() {
           for (const entry of list) {
             const pid = entry.product._id;
             if (syncTargets || next[pid] === undefined) {
-              next[pid] = String(entry.config.increaseAmount ?? 2);
+              next[pid] = String(Math.max(1, Math.round(Number(entry.config.increaseAmount ?? 2))));
             }
           }
           return next;
@@ -161,7 +179,7 @@ export default function PricingConsolePage() {
         setRefreshing(false);
       }
     },
-    []
+    [isPrimaryOwner, toast]
   );
 
   useEffect(() => {
@@ -287,13 +305,57 @@ export default function PricingConsolePage() {
   }, [socket, liveAnalyticsStopped, loadPricingData]);
 
   const handleManualAdjust = async (productId, direction) => {
+    const rawStep = String(customSteps[productId] ?? '').trim();
+    if (rawStep !== '') {
+      const parsed = Number(rawStep);
+      if (!Number.isInteger(parsed) || parsed < 1) {
+        toast.error('Please enter whole Rupees only (no decimal points, e.g. ₹1, ₹2, ₹5).');
+        return;
+      }
+    }
+
     setBusyAction(`${productId}-${direction}`);
     try {
-      const rawStep = customSteps[productId];
-      const amount = rawStep && Number(rawStep) > 0 ? Number(rawStep) : undefined;
+      const entry = items.find((it) => it.product?._id === productId);
+      const cfgStep =
+        direction === 'increase' ? entry?.config?.increaseAmount : entry?.config?.decreaseAmount;
+      const wholeStep = Math.max(
+        1,
+        Math.round(rawStep !== '' ? Number(rawStep) : Number(cfgStep ?? 1))
+      );
       const reason = manualReasons[productId] || '';
-      const res = await manualAdjustPrice(productId, { direction, amount, reason });
-      notify(res.message || 'Drink price updated.');
+      const currentPrice = Number(entry?.product?.currentPrice);
+
+      // If a drink sits on a decimal price or outside ₹25–₹35, snap cleanly to a whole Rupee within [25, 35]
+      if (
+        entry?.product &&
+        Number.isFinite(currentPrice) &&
+        (!Number.isInteger(currentPrice) ||
+          currentPrice < FIXED_MIN_PRICE ||
+          currentPrice > FIXED_MAX_PRICE) &&
+        entry?.config?.manualPriceBreak !== false
+      ) {
+        const rawTarget =
+          direction === 'increase' ? currentPrice + wholeStep : currentPrice - wholeStep;
+        const snappedTarget = clampWholeMarketPrice(rawTarget, FIXED_MIN_PRICE);
+        await triggerPriceBreak(productId, {
+          targetPrice: snappedTarget,
+          reason:
+            reason ||
+            (direction === 'increase'
+              ? `Raised to whole Rupee (₹${snappedTarget})`
+              : `Lowered to whole Rupee (₹${snappedTarget})`),
+        });
+        notify(`Drink price updated to ${formatINR(snappedTarget)}.`);
+      } else {
+        const res = await manualAdjustPrice(productId, {
+          direction,
+          amount: wholeStep,
+          reason,
+        });
+        notify(res.message || 'Drink price updated.');
+      }
+
       setManualReasons((prev) => ({ ...prev, [productId]: '' }));
       await loadPricingData({ silent: true, includeHistory: false });
     } catch (err) {
@@ -322,8 +384,14 @@ export default function PricingConsolePage() {
     setBusyAction(`${productId}-trigger`);
     try {
       const targetPrice = Number(targetOverride ?? targetPrices[productId]);
-      if (!Number.isFinite(targetPrice) || targetPrice < 1) {
-        throw new Error('Please enter a valid Rupee price.');
+      if (
+        !Number.isInteger(targetPrice) ||
+        targetPrice < FIXED_MIN_PRICE ||
+        targetPrice > FIXED_MAX_PRICE
+      ) {
+        throw new Error(
+          `Please enter whole Rupees between constant ₹${FIXED_MIN_PRICE} and ₹${FIXED_MAX_PRICE} (no decimal points).`
+        );
       }
       const reason = targetReasons[productId] || '';
       await triggerPriceBreak(productId, { targetPrice, reason });
@@ -367,8 +435,8 @@ export default function PricingConsolePage() {
       toast.error('Enter a whole number for soda count (at least 1, e.g. 5).');
       return;
     }
-    if (!Number.isFinite(raiseVal) || raiseVal < 0.5) {
-      toast.error('Enter a valid Rupee increase amount (at least ₹0.5).');
+    if (!Number.isInteger(raiseVal) || raiseVal < 1) {
+      toast.error('Enter a whole Rupee increase amount (at least ₹1, e.g. 1, 2, 5 — no decimals).');
       return;
     }
 
@@ -379,9 +447,12 @@ export default function PricingConsolePage() {
     setBusyAction(`${pid}-count-rule`);
     try {
       await updateOwnerPricingConfig(pid, {
+        minPrice: FIXED_MIN_PRICE,
+        maxPrice: FIXED_MAX_PRICE,
         salesThreshold: countVal,
         lowDemandThreshold: nextLowDemand,
         increaseAmount: raiseVal,
+        decreaseAmount: Math.max(1, Math.round(Number(cfg.decreaseAmount ?? 1))),
         continuousPurchaseEnabled: false,
         cooldownMinutes: nextCooldown,
       });
@@ -530,11 +601,13 @@ export default function PricingConsolePage() {
                   ? 'HIGH'
                   : config.currentDemandState || 'NORMAL';
             const color = getBeverageColor(product.name, idx);
+            const wholeIncrease = Math.max(1, Math.round(Number(config.increaseAmount ?? 2)));
+            const wholeDecrease = Math.max(1, Math.round(Number(config.decreaseAmount ?? 1)));
 
-            const span = Math.max(product.maxPrice - product.minPrice, 1);
+            const span = Math.max(FIXED_MAX_PRICE - FIXED_MIN_PRICE, 1);
             const pct = Math.min(
               100,
-              Math.max(0, ((product.currentPrice - product.minPrice) / span) * 100)
+              Math.max(0, ((product.currentPrice - FIXED_MIN_PRICE) / span) * 100)
             );
 
             return (
@@ -606,7 +679,7 @@ export default function PricingConsolePage() {
                       {formatINR(product.currentPrice)}
                     </p>
                     <p className="text-xs font-medium text-[#6B7280]">
-                      Allowed: {formatINR(product.minPrice)} – {formatINR(product.maxPrice)}
+                      Fixed Range: {formatINR(FIXED_MIN_PRICE)} – {formatINR(FIXED_MAX_PRICE)}
                     </p>
                   </div>
                 </div>
@@ -622,8 +695,8 @@ export default function PricingConsolePage() {
                   <PriceSparkline
                     history={histories[pid] || []}
                     color={color}
-                    minPrice={product.minPrice}
-                    maxPrice={product.maxPrice}
+                    minPrice={FIXED_MIN_PRICE}
+                    maxPrice={FIXED_MAX_PRICE}
                   />
                   {latestHistory && (
                     <p className="text-xs text-[#6B7280] truncate">
@@ -664,7 +737,7 @@ export default function PricingConsolePage() {
                       disabled={
                         !isPrimaryOwner ||
                         busyAction === `${pid}-increase` ||
-                        product.currentPrice >= product.maxPrice
+                        product.currentPrice >= FIXED_MAX_PRICE
                       }
                       onClick={() => handleManualAdjust(pid, 'increase')}
                       className="h-11 inline-flex items-center justify-center gap-1.5 px-4 rounded-xl bg-[#22C55E] hover:brightness-95 text-white text-sm font-bold shadow-sm cursor-pointer disabled:opacity-50"
@@ -672,7 +745,7 @@ export default function PricingConsolePage() {
                       <Plus className="h-4 w-4" />
                       <span>
                         Make Higher (
-                        {customSteps[pid] ? `+₹${customSteps[pid]}` : `+₹${config.increaseAmount}`}
+                        {customSteps[pid] ? `+₹${customSteps[pid]}` : `+₹${wholeIncrease}`}
                         )
                       </span>
                     </button>
@@ -682,7 +755,7 @@ export default function PricingConsolePage() {
                       disabled={
                         !isPrimaryOwner ||
                         busyAction === `${pid}-decrease` ||
-                        product.currentPrice <= product.minPrice
+                        product.currentPrice <= FIXED_MIN_PRICE
                       }
                       onClick={() => handleManualAdjust(pid, 'decrease')}
                       className="h-11 inline-flex items-center justify-center gap-1.5 px-4 rounded-xl bg-[#EF4444] hover:brightness-95 text-white text-sm font-bold shadow-sm cursor-pointer disabled:opacity-50"
@@ -690,7 +763,7 @@ export default function PricingConsolePage() {
                       <Minus className="h-4 w-4" />
                       <span>
                         Make Lower (
-                        {customSteps[pid] ? `-₹${customSteps[pid]}` : `-₹${config.decreaseAmount}`}
+                        {customSteps[pid] ? `-₹${customSteps[pid]}` : `-₹${wholeDecrease}`}
                         )
                       </span>
                     </button>
@@ -700,14 +773,14 @@ export default function PricingConsolePage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <input
                       type="number"
-                      min={0.5}
-                      step="0.5"
+                      min={1}
+                      step={1}
                       disabled={!isPrimaryOwner}
                       value={customSteps[pid] ?? ''}
                       onChange={(e) =>
                         setCustomSteps((prev) => ({ ...prev, [pid]: e.target.value }))
                       }
-                      placeholder={`Change by ₹ (normal +₹${config.increaseAmount} / -₹${config.decreaseAmount})`}
+                      placeholder={`Change by whole ₹ (normal +₹${wholeIncrease} / -₹${wholeDecrease})`}
                       className="h-10 rounded-xl bg-white border border-[#E5E7EB] px-3 text-xs font-mono text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0] disabled:opacity-60"
                     />
                     <input
@@ -738,7 +811,7 @@ export default function PricingConsolePage() {
                         {config.continuousPurchaseEnabled
                           ? `Sudden Burst ON (${config.continuousPurchaseOrderCount} orders)`
                           : Number(config.salesThreshold) < 90000
-                            ? `Safe: +₹${config.increaseAmount} after ${config.salesThreshold} sold`
+                            ? `Safe: +₹${wholeIncrease} after ${config.salesThreshold} sold`
                             : 'Paused (New Day)'}
                       </span>
                     </div>
@@ -767,10 +840,10 @@ export default function PricingConsolePage() {
                         </label>
                         <input
                           type="number"
-                          min={0.5}
-                          step={0.5}
+                          min={1}
+                          step={1}
                           disabled={!isPrimaryOwner}
-                          value={raiseAmounts[pid] ?? String(config.increaseAmount ?? 2)}
+                          value={raiseAmounts[pid] ?? String(wholeIncrease)}
                           onChange={(e) =>
                             setRaiseAmounts((prev) => ({ ...prev, [pid]: e.target.value }))
                           }
@@ -847,7 +920,7 @@ export default function PricingConsolePage() {
                 availableStock: inventory?.availableStock ?? 0,
               });
               const availableStock = eff.availableStock;
-              const midpoint = Math.round(((product.minPrice + product.maxPrice) / 2) * 2) / 2;
+              const midpoint = Math.round((FIXED_MIN_PRICE + FIXED_MAX_PRICE) / 2);
 
               return (
                 <div
@@ -866,9 +939,9 @@ export default function PricingConsolePage() {
                           <strong className="text-[#1E1B4B]">
                             {formatVolume(availableStock, eff.servingMl)}
                           </strong>{' '}
-                          • Allowed:{' '}
+                          • Fixed Range:{' '}
                           <strong className="font-mono text-[#1E1B4B]">
-                            {formatINR(product.minPrice)} – {formatINR(product.maxPrice)}
+                            {formatINR(FIXED_MIN_PRICE)} – {formatINR(FIXED_MAX_PRICE)}
                           </strong>
                         </p>
                       </div>
@@ -910,12 +983,12 @@ export default function PricingConsolePage() {
                           onClick={() =>
                             setTargetPrices((prev) => ({
                               ...prev,
-                              [pid]: String(product.minPrice),
+                              [pid]: String(FIXED_MIN_PRICE),
                             }))
                           }
                           className="px-2.5 py-1 rounded-lg bg-white border border-[#E5E7EB] hover:border-[#6D3FE0] text-xs font-mono font-bold text-[#1E1B4B] cursor-pointer disabled:opacity-50"
                         >
-                          Lowest {formatINR(product.minPrice)}
+                          Base {formatINR(FIXED_MIN_PRICE)}
                         </button>
                         <button
                           type="button"
@@ -933,12 +1006,27 @@ export default function PricingConsolePage() {
                           onClick={() =>
                             setTargetPrices((prev) => ({
                               ...prev,
-                              [pid]: String(config.priceBreakTarget),
+                              [pid]: String(FIXED_MAX_PRICE),
+                            }))
+                          }
+                          className="px-2.5 py-1 rounded-lg bg-white border border-[#E5E7EB] hover:border-[#6D3FE0] text-xs font-mono font-bold text-[#1E1B4B] cursor-pointer disabled:opacity-50"
+                        >
+                          Max {formatINR(FIXED_MAX_PRICE)}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={!isPrimaryOwner}
+                          onClick={() =>
+                            setTargetPrices((prev) => ({
+                              ...prev,
+                              [pid]: String(
+                                clampWholeMarketPrice(config.priceBreakTarget, FIXED_MIN_PRICE)
+                              ),
                             }))
                           }
                           className="px-2.5 py-1 rounded-lg bg-white border border-[#E5E7EB] hover:border-[#6D3FE0] text-xs font-mono font-bold text-[#6D3FE0] cursor-pointer disabled:opacity-50"
                         >
-                          Saved {formatINR(config.priceBreakTarget)}
+                          Saved {formatINR(clampWholeMarketPrice(config.priceBreakTarget, FIXED_MIN_PRICE))}
                         </button>
                       </div>
                     </div>
@@ -946,9 +1034,9 @@ export default function PricingConsolePage() {
                     <div className="flex flex-col sm:flex-row gap-2">
                       <input
                         type="number"
-                        min={product.minPrice}
-                        max={product.maxPrice}
-                        step="0.5"
+                        min={FIXED_MIN_PRICE}
+                        max={FIXED_MAX_PRICE}
+                        step={1}
                         disabled={!isPrimaryOwner}
                         value={targetPrices[pid] ?? ''}
                         onChange={(e) =>

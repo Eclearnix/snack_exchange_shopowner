@@ -12,7 +12,9 @@ import {
   PlayCircle,
   ShoppingBag,
   SlidersHorizontal,
+  Store,
   TrendingUp,
+  Tv,
   Zap,
 } from 'lucide-react';
 import DashboardShell from '../../layouts/DashboardShell';
@@ -267,8 +269,8 @@ export default function OwnerDashboard() {
 
   return (
     <DashboardShell
-      title="My Shop Today"
-      description="See today's cash collected, soda sold (250 ml servings), drink prices, and customer orders in one simple place."
+      title="Live Analytics Dashboard"
+      description="Watch live cash collected, soda sold (250 ml servings), drink price moves, tank levels, and orders in real time."
       actions={
         <>
           {isPrimaryOwner && (
@@ -302,6 +304,20 @@ export default function OwnerDashboard() {
               )}
             </button>
           )}
+          <Link
+            to="/owner/live-market"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#E5E7EB] hover:border-[#6D3FE0] text-xs font-bold text-[#1E1B4B] shadow-sm transition-all"
+          >
+            <Store className="h-3.5 w-3.5 text-[#6D3FE0]" />
+            <span>Live Market</span>
+          </Link>
+          <Link
+            to="/owner/tv"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0B121E] hover:bg-[#1E293B] text-white text-xs font-bold shadow-sm transition-all"
+          >
+            <Tv className="h-3.5 w-3.5 text-[#22C55E]" />
+            <span>Live TV Display</span>
+          </Link>
           <Link
             to="/owner/price-manipulation"
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] text-white text-xs font-bold shadow-sm hover:brightness-95 transition-all"

@@ -7,6 +7,11 @@ import {
   litresToServings,
   servingsToLitres,
 } from '../../utils/format';
+import {
+  FIXED_MAX_PRICE,
+  FIXED_MIN_PRICE,
+  clampWholeMarketPrice,
+} from '../../utils/wholeRupees';
 
 export default function PricingRuleModal({ open, item, onClose, onSave }) {
   const product = item?.product;
@@ -20,11 +25,11 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
   useEffect(() => {
     if (!open || !config || !product) return;
     setForm({
-      initialPrice: config.initialPrice ?? product.currentPrice,
-      minPrice: config.minPrice ?? product.minPrice,
-      maxPrice: config.maxPrice ?? product.maxPrice,
-      increaseAmount: config.increaseAmount ?? 2,
-      decreaseAmount: config.decreaseAmount ?? 1,
+      initialPrice: clampWholeMarketPrice(config.initialPrice ?? product.currentPrice, FIXED_MIN_PRICE),
+      minPrice: FIXED_MIN_PRICE,
+      maxPrice: FIXED_MAX_PRICE,
+      increaseAmount: Math.max(1, Math.round(config.increaseAmount ?? 2)),
+      decreaseAmount: Math.max(1, Math.round(config.decreaseAmount ?? 1)),
       evaluationWindowMinutes: config.evaluationWindowMinutes ?? 15,
       salesThreshold: config.salesThreshold ?? 10,
       lowDemandThreshold: config.lowDemandThreshold ?? 2,
@@ -36,15 +41,15 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
       continuousPurchaseEnabled: config.continuousPurchaseEnabled ?? true,
       continuousPurchaseAmount:
         config.continuousPurchaseAmount !== null && config.continuousPurchaseAmount !== undefined
-          ? String(config.continuousPurchaseAmount)
+          ? String(Math.max(1, Math.round(Number(config.continuousPurchaseAmount) || 1)))
           : '',
       continuousPurchaseOrderCount: config.continuousPurchaseOrderCount ?? 2,
       continuousPurchaseWindowMinutes: config.continuousPurchaseWindowMinutes ?? 10,
       autoPriceBreak: Boolean(config.autoPriceBreak),
       manualPriceBreak: config.manualPriceBreak ?? true,
-      priceBreakTarget: config.priceBreakTarget ?? product.minPrice,
+      priceBreakTarget: clampWholeMarketPrice(config.priceBreakTarget, FIXED_MIN_PRICE),
     });
-  }, [open, config, product, item]);
+  }, [open, config, product, item, servingMl]);
 
   if (!open || !form || !product) return null;
 
@@ -55,25 +60,40 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const minPrice = Number(form.minPrice);
-    const maxPrice = Number(form.maxPrice);
+    const minPrice = FIXED_MIN_PRICE;
+    const maxPrice = FIXED_MAX_PRICE;
     const initialPrice = Number(form.initialPrice);
+    const increaseAmount = Number(form.increaseAmount);
+    const decreaseAmount = Number(form.decreaseAmount);
+    const continuousPurchaseAmount =
+      form.continuousPurchaseAmount.trim() === ''
+        ? null
+        : Number(form.continuousPurchaseAmount);
     const priceBreakTarget = Number(form.priceBreakTarget);
     const salesThreshold = Number(form.salesThreshold);
     const lowDemandThreshold = Number(form.lowDemandThreshold);
 
     const lowStockServings = litresToServings(form.lowStockThreshold, servingMl);
 
-    if (maxPrice < minPrice) {
-      toast.error('Highest price must be equal to or more than Lowest price.');
+    if (
+      !Number.isInteger(initialPrice) ||
+      !Number.isInteger(increaseAmount) ||
+      increaseAmount < 1 ||
+      !Number.isInteger(decreaseAmount) ||
+      decreaseAmount < 1 ||
+      !Number.isInteger(priceBreakTarget) ||
+      (continuousPurchaseAmount !== null &&
+        (!Number.isInteger(continuousPurchaseAmount) || continuousPurchaseAmount < 1))
+    ) {
+      toast.error('All prices and Rupee raise/lower steps must be whole Rupees (e.g. ₹1, ₹2, ₹25 — no decimals).');
       return;
     }
     if (initialPrice < minPrice || initialPrice > maxPrice) {
-      toast.error(`Starting price must stay between ₹${minPrice} and ₹${maxPrice}.`);
+      toast.error(`Starting price must stay between constant ₹${minPrice} and ₹${maxPrice}.`);
       return;
     }
     if (priceBreakTarget < minPrice || priceBreakTarget > maxPrice) {
-      toast.error(`Saved trigger price must stay between ₹${minPrice} and ₹${maxPrice}.`);
+      toast.error(`Saved trigger price must stay between constant ₹${minPrice} and ₹${maxPrice}.`);
       return;
     }
     if (lowDemandThreshold >= salesThreshold) {
@@ -89,18 +109,15 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
       initialPrice,
       minPrice,
       maxPrice,
-      increaseAmount: Number(form.increaseAmount),
-      decreaseAmount: Number(form.decreaseAmount),
+      increaseAmount,
+      decreaseAmount,
       evaluationWindowMinutes: Number(form.evaluationWindowMinutes),
       salesThreshold,
       lowDemandThreshold,
       lowStockThreshold: lowStockServings,
       cooldownMinutes: Number(form.cooldownMinutes),
       continuousPurchaseEnabled: Boolean(form.continuousPurchaseEnabled),
-      continuousPurchaseAmount:
-        form.continuousPurchaseAmount.trim() === ''
-          ? null
-          : Number(form.continuousPurchaseAmount),
+      continuousPurchaseAmount,
       continuousPurchaseOrderCount: Number(form.continuousPurchaseOrderCount),
       continuousPurchaseWindowMinutes: Number(form.continuousPurchaseWindowMinutes),
       autoPriceBreak: Boolean(form.autoPriceBreak),
@@ -158,8 +175,9 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
                 </label>
                 <input
                   type="number"
-                  min={1}
-                  step="0.5"
+                  min={FIXED_MIN_PRICE}
+                  max={FIXED_MAX_PRICE}
+                  step={1}
                   required
                   value={form.initialPrice}
                   onChange={(e) => handleField('initialPrice', e.target.value)}
@@ -168,30 +186,26 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
               </div>
               <div>
                 <label className="block text-[11px] font-semibold text-[#1E1B4B] mb-1">
-                  Lowest Allowed (₹)
+                  Base Price (Fixed)
                 </label>
                 <input
                   type="number"
-                  min={1}
-                  step="0.5"
-                  required
-                  value={form.minPrice}
-                  onChange={(e) => handleField('minPrice', e.target.value)}
-                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 py-2 text-xs font-mono focus:outline-none focus:border-[#6D3FE0]"
+                  readOnly
+                  value={FIXED_MIN_PRICE}
+                  title="Base price is constant at ₹25"
+                  className="w-full rounded-xl bg-[#F3F4F6] border border-[#E5E7EB] px-3 py-2 text-xs font-mono font-bold text-[#6B7280] cursor-not-allowed"
                 />
               </div>
               <div>
                 <label className="block text-[11px] font-semibold text-[#1E1B4B] mb-1">
-                  Highest Allowed (₹)
+                  Max Price (Fixed)
                 </label>
                 <input
                   type="number"
-                  min={1}
-                  step="0.5"
-                  required
-                  value={form.maxPrice}
-                  onChange={(e) => handleField('maxPrice', e.target.value)}
-                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 py-2 text-xs font-mono focus:outline-none focus:border-[#6D3FE0]"
+                  readOnly
+                  value={FIXED_MAX_PRICE}
+                  title="Max price is constant at ₹35"
+                  className="w-full rounded-xl bg-[#F3F4F6] border border-[#E5E7EB] px-3 py-2 text-xs font-mono font-bold text-[#6B7280] cursor-not-allowed"
                 />
               </div>
               <div>
@@ -200,8 +214,8 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
                 </label>
                 <input
                   type="number"
-                  min={0.5}
-                  step="0.5"
+                  min={1}
+                  step={1}
                   required
                   value={form.increaseAmount}
                   onChange={(e) => handleField('increaseAmount', e.target.value)}
@@ -214,8 +228,8 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
                 </label>
                 <input
                   type="number"
-                  min={0.5}
-                  step="0.5"
+                  min={1}
+                  step={1}
                   required
                   value={form.decreaseAmount}
                   onChange={(e) => handleField('decreaseAmount', e.target.value)}
@@ -336,8 +350,8 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
                 </label>
                 <input
                   type="number"
-                  min={0.5}
-                  step="0.5"
+                  min={1}
+                  step={1}
                   placeholder={`Same as Raise By (₹${form.increaseAmount})`}
                   value={form.continuousPurchaseAmount}
                   onChange={(e) => handleField('continuousPurchaseAmount', e.target.value)}
@@ -406,8 +420,9 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
                 </label>
                 <input
                   type="number"
-                  min={1}
-                  step="0.5"
+                  min={FIXED_MIN_PRICE}
+                  max={FIXED_MAX_PRICE}
+                  step={1}
                   required
                   value={form.priceBreakTarget}
                   onChange={(e) => handleField('priceBreakTarget', e.target.value)}

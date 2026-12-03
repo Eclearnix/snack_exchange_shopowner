@@ -7,11 +7,14 @@ import {
   Eye,
   LayoutDashboard,
   LogOut,
+  Moon,
   Package,
   PauseCircle,
   PlayCircle,
   SlidersHorizontal,
   Store,
+  Sun,
+  Tv,
   UserCircle,
   Users,
 } from 'lucide-react';
@@ -20,10 +23,13 @@ import JellyRadio from '../components/common/JellyRadio';
 import SnackExchangeLogo from '../components/common/SnackExchangeLogo';
 import { useAuth } from '../hooks/useAuth';
 import { useSocket } from '../hooks/useSocket';
+import { useToast } from '../hooks/useToast';
+import { useTvDisplayMode } from '../hooks/useTvDisplayMode';
 
 const OWNER_NAV_LINKS = [
-  { label: 'Shop Home', to: '/owner/dashboard', icon: LayoutDashboard },
+  { label: 'Live Analytics', to: '/owner/dashboard', icon: LayoutDashboard },
   { label: 'Live Market', to: '/owner/live-market', icon: Store },
+  { label: 'Live TV', to: '/owner/tv', icon: Tv },
   { label: 'Drinks', to: '/owner/products', icon: Package },
   { label: 'Price & Trigger Manipulation', to: '/owner/price-manipulation', icon: SlidersHorizontal },
   { label: 'Soda Stock', to: '/owner/inventory', icon: Boxes },
@@ -52,6 +58,8 @@ export default function DashboardShell({ title, description, actions = null, chi
   } = useSocket();
   const navigate = useNavigate();
   const location = useLocation();
+  const toast = useToast();
+  const { isDayMode, toggleTvMode } = useTvDisplayMode();
   const activeRoute = resolveNavRoute(location.pathname);
 
   const [navValue, setNavValue] = useState(() => {
@@ -209,6 +217,40 @@ export default function DashboardShell({ title, description, actions = null, chi
                 </span>
               </span>
             )}
+
+            <button
+              type="button"
+              onClick={() => {
+                const next = toggleTvMode();
+                toast.info(
+                  next === 'day'
+                    ? 'Live TV switched to Day Mode.'
+                    : 'Live TV switched to Night Mode.'
+                );
+              }}
+              title={
+                isDayMode
+                  ? 'TV Display is in Day Mode. Click to switch to Night Mode.'
+                  : 'TV Display is in Night Mode. Click to switch to Day Mode.'
+              }
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border whitespace-nowrap transition-colors cursor-pointer ${
+                isDayMode
+                  ? 'bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100'
+                  : 'bg-[#0B121E] text-white border-[#1E293B] hover:bg-[#1E293B]'
+              }`}
+            >
+              {isDayMode ? (
+                <>
+                  <Sun className="h-3.5 w-3.5 shrink-0 text-amber-600" />
+                  <span className="hidden lg:inline">TV: Day Mode</span>
+                </>
+              ) : (
+                <>
+                  <Moon className="h-3.5 w-3.5 shrink-0 text-amber-300" />
+                  <span className="hidden lg:inline">TV: Night Mode</span>
+                </>
+              )}
+            </button>
 
             <button
               type="button"
