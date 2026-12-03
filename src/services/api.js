@@ -1,13 +1,18 @@
 import axios from 'axios';
+import {
+  isLocalBackendUrl,
+  isLocalBrowserHost,
+  resolveApiBaseUrl,
+} from '../utils/backendUrl';
 
 export const TOKEN_STORAGE_KEY = 'snack_exchange_owner_token';
 export const ALLOWED_OWNER_ROLES = ['owner', 'admin'];
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const API_BASE_URL = resolveApiBaseUrl();
 
 const api = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 15000,
+  timeout: 60000,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -33,9 +38,14 @@ api.interceptors.response.use(
       error.message ||
       'Unable to reach the Snack Exchange API server';
 
-    if (error.code === 'ECONNABORTED') {
-      message =
-        'Request timed out. Verify the Snack Exchange API server is running and reachable.';
+    if (error.code === 'ECONNABORTED' || (!error.response && error.message === 'Network Error')) {
+      if (!isLocalBrowserHost() && isLocalBackendUrl(API_BASE_URL)) {
+        message =
+          'Deployed app is still pointing to localhost. Add VITE_API_URL in Vercel Environment Variables and redeploy.';
+      } else if (error.code === 'ECONNABORTED') {
+        message =
+          'Request timed out. The API server may be waking up or unreachable — please try again in a few seconds.';
+      }
     }
 
     const normalizedError = new Error(message);

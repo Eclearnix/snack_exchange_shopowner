@@ -16,6 +16,7 @@ import GoogleIcon from '../../components/common/GoogleIcon';
 import SnackExchangeLogo from '../../components/common/SnackExchangeLogo';
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../../hooks/useToast';
+import api from '../../services/api';
 import { requestGoogleAccessToken } from '../../utils/googleAuth';
 
 const REMEMBERED_OWNER_EMAIL_KEY = 'snack_exchange_owner_email';
@@ -56,6 +57,11 @@ export default function LoginPage() {
       setFormData((prev) => ({ ...prev, email: invitedEmailFromState }));
     }
   }, [invitedEmailFromState]);
+
+  // Wake any sleeping cloud API server while the user is on the login page
+  useEffect(() => {
+    api.get('/health').catch(() => null);
+  }, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;

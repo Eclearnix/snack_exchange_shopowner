@@ -28,6 +28,7 @@ import {
   saveLiveAnalyticsStopped,
   savePausedPricingRules,
 } from '../utils/format';
+import { resolveBackendOrigin, shouldConnectSocket } from '../utils/backendUrl';
 import {
   FIXED_MAX_PRICE,
   FIXED_MIN_PRICE,
@@ -37,18 +38,6 @@ import {
 } from '../utils/wholeRupees';
 
 export const SocketContext = createContext(null);
-
-const resolveSocketUrl = () => {
-  const configured = (import.meta.env.VITE_SOCKET_URL || '').trim();
-  if (configured) return configured;
-
-  const apiUrl = (import.meta.env.VITE_API_URL || '').trim();
-  if (apiUrl.startsWith('http://') || apiUrl.startsWith('https://')) {
-    return apiUrl.replace(/\/api\/?$/, '');
-  }
-
-  return 'http://localhost:5000';
-};
 
 const clampStartingPrice = (_product, config) =>
   clampWholeMarketPrice(config?.initialPrice, FIXED_MIN_PRICE);
@@ -250,7 +239,14 @@ export function SocketProvider({ children }) {
       return undefined;
     }
 
-    const client = io(resolveSocketUrl(), {
+    const socketOrigin = resolveBackendOrigin();
+    if (!shouldConnectSocket(socketOrigin)) {
+      setConnected(false);
+      setSocket(null);
+      return undefined;
+    }
+
+    const client = io(socketOrigin, {
       auth: { token },
       transports: ['websocket', 'polling'],
       reconnectionAttempts: Infinity,

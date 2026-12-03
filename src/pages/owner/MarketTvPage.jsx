@@ -24,7 +24,8 @@ import { getMarketOverview } from '../../services/pricing.service';
 import { getBeverageColor } from '../../utils/beverageColors';
 import { applyDropBaseline, formatINR, formatPlainReason, formatVolume } from '../../utils/format';
 
-const REFRESH_INTERVAL_SEC = 30;
+const SOCKET_SAFETY_REFRESH_SEC = 30;
+const POLL_REFRESH_INTERVAL_SEC = 5;
 const SPOTLIGHT_INTERVAL_SEC = 6;
 
 export default function MarketTvPage() {
@@ -32,6 +33,9 @@ export default function MarketTvPage() {
   const { socket, connected: socketConnected, liveAnalyticsStopped } = useSocket();
   const toast = useToast();
   const { tvMode, isDayMode, toggleTvMode } = useTvDisplayMode();
+  const refreshIntervalSec = socketConnected
+    ? SOCKET_SAFETY_REFRESH_SEC
+    : POLL_REFRESH_INTERVAL_SEC;
 
   const [overview, setOverview] = useState(null);
   const [selectedId, setSelectedId] = useState('');
@@ -39,7 +43,7 @@ export default function MarketTvPage() {
   const [autoRotate, setAutoRotate] = useState(true);
   const [spotlightSec, setSpotlightSec] = useState(SPOTLIGHT_INTERVAL_SEC);
   const [loading, setLoading] = useState(true);
-  const [countdown, setCountdown] = useState(REFRESH_INTERVAL_SEC);
+  const [countdown, setCountdown] = useState(refreshIntervalSec);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   const loadMarket = useCallback(
@@ -59,10 +63,10 @@ export default function MarketTvPage() {
         }
       } finally {
         setLoading(false);
-        setCountdown(REFRESH_INTERVAL_SEC);
+        setCountdown(refreshIntervalSec);
       }
     },
-    [toast]
+    [toast, refreshIntervalSec]
   );
 
   useEffect(() => {
@@ -71,14 +75,14 @@ export default function MarketTvPage() {
       setCountdown((prev) => {
         if (prev <= 1) {
           loadMarket({ silent: true });
-          return REFRESH_INTERVAL_SEC;
+          return refreshIntervalSec;
         }
         return prev - 1;
       });
     }, 1000);
 
     return () => clearInterval(secTimer);
-  }, [loadMarket]);
+  }, [loadMarket, refreshIntervalSec]);
 
   useEffect(() => {
     if (!socket || liveAnalyticsStopped) return undefined;
