@@ -4,7 +4,6 @@ import {
   ArrowRight,
   BarChart3,
   Boxes,
-  ClipboardList,
   Crown,
   Eye,
   LogOut,
@@ -41,16 +40,9 @@ const QUICK_ROUTES = [
     iconBg: 'bg-[#F3EEFF] text-[#6D3FE0] border-[#6D3FE0]/25',
   },
   {
-    to: '/owner/orders',
-    title: 'Customer Orders',
-    description: 'Watch new customer orders and mark counter pickups paid & ready.',
-    icon: ClipboardList,
-    iconBg: 'bg-amber-50 text-amber-700 border-amber-200',
-  },
-  {
     to: '/owner/products',
     title: 'Drinks Menu',
-    description: 'Add new sodas, upload drink photos, or hide a drink from customers.',
+    description: 'Add new sodas, upload drink photos, or show/hide drinks on the Counter Portal.',
     icon: Package,
     iconBg: 'bg-blue-50 text-blue-700 border-blue-200',
   },
@@ -179,7 +171,7 @@ export default function PostLoginChoicePage() {
                   </h2>
                   <p className="mt-1 text-sm text-white/85 leading-relaxed">
                     Watch live drink prices, price up/down bars, soda tank Litres remaining, cash
-                    collected today, and instant customer orders on one easy screen.
+                    collected today, and live price trends on one easy screen.
                   </p>
                 </div>
               </div>

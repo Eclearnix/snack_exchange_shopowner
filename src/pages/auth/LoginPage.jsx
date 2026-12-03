@@ -325,12 +325,12 @@ export default function LoginPage() {
 
           <div className="mt-6 rounded-xl bg-[#F8F7FC] border border-[#E5E7EB] p-3.5 text-center">
             <p className="text-xs text-[#6B7280]">
-              Shopping as a customer?{' '}
+              Working at the billing counter?{' '}
               <a
                 href={`${(import.meta.env.VITE_CUSTOMER_PORTAL_URL || 'http://localhost:5173').replace(/\/+$/, '')}/login`}
                 className="font-bold text-[#6D3FE0] hover:text-[#5B2BD6] hover:underline"
               >
-                Open Customer Shop
+                Open Counter Portal
               </a>
             </p>
           </div>

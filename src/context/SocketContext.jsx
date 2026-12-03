@@ -14,6 +14,7 @@ import {
   triggerPriceBreak,
   updateOwnerPricingConfig,
 } from '../services/pricing.service';
+import { getShopSettings, updateShopSettings } from '../services/settings.service';
 import {
   clearPausedPricingRules,
   formatDemandLabel,
@@ -51,6 +52,8 @@ export function SocketProvider({ children }) {
   const [newOrderCount, setNewOrderCount] = useState(0);
   const [liveAnalyticsStopped, setLiveAnalyticsStopped] = useState(() => getLiveAnalyticsStopped());
   const [analyticsToggling, setAnalyticsToggling] = useState(false);
+  const [allowCounterProductManipulation, setAllowCounterProductManipulation] = useState(false);
+  const [counterAccessToggling, setCounterAccessToggling] = useState(false);
 
   const analyticsStoppedRef = useRef(liveAnalyticsStopped);
   const healedSessionRef = useRef('');
@@ -72,6 +75,50 @@ export function SocketProvider({ children }) {
       )
       .catch(() => null);
   }, [isAuthenticated, token, isPrimaryOwner]);
+
+  const refreshShopSettings = useCallback(async () => {
+    if (!isAuthenticated || !token) return;
+    try {
+      const res = await getShopSettings();
+      setAllowCounterProductManipulation(
+        Boolean(res.data?.settings?.allowCounterProductManipulation)
+      );
+    } catch {
+      // Ignore transient settings read errors
+    }
+  }, [isAuthenticated, token]);
+
+  useEffect(() => {
+    if (!isAuthenticated || !token) {
+      setAllowCounterProductManipulation(false);
+      return;
+    }
+    refreshShopSettings();
+  }, [isAuthenticated, token, refreshShopSettings]);
+
+  const toggleCounterProductManipulation = useCallback(async () => {
+    if (!isPrimaryOwner || counterAccessToggling) return false;
+    const nextValue = !allowCounterProductManipulation;
+    setCounterAccessToggling(true);
+    try {
+      const res = await updateShopSettings({
+        allowCounterProductManipulation: nextValue,
+      });
+      const saved = Boolean(res.data?.settings?.allowCounterProductManipulation ?? nextValue);
+      setAllowCounterProductManipulation(saved);
+      toast.info(
+        saved
+          ? 'Counter Person can now see & manage Drinks in the Counter Portal.'
+          : 'Counter Person drink management turned OFF.'
+      );
+      return true;
+    } catch (err) {
+      toast.error(err?.message || 'Could not update Counter Person drink access.');
+      return false;
+    } finally {
+      setCounterAccessToggling(false);
+    }
+  }, [isPrimaryOwner, counterAccessToggling, allowCounterProductManipulation, toast]);
 
   useEffect(() => {
     analyticsStoppedRef.current = liveAnalyticsStopped;
@@ -104,11 +151,12 @@ export function SocketProvider({ children }) {
               // Save original rules only if not already holding a paused override
               if (!nextPaused[pid] && Number(cfg.salesThreshold) < 90000) {
                 nextPaused[pid] = {
-                  continuousPurchaseEnabled: cfg.continuousPurchaseEnabled ?? true,
+                  continuousPurchaseEnabled: Boolean(cfg.continuousPurchaseEnabled),
                   salesThreshold: cfg.salesThreshold ?? 10,
                   lowDemandThreshold: cfg.lowDemandThreshold ?? 2,
-                  cooldownMinutes: cfg.cooldownMinutes ?? 5,
+                  cooldownMinutes: cfg.cooldownMinutes ?? 0,
                   autoPriceBreak: Boolean(cfg.autoPriceBreak),
+                  autoBreakOnMax: cfg.autoBreakOnMax ?? true,
                 };
               }
 
@@ -190,11 +238,12 @@ export function SocketProvider({ children }) {
             const wholePatch = buildWholeRupeeConfigPatch(entry.product, cfg);
             await updateOwnerPricingConfig(pid, {
               ...(wholePatch || {}),
-              continuousPurchaseEnabled: saved?.continuousPurchaseEnabled ?? true,
+              continuousPurchaseEnabled: saved?.continuousPurchaseEnabled ?? false,
               salesThreshold: restoredSalesThreshold,
               lowDemandThreshold: restoredLowDemand,
-              cooldownMinutes: saved?.cooldownMinutes ?? 5,
+              cooldownMinutes: saved?.cooldownMinutes ?? 0,
               autoPriceBreak: saved?.autoPriceBreak ?? false,
+              autoBreakOnMax: saved?.autoBreakOnMax ?? true,
             });
 
             const curPrice = Number(entry.product?.currentPrice);
@@ -357,6 +406,12 @@ export function SocketProvider({ children }) {
       }
     });
 
+    client.on('shopSettingsUpdated', (payload) => {
+      if (payload?.allowCounterProductManipulation !== undefined) {
+        setAllowCounterProductManipulation(Boolean(payload.allowCounterProductManipulation));
+      }
+    });
+
     setSocket(client);
 
     return () => {
@@ -365,14 +420,15 @@ export function SocketProvider({ children }) {
     };
   }, [token, isAuthenticated, pushActivity, refreshUser]);
 
-  // Keep owner role/permission state synced via fallback polling when Socket.IO is offline
+  // Keep owner role/permission & settings synced via fallback polling when Socket.IO is offline
   useEffect(() => {
-    if (!isAuthenticated || connected || liveAnalyticsStopped) return undefined;
+    if (!isAuthenticated || connected) return undefined;
     const rolePoll = setInterval(() => {
       refreshUser();
-    }, 20000);
+      refreshShopSettings();
+    }, 6000);
     return () => clearInterval(rolePoll);
-  }, [isAuthenticated, connected, liveAnalyticsStopped, refreshUser]);
+  }, [isAuthenticated, connected, refreshUser, refreshShopSettings]);
 
   const value = useMemo(
     () => ({
@@ -385,6 +441,9 @@ export function SocketProvider({ children }) {
       analyticsToggling,
       stopLiveAnalytics,
       startLiveAnalytics,
+      allowCounterProductManipulation,
+      counterAccessToggling,
+      toggleCounterProductManipulation,
     }),
     [
       socket,
@@ -396,6 +455,9 @@ export function SocketProvider({ children }) {
       analyticsToggling,
       stopLiveAnalytics,
       startLiveAnalytics,
+      allowCounterProductManipulation,
+      counterAccessToggling,
+      toggleCounterProductManipulation,
     ]
   );
 

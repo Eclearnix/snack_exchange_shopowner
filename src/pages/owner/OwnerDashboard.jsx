@@ -641,10 +641,10 @@ export default function OwnerDashboard() {
                   Refill Tanks →
                 </Link>
                 <Link
-                  to="/owner/orders"
+                  to="/owner/price-manipulation"
                   className="text-xs font-bold text-[#6D3FE0] hover:text-[#5B2BD6] hover:underline"
                 >
-                  See All Orders →
+                  Change Prices →
                 </Link>
               </div>
             </div>

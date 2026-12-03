@@ -2,9 +2,11 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Archive,
   Edit3,
+  Lock,
   Plus,
   Power,
   Search,
+  Unlock,
 } from 'lucide-react';
 import DashboardShell from '../../layouts/DashboardShell';
 import ProductImage from '../../components/common/ProductImage';
@@ -27,7 +29,12 @@ import { applyDropBaseline, formatINR, formatVolume } from '../../utils/format';
 
 export default function ProductsManagerPage() {
   const { isPrimaryOwner, refreshUser } = useAuth();
-  const { socket } = useSocket();
+  const {
+    socket,
+    allowCounterProductManipulation,
+    counterAccessToggling,
+    toggleCounterProductManipulation,
+  } = useSocket();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -175,7 +182,7 @@ export default function ProductsManagerPage() {
         await updateOwnerProduct(product._id, { status: 'active' });
       }
       notify(
-        `${product.name} is now ${nextStatus === 'active' ? 'shown to customers' : 'hidden from customers'}.`
+        `${product.name} is now ${nextStatus === 'active' ? 'shown on the Counter Portal' : 'hidden from the Counter Portal'}.`
       );
       await loadProducts({ silent: true });
     } catch (err) {
@@ -188,7 +195,7 @@ export default function ProductsManagerPage() {
   return (
     <DashboardShell
       title="My Drinks"
-      description="Add new drinks, update photos and prices, or hide drinks from customers."
+      description="Add new drinks, update photos and prices, or show/hide drinks on the Counter Portal."
       actions={
         <>
           {isPrimaryOwner && (
@@ -221,6 +228,69 @@ export default function ProductsManagerPage() {
       {!isPrimaryOwner && (
         <ViewOnlyBanner message="View-Only Access: Only the Main Owner can add, edit, upload photos for, or hide drinks." />
       )}
+
+      {isPrimaryOwner && (
+        <div
+          className={`mb-5 rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+            allowCounterProductManipulation
+              ? 'bg-[#F3EEFF]/80 border-[#6D3FE0]/30'
+              : 'bg-white border-[#E5E7EB]'
+          }`}
+        >
+          <div className="flex items-start gap-3">
+            <div
+              className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 border ${
+                allowCounterProductManipulation
+                  ? 'bg-[#6D3FE0] text-white border-[#6D3FE0]'
+                  : 'bg-[#FAFAFC] text-[#6B7280] border-[#E5E7EB]'
+              }`}
+            >
+              {allowCounterProductManipulation ? (
+                <Unlock className="h-4 w-4" />
+              ) : (
+                <Lock className="h-4 w-4" />
+              )}
+            </div>
+            <div>
+              <p className="text-sm font-extrabold text-[#1E1B4B]">
+                Counter Person Drink Management:{' '}
+                <span className={allowCounterProductManipulation ? 'text-[#6D3FE0]' : 'text-[#6B7280]'}>
+                  {allowCounterProductManipulation ? 'Enabled' : 'Disabled'}
+                </span>
+              </p>
+              <p className="text-xs text-[#6B7280] mt-0.5">
+                {allowCounterProductManipulation
+                  ? 'The Manage Drinks module is visible and accessible inside the Counter Portal right now.'
+                  : 'Turn this ON to show the Manage Drinks module inside the Counter Portal so your counter person can add, edit, or hide drinks.'}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            disabled={counterAccessToggling}
+            onClick={toggleCounterProductManipulation}
+            className={`inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-bold shadow-sm cursor-pointer disabled:opacity-60 shrink-0 transition-colors ${
+              allowCounterProductManipulation
+                ? 'bg-[#6D3FE0] hover:bg-[#5B2BD6] text-white'
+                : 'bg-[#1E1B4B] hover:bg-[#6D3FE0] text-white'
+            }`}
+          >
+            {allowCounterProductManipulation ? (
+              <>
+                <Unlock className="h-3.5 w-3.5" />
+                <span>{counterAccessToggling ? 'Updating...' : 'Enabled — Click to Turn OFF'}</span>
+              </>
+            ) : (
+              <>
+                <Lock className="h-3.5 w-3.5" />
+                <span>{counterAccessToggling ? 'Updating...' : 'Disabled — Click to Enable'}</span>
+              </>
+            )}
+          </button>
+        </div>
+      )}
+
       {/* Search & Filters */}
       <div className="mb-6 rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm flex flex-col md:flex-row md:items-center gap-3 justify-between">
         <div className="relative flex-1 max-w-md">

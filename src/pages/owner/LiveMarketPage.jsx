@@ -802,7 +802,7 @@ export default function LiveMarketPage() {
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] text-white text-xs font-bold shadow-sm hover:brightness-95 transition-all"
           >
             <ExternalLink className="h-3.5 w-3.5" />
-            <span>Open Customer Shop</span>
+            <span>Open Counter Portal</span>
           </a>
           <RefreshButton
             refreshing={refreshing}

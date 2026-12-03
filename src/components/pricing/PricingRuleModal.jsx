@@ -37,8 +37,8 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
         config.lowStockThreshold ?? item?.inventory?.lowStockThreshold ?? 10,
         servingMl
       ),
-      cooldownMinutes: config.cooldownMinutes ?? 5,
-      continuousPurchaseEnabled: config.continuousPurchaseEnabled ?? true,
+      cooldownMinutes: config.cooldownMinutes ?? 0,
+      continuousPurchaseEnabled: Boolean(config.continuousPurchaseEnabled),
       continuousPurchaseAmount:
         config.continuousPurchaseAmount !== null && config.continuousPurchaseAmount !== undefined
           ? String(Math.max(1, Math.round(Number(config.continuousPurchaseAmount) || 1)))
@@ -46,6 +46,7 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
       continuousPurchaseOrderCount: config.continuousPurchaseOrderCount ?? 2,
       continuousPurchaseWindowMinutes: config.continuousPurchaseWindowMinutes ?? 10,
       autoPriceBreak: Boolean(config.autoPriceBreak),
+      autoBreakOnMax: config.autoBreakOnMax ?? true,
       manualPriceBreak: config.manualPriceBreak ?? true,
       priceBreakTarget: clampWholeMarketPrice(config.priceBreakTarget, FIXED_MIN_PRICE),
     });
@@ -97,7 +98,7 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
       return;
     }
     if (lowDemandThreshold >= salesThreshold) {
-      toast.error('Slow sales number must be smaller than Busy sales number.');
+      toast.error('Slow orders count must be smaller than Raise After Orders count.');
       return;
     }
     if (!Number.isInteger(lowStockServings) || lowStockServings < 0) {
@@ -121,6 +122,7 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
       continuousPurchaseOrderCount: Number(form.continuousPurchaseOrderCount),
       continuousPurchaseWindowMinutes: Number(form.continuousPurchaseWindowMinutes),
       autoPriceBreak: Boolean(form.autoPriceBreak),
+      autoBreakOnMax: Boolean(form.autoBreakOnMax),
       manualPriceBreak: Boolean(form.manualPriceBreak),
       priceBreakTarget,
     };
@@ -260,7 +262,7 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
               </div>
               <div>
                 <label className="block text-[11px] font-semibold text-[#1E1B4B] mb-1">
-                  Raise After Sold (count)
+                  Raise After Orders
                 </label>
                 <input
                   type="number"
@@ -273,7 +275,7 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
               </div>
               <div>
                 <label className="block text-[11px] font-semibold text-[#1E1B4B] mb-1">
-                  Slow Sales (≤ 250 ml)
+                  Slow Orders (count)
                 </label>
                 <input
                   type="number"
@@ -327,9 +329,8 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
                   3. Quick Order Burst Rise
                 </h3>
                 <p className="text-[11px] text-[#6B7280] mt-0.5">
-                  Leave <strong>Turn On</strong> unchecked so price waits for your{' '}
-                  <strong>Raise After Sold</strong> count (e.g. 5) instead of jumping on every small
-                  order.
+                  Leave <strong>Turn On</strong> unchecked so price rises strictly by your{' '}
+                  <strong>Raise After Orders</strong> count (e.g. 5 or 10 customer orders).
                 </p>
               </div>
               <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#1E1B4B] cursor-pointer shrink-0">
@@ -393,7 +394,17 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
               4. Quick Price Triggers
             </h3>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-center">
+              <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#1E1B4B] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={form.autoBreakOnMax}
+                  onChange={(e) => handleField('autoBreakOnMax', e.target.checked)}
+                  className="h-4 w-4 rounded accent-[#6D3FE0] cursor-pointer"
+                />
+                <span>Auto Reset to ₹{FIXED_MIN_PRICE} Above ₹{FIXED_MAX_PRICE}</span>
+              </label>
+
               <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#1E1B4B] cursor-pointer">
                 <input
                   type="checkbox"

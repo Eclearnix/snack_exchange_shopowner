@@ -52,7 +52,7 @@ export default function SnackExchangeLogo({ showTagline = false, badge = 'Shop O
         </div>
         {showTagline && (
           <p className="text-[11px] font-semibold text-[#6B7280] mt-0.5">
-            Easy Drink Prices, Soda Stock &amp; Counter Orders
+            Easy Drink Prices, Live Market &amp; Soda Stock
           </p>
         )}
       </div>

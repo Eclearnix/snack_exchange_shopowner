@@ -9,7 +9,7 @@ const CUSTOMER_PORTAL_URL = (
 ).replace(/\/+$/, '');
 
 const CUSTOMER_REJECT_MESSAGE =
-  `This Gmail is for a customer account, not a Shop Owner. Ask the Main Owner to invite you, or sign in on the Customer Shop (${CUSTOMER_PORTAL_URL}).`;
+  `This Gmail belongs to a Counter Person account, not a Shop Owner. Ask the Main Owner to invite you, or sign in on the Counter Portal (${CUSTOMER_PORTAL_URL}).`;
 
 const AUTO_OPEN_LIVE_DASHBOARD_KEY = 'snack_exchange_auto_open_live_analytics';
 

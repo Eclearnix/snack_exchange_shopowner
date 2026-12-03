@@ -432,7 +432,7 @@ export default function PricingConsolePage() {
     const raiseVal = Number(raiseAmounts[pid]);
 
     if (!Number.isInteger(countVal) || countVal < 1) {
-      toast.error('Enter a whole number for soda count (at least 1, e.g. 5).');
+      toast.error('Enter a whole number for order count (at least 1, e.g. 5).');
       return;
     }
     if (!Number.isInteger(raiseVal) || raiseVal < 1) {
@@ -441,8 +441,7 @@ export default function PricingConsolePage() {
     }
 
     const nextLowDemand = Math.min(Number(cfg.lowDemandThreshold ?? 2), Math.max(0, countVal - 1));
-    const windowMins = Number(cfg.evaluationWindowMinutes ?? 15);
-    const nextCooldown = Math.max(Number(cfg.cooldownMinutes ?? 5), windowMins);
+    const nextCooldown = 0;
 
     setBusyAction(`${pid}-count-rule`);
     try {
@@ -454,6 +453,7 @@ export default function PricingConsolePage() {
         increaseAmount: raiseVal,
         decreaseAmount: Math.max(1, Math.round(Number(cfg.decreaseAmount ?? 1))),
         continuousPurchaseEnabled: false,
+        autoBreakOnMax: cfg.autoBreakOnMax ?? true,
         cooldownMinutes: nextCooldown,
       });
 
@@ -470,7 +470,7 @@ export default function PricingConsolePage() {
       }
 
       notify(
-        `${entry.product.name} will now stay steady and increase by +₹${raiseVal} only after ${countVal} serving(s) sold.`
+        `${entry.product.name} will increase by +₹${raiseVal} every ${countVal} customer order(s) (auto-resets to ₹${FIXED_MIN_PRICE} if exceeding ₹${FIXED_MAX_PRICE}).`
       );
       await loadPricingData({ silent: true, includeHistory: false });
     } catch (err) {
@@ -795,11 +795,11 @@ export default function PricingConsolePage() {
                     />
                   </div>
 
-                  {/* Raise Price Only After X Sodas Sold (Stops Sudden Every-Order Bursts) */}
+                  {/* Raise Price Only After X Customer Orders (Any Bottle Count) */}
                   <div className="rounded-xl bg-white border border-[#6D3FE0]/25 p-3 space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-xs font-bold text-[#1E1B4B]">
-                        Auto Raise After How Many Sold?
+                        Auto Raise After How Many Orders?
                       </span>
                       <span
                         className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
@@ -811,7 +811,7 @@ export default function PricingConsolePage() {
                         {config.continuousPurchaseEnabled
                           ? `Sudden Burst ON (${config.continuousPurchaseOrderCount} orders)`
                           : Number(config.salesThreshold) < 90000
-                            ? `Safe: +₹${wholeIncrease} after ${config.salesThreshold} sold`
+                            ? `Active: +₹${wholeIncrease} every ${config.salesThreshold} orders`
                             : 'Paused (New Day)'}
                       </span>
                     </div>
@@ -819,7 +819,7 @@ export default function PricingConsolePage() {
                     <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                       <div className="flex-1">
                         <label className="block text-[10px] font-semibold text-[#6B7280] mb-0.5">
-                          Sodas Sold Count (e.g. 5)
+                          Orders Needed (e.g. 5 or 10)
                         </label>
                         <input
                           type="number"

@@ -37,6 +37,41 @@ const CATEGORY_PRESETS = [
   'Herbal Sodas',
 ];
 
+const readFileAsDataUrl = (file) =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(new Error('Failed to read the selected image file.'));
+    reader.readAsDataURL(file);
+  });
+
+const compressRasterDataUrl = (rawDataUrl, mimeType) =>
+  new Promise((resolve) => {
+    if (!mimeType || mimeType === 'image/svg+xml' || typeof Image === 'undefined') {
+      resolve(rawDataUrl);
+      return;
+    }
+    const img = new Image();
+    img.onload = () => {
+      const maxDim = 560;
+      const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+      const w = Math.max(1, Math.round((img.width || maxDim) * scale));
+      const h = Math.max(1, Math.round((img.height || maxDim) * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        resolve(rawDataUrl);
+        return;
+      }
+      ctx.drawImage(img, 0, 0, w, h);
+      resolve(canvas.toDataURL('image/jpeg', 0.82));
+    };
+    img.onerror = () => resolve(rawDataUrl);
+    img.src = rawDataUrl;
+  });
+
 export default function ProductFormModal({ open, product, onClose, onSave }) {
   const isEditing = Boolean(product?._id);
   const fileInputRef = useRef(null);
@@ -73,7 +108,7 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleFileChange = (e) => {
+  const handleFileChange = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -89,28 +124,22 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
 
     setUploadingImage(true);
 
-    const reader = new FileReader();
-    reader.onload = async () => {
-      try {
-        const res = await uploadOwnerProductImage({
-          dataUrl: String(reader.result || ''),
-          fileName: file.name,
-        });
-        setForm((prev) => ({ ...prev, image: res.data.imageUrl }));
-      } catch (err) {
-        toast.error(err.message);
-      } finally {
-        setUploadingImage(false);
-        if (fileInputRef.current) {
-          fileInputRef.current.value = '';
-        }
-      }
-    };
-    reader.onerror = () => {
-      toast.error('Failed to read the selected image file.');
+    try {
+      const rawDataUrl = await readFileAsDataUrl(file);
+      const compactDataUrl = await compressRasterDataUrl(rawDataUrl, file.type);
+      const res = await uploadOwnerProductImage({
+        dataUrl: compactDataUrl,
+        fileName: file.name,
+      });
+      setForm((prev) => ({ ...prev, image: res.data.imageUrl }));
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
       setUploadingImage(false);
-    };
-    reader.readAsDataURL(file);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -220,7 +249,7 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
                       {uploadingImage
                         ? 'Adding photo...'
                         : previewUrl
-                          ? 'Photo ready — shown on Owner & Customer screens'
+                          ? 'Photo ready — shown on Owner, Counter & Live TV screens'
                           : 'Choose a photo from your phone or computer'}
                     </p>
                     <p className="text-[11px] text-[#6B7280] mt-0.5">
@@ -263,7 +292,7 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
             <input
               name="image"
               type="text"
-              maxLength={2000}
+              maxLength={500000}
               value={form.image}
               onChange={handleChange}
               placeholder="Or paste a photo web link (optional)"
@@ -425,7 +454,7 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
 
           <div>
             <label className="block text-xs font-semibold text-[#1E1B4B] mb-1">
-              Show to Customers?
+              Show on Counter Portal?
             </label>
             <select
               name="status"
@@ -433,8 +462,8 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
               onChange={handleChange}
               className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0] focus:bg-white"
             >
-              <option value="active">Yes — Show to Customers</option>
-              <option value="inactive">No — Hide from Customers</option>
+              <option value="active">Yes — Show to Counter Person</option>
+              <option value="inactive">No — Hide from Counter Portal</option>
             </select>
           </div>
 

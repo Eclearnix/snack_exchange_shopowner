@@ -13,7 +13,6 @@ import MarketTvPage from './pages/owner/MarketTvPage';
 import ProductsManagerPage from './pages/owner/ProductsManagerPage';
 import PricingConsolePage from './pages/owner/PricingConsolePage';
 import InventoryPage from './pages/owner/InventoryPage';
-import OrdersPage from './pages/owner/OrdersPage';
 import TeamAccessPage from './pages/owner/TeamAccessPage';
 import OwnerProfilePage from './pages/owner/OwnerProfilePage';
 
@@ -113,14 +112,6 @@ export default function App() {
               element={
                 <ProtectedRoute>
                   <InventoryPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/owner/orders"
-              element={
-                <ProtectedRoute>
-                  <OrdersPage />
                 </ProtectedRoute>
               }
             />

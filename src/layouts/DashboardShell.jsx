@@ -2,10 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   Activity,
   Boxes,
-  ClipboardList,
   Crown,
   Eye,
   LayoutDashboard,
+  Lock,
   LogOut,
   Moon,
   Package,
@@ -15,6 +15,7 @@ import {
   Store,
   Sun,
   Tv,
+  Unlock,
   UserCircle,
   Users,
 } from 'lucide-react';
@@ -33,7 +34,6 @@ const OWNER_NAV_LINKS = [
   { label: 'Drinks', to: '/owner/products', icon: Package },
   { label: 'Price & Trigger Manipulation', to: '/owner/price-manipulation', icon: SlidersHorizontal },
   { label: 'Soda Stock', to: '/owner/inventory', icon: Boxes },
-  { label: 'Orders', to: '/owner/orders', icon: ClipboardList, showOrderBadge: true },
   { label: 'Helpers & Access', to: '/owner/team', icon: Users },
   { label: 'My Profile', to: '/owner/profile', icon: UserCircle },
 ];
@@ -50,11 +50,13 @@ export default function DashboardShell({ title, description, actions = null, chi
   const { user, isPrimaryOwner, logout } = useAuth();
   const {
     connected: socketConnected,
-    newOrderCount,
     liveAnalyticsStopped,
     analyticsToggling,
     stopLiveAnalytics,
     startLiveAnalytics,
+    allowCounterProductManipulation,
+    counterAccessToggling,
+    toggleCounterProductManipulation,
   } = useSocket();
   const navigate = useNavigate();
   const location = useLocation();
@@ -86,28 +88,13 @@ export default function DashboardShell({ title, description, actions = null, chi
     () =>
       OWNER_NAV_LINKS.map((item) => {
         const Icon = item.icon;
-        const isCurrent = navValue === item.to;
         return {
           value: item.to,
           icon: <Icon className="h-3.5 w-3.5 shrink-0" />,
-          label:
-            item.showOrderBadge && newOrderCount > 0 ? (
-              <span className="inline-flex items-center gap-1.5">
-                <span>{item.label}</span>
-                <span
-                  className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold leading-none ${
-                    isCurrent ? 'bg-white text-[#6D3FE0]' : 'bg-[#6D3FE0] text-white'
-                  }`}
-                >
-                  {newOrderCount}
-                </span>
-              </span>
-            ) : (
-              item.label
-            ),
+          label: item.label,
         };
       }),
-    [newOrderCount, navValue]
+    []
   );
 
   const handleNavChange = (nextRoute) => {
@@ -216,6 +203,40 @@ export default function DashboardShell({ title, description, actions = null, chi
                       : 'Auto Refresh'}
                 </span>
               </span>
+            )}
+
+            {isPrimaryOwner && (
+              <button
+                type="button"
+                disabled={counterAccessToggling}
+                onClick={toggleCounterProductManipulation}
+                title={
+                  allowCounterProductManipulation
+                    ? 'Counter Person can currently view & manage Drinks. Click to turn OFF.'
+                    : 'Counter Person drink management is OFF. Click to enable on Counter Portal.'
+                }
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border whitespace-nowrap transition-colors cursor-pointer disabled:opacity-60 ${
+                  allowCounterProductManipulation
+                    ? 'bg-[#F3EEFF] text-[#6D3FE0] border-[#6D3FE0]/40 hover:bg-[#EAE1FF]'
+                    : 'bg-white text-[#6B7280] border-[#E5E7EB] hover:border-[#6D3FE0]/40 hover:text-[#1E1B4B]'
+                }`}
+              >
+                {allowCounterProductManipulation ? (
+                  <>
+                    <Unlock className="h-3.5 w-3.5 shrink-0 text-[#6D3FE0]" />
+                    <span className="hidden lg:inline">
+                      {counterAccessToggling ? 'Updating...' : 'Counter Drinks: ON'}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <Lock className="h-3.5 w-3.5 shrink-0" />
+                    <span className="hidden lg:inline">
+                      {counterAccessToggling ? 'Updating...' : 'Counter Drinks: OFF'}
+                    </span>
+                  </>
+                )}
+              </button>
             )}
 
             <button
