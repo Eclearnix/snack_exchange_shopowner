@@ -260,8 +260,8 @@ export default function ProductsManagerPage() {
               </p>
               <p className="text-xs text-[#6B7280] mt-0.5">
                 {allowCounterProductManipulation
-                  ? 'The Manage Drinks module is visible and accessible inside the Counter Portal right now.'
-                  : 'Turn this ON to show the Manage Drinks module inside the Counter Portal so your counter person can add, edit, or hide drinks.'}
+                  ? 'Manage Drinks and Soda Stock (Refill) are visible and accessible inside the Counter Portal right now.'
+                  : 'Turn this ON to show Manage Drinks and Soda Stock (Refill) inside the Counter Portal for your counter person.'}
               </p>
             </div>
           </div>
