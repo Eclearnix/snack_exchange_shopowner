@@ -44,6 +44,7 @@ export const buildWholeRupeeConfigPatch = (product = {}, config = {}) => {
     Number(incRaw) < 1 ||
     !isWholeNumber(decRaw) ||
     Number(decRaw) < 1 ||
+    Boolean(config.continuousPurchaseEnabled) ||
     (contRaw !== null && contRaw !== undefined && (!isWholeNumber(contRaw) || Number(contRaw) < 1));
 
   if (!needsSync) {
@@ -62,6 +63,7 @@ export const buildWholeRupeeConfigPatch = (product = {}, config = {}) => {
     priceBreakTarget,
     increaseAmount,
     decreaseAmount,
+    continuousPurchaseEnabled: false,
     ...(contRaw !== null && contRaw !== undefined
       ? { continuousPurchaseAmount: toWholePositive(contRaw, increaseAmount) }
       : {}),

@@ -58,18 +58,12 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
+  const submitRules = async ({ applyToAll = false } = {}) => {
     const minPrice = FIXED_MIN_PRICE;
     const maxPrice = FIXED_MAX_PRICE;
     const initialPrice = Number(form.initialPrice);
     const increaseAmount = Number(form.increaseAmount);
     const decreaseAmount = Number(form.decreaseAmount);
-    const continuousPurchaseAmount =
-      form.continuousPurchaseAmount.trim() === ''
-        ? null
-        : Number(form.continuousPurchaseAmount);
     const priceBreakTarget = Number(form.priceBreakTarget);
     const salesThreshold = Number(form.salesThreshold);
     const lowDemandThreshold = Number(form.lowDemandThreshold);
@@ -82,11 +76,13 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
       increaseAmount < 1 ||
       !Number.isInteger(decreaseAmount) ||
       decreaseAmount < 1 ||
-      !Number.isInteger(priceBreakTarget) ||
-      (continuousPurchaseAmount !== null &&
-        (!Number.isInteger(continuousPurchaseAmount) || continuousPurchaseAmount < 1))
+      !Number.isInteger(priceBreakTarget)
     ) {
       toast.error('All prices and Rupee raise/lower steps must be whole Rupees (e.g. ₹1, ₹2, ₹25 — no decimals).');
+      return;
+    }
+    if (!Number.isInteger(salesThreshold) || salesThreshold < 1) {
+      toast.error('Raise After Orders must be a whole number (at least 1, e.g. 5).');
       return;
     }
     if (initialPrice < minPrice || initialPrice > maxPrice) {
@@ -97,8 +93,8 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
       toast.error(`Saved trigger price must stay between constant ₹${minPrice} and ₹${maxPrice}.`);
       return;
     }
-    if (lowDemandThreshold >= salesThreshold) {
-      toast.error('Slow orders count must be smaller than Raise After Orders count.');
+    if (!Number.isInteger(lowDemandThreshold) || lowDemandThreshold < 0 || lowDemandThreshold >= salesThreshold) {
+      toast.error('Slow orders count must be a whole number smaller than Raise After Orders.');
       return;
     }
     if (!Number.isInteger(lowStockServings) || lowStockServings < 0) {
@@ -117,10 +113,7 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
       lowDemandThreshold,
       lowStockThreshold: lowStockServings,
       cooldownMinutes: Number(form.cooldownMinutes),
-      continuousPurchaseEnabled: Boolean(form.continuousPurchaseEnabled),
-      continuousPurchaseAmount,
-      continuousPurchaseOrderCount: Number(form.continuousPurchaseOrderCount),
-      continuousPurchaseWindowMinutes: Number(form.continuousPurchaseWindowMinutes),
+      continuousPurchaseEnabled: false,
       autoPriceBreak: Boolean(form.autoPriceBreak),
       autoBreakOnMax: Boolean(form.autoBreakOnMax),
       manualPriceBreak: Boolean(form.manualPriceBreak),
@@ -129,13 +122,18 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
 
     setSaving(true);
     try {
-      await onSave(product._id, payload);
+      await onSave(product._id, payload, { applyToAll });
       onClose();
     } catch (err) {
       toast.error(err.message);
     } finally {
       setSaving(false);
     }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    await submitRules({ applyToAll: false });
   };
 
   return (
@@ -321,71 +319,19 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
             </div>
           </div>
 
-          {/* 3. Sudden Order Burst (Keep Off to Avoid Frequent Jumps) */}
-          <div className="rounded-xl bg-[#F8F7FC] border border-[#E5E7EB] p-4 space-y-3">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#6D3FE0]">
-                  3. Quick Order Burst Rise
-                </h3>
-                <p className="text-[11px] text-[#6B7280] mt-0.5">
-                  Leave <strong>Turn On</strong> unchecked so price rises strictly by your{' '}
-                  <strong>Raise After Orders</strong> count (e.g. 5 or 10 customer orders).
-                </p>
-              </div>
-              <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#1E1B4B] cursor-pointer shrink-0">
-                <input
-                  type="checkbox"
-                  checked={form.continuousPurchaseEnabled}
-                  onChange={(e) => handleField('continuousPurchaseEnabled', e.target.checked)}
-                  className="h-4 w-4 rounded accent-[#6D3FE0] cursor-pointer"
-                />
-                <span>Turn On</span>
-              </label>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label className="block text-[11px] font-semibold text-[#1E1B4B] mb-1">
-                  Rise Amount (₹)
-                </label>
-                <input
-                  type="number"
-                  min={1}
-                  step={1}
-                  placeholder={`Same as Raise By (₹${form.increaseAmount})`}
-                  value={form.continuousPurchaseAmount}
-                  onChange={(e) => handleField('continuousPurchaseAmount', e.target.value)}
-                  className="w-full rounded-xl bg-white border border-[#E5E7EB] px-3 py-2 text-xs font-mono focus:outline-none focus:border-[#6D3FE0]"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] font-semibold text-[#1E1B4B] mb-1">
-                  Orders Needed
-                </label>
-                <input
-                  type="number"
-                  min={1}
-                  required
-                  value={form.continuousPurchaseOrderCount}
-                  onChange={(e) => handleField('continuousPurchaseOrderCount', e.target.value)}
-                  className="w-full rounded-xl bg-white border border-[#E5E7EB] px-3 py-2 text-xs font-mono focus:outline-none focus:border-[#6D3FE0]"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] font-semibold text-[#1E1B4B] mb-1">
-                  Within Minutes
-                </label>
-                <input
-                  type="number"
-                  min={1}
-                  required
-                  value={form.continuousPurchaseWindowMinutes}
-                  onChange={(e) => handleField('continuousPurchaseWindowMinutes', e.target.value)}
-                  className="w-full rounded-xl bg-white border border-[#E5E7EB] px-3 py-2 text-xs font-mono focus:outline-none focus:border-[#6D3FE0]"
-                />
-              </div>
-            </div>
+          {/* 3. Strict Order-Count Rule Summary */}
+          <div className="rounded-xl bg-[#F8F7FC] border border-[#6D3FE0]/20 p-3.5">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#6D3FE0]">
+              3. Order-Count Surge Rule
+            </h3>
+            <p className="text-[11px] text-[#4B5563] mt-1 leading-relaxed">
+              Each completed customer bill containing this drink counts as{' '}
+              <strong>+1 order</strong> (whether 1 cup or 50 cups). The price increases by{' '}
+              <strong>+₹{form.increaseAmount}</strong> strictly after{' '}
+              <strong>{form.salesThreshold || 5} order(s)</strong>, and resets automatically to{' '}
+              <strong>₹{FIXED_MIN_PRICE}</strong> when an increase goes above{' '}
+              <strong>₹{FIXED_MAX_PRICE}</strong>.
+            </p>
           </div>
 
           {/* 4. Trigger Manipulation Controls */}
@@ -443,7 +389,7 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-[#E5E7EB]">
+          <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t border-[#E5E7EB]">
             <button
               type="button"
               onClick={onClose}
@@ -452,11 +398,19 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
               Cancel
             </button>
             <button
+              type="button"
+              disabled={saving}
+              onClick={() => submitRules({ applyToAll: true })}
+              className="px-4 py-2 rounded-xl bg-[#F3EEFF] border border-[#6D3FE0]/30 hover:bg-[#6D3FE0] text-[#6D3FE0] hover:text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-60"
+            >
+              {saving ? 'Applying...' : 'Save & Apply to All Drinks'}
+            </button>
+            <button
               type="submit"
               disabled={saving}
               className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] text-white text-xs font-bold shadow-sm hover:brightness-95 cursor-pointer disabled:opacity-60"
             >
-              {saving ? 'Saving Rules...' : 'Save Rules'}
+              {saving ? 'Saving Rules...' : 'Save This Drink'}
             </button>
           </div>
         </form>

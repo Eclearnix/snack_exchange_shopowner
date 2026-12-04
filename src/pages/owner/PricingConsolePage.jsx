@@ -405,23 +405,47 @@ export default function PricingConsolePage() {
     }
   };
 
-  const handleSaveRules = async (productId, payload) => {
-    await updateOwnerPricingConfig(productId, payload);
+  const handleSaveRules = async (productId, payload, { applyToAll = false } = {}) => {
+    const targetIds = applyToAll
+      ? items.map((entry) => entry.product?._id).filter(Boolean)
+      : [productId];
+
+    await Promise.all(targetIds.map((id) => updateOwnerPricingConfig(id, payload)));
+
     if (liveAnalyticsStopped) {
       const paused = getPausedPricingRules();
-      paused[productId] = {
-        continuousPurchaseEnabled: payload.continuousPurchaseEnabled,
-        salesThreshold: payload.salesThreshold,
-        lowDemandThreshold: payload.lowDemandThreshold,
-        cooldownMinutes: payload.cooldownMinutes,
-        autoPriceBreak: payload.autoPriceBreak,
-      };
+      for (const id of targetIds) {
+        paused[id] = {
+          continuousPurchaseEnabled: false,
+          salesThreshold: payload.salesThreshold,
+          lowDemandThreshold: payload.lowDemandThreshold,
+          cooldownMinutes: payload.cooldownMinutes,
+          autoPriceBreak: payload.autoPriceBreak,
+        };
+      }
       savePausedPricingRules(paused);
     }
-    notify('Automatic price rules saved.');
-    setTargetPrices((prev) => ({ ...prev, [productId]: String(payload.priceBreakTarget) }));
-    setSalesCountTargets((prev) => ({ ...prev, [productId]: String(payload.salesThreshold) }));
-    setRaiseAmounts((prev) => ({ ...prev, [productId]: String(payload.increaseAmount) }));
+
+    notify(
+      applyToAll
+        ? `Saved +₹${payload.increaseAmount} per ${payload.salesThreshold} order(s) for all ${targetIds.length} drinks.`
+        : 'Automatic price rules saved.'
+    );
+    setTargetPrices((prev) => {
+      const next = { ...prev };
+      for (const id of targetIds) next[id] = String(payload.priceBreakTarget);
+      return next;
+    });
+    setSalesCountTargets((prev) => {
+      const next = { ...prev };
+      for (const id of targetIds) next[id] = String(payload.salesThreshold);
+      return next;
+    });
+    setRaiseAmounts((prev) => {
+      const next = { ...prev };
+      for (const id of targetIds) next[id] = String(payload.increaseAmount);
+      return next;
+    });
     await loadPricingData({ silent: true, includeHistory: false });
   };
 
@@ -803,16 +827,14 @@ export default function PricingConsolePage() {
                       </span>
                       <span
                         className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
-                          config.continuousPurchaseEnabled
-                            ? 'bg-amber-50 text-amber-800 border-amber-200'
-                            : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                          Number(config.salesThreshold) < 90000
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                            : 'bg-amber-50 text-amber-800 border-amber-200'
                         }`}
                       >
-                        {config.continuousPurchaseEnabled
-                          ? `Sudden Burst ON (${config.continuousPurchaseOrderCount} orders)`
-                          : Number(config.salesThreshold) < 90000
-                            ? `Active: +₹${wholeIncrease} every ${config.salesThreshold} orders`
-                            : 'Paused (New Day)'}
+                        {Number(config.salesThreshold) < 90000
+                          ? `Active: +₹${wholeIncrease} every ${config.salesThreshold} orders (${config.ordersSinceLastStep || 0}/${config.salesThreshold} bills)`
+                          : 'Paused (New Day)'}
                       </span>
                     </div>
 
