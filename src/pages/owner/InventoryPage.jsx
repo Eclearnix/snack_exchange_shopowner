@@ -683,7 +683,7 @@ export default function InventoryPage() {
             return (
               <div
                 key={inv._id}
-                className={`relative overflow-hidden rounded-2xl bg-white border p-5 shadow-sm space-y-4 ${
+                className={`relative overflow-hidden rounded-2xl bg-white border p-5 shadow-sm flex flex-col gap-4 h-full ${
                   effective.needsSetup
                     ? 'border-[#6D3FE0]/40'
                     : isOut
@@ -694,18 +694,25 @@ export default function InventoryPage() {
                 }`}
               >
                 <ProductCardBackground src={product.image} alt={product.name} />
-                <div className="relative z-10 flex flex-wrap items-start justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <ProductImage src={product.image} alt={product.name} className="h-12 w-12" />
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <h3 className="text-base font-extrabold text-[#1E1B4B]">{product.name}</h3>
-                        <span className="text-xs font-mono font-bold text-[#6D3FE0]">
+                <div className="relative z-10 flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0 flex-1">
+                    <ProductImage src={product.image} alt={product.name} className="h-12 w-12 shrink-0" />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <h3 className="text-base font-extrabold text-[#1E1B4B] truncate">{product.name}</h3>
+                        <span className="text-xs font-mono font-bold text-[#6D3FE0] shrink-0 whitespace-nowrap">
                           {formatINR(product.currentPrice)}
                           {!effective.needsSetup ? ` / ${stepMl} ml` : ''}
                         </span>
                       </div>
-                      <p className="text-xs text-[#6B7280]">
+                      <p
+                        className="text-xs text-[#6B7280] truncate"
+                        title={
+                          !effective.needsSetup
+                            ? `${product.category} • Low Warning: ${formatVolume(effective.lowStockThreshold, stepMl)}`
+                            : `${product.category} • Readings cleared — enter volume & Litres below`
+                        }
+                      >
                         {product.category}
                         {!effective.needsSetup ? (
                           <>
@@ -722,22 +729,22 @@ export default function InventoryPage() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 shrink-0">
                     {effective.needsSetup ? (
-                      <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#F3EEFF] text-[#6D3FE0] border border-[#6D3FE0]/25">
+                      <span className="whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#F3EEFF] text-[#6D3FE0] border border-[#6D3FE0]/25">
                         Dropped • Ready to Setup
                       </span>
                     ) : isOut ? (
-                      <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-50 text-[#EF4444] border border-red-200">
+                      <span className="whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-50 text-[#EF4444] border border-red-200">
                         Tank Empty • Selling Fast
                       </span>
                     ) : isLow ? (
-                      <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                      <span className="whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
                         Running Low ({formatVolume(effective.availableStock, stepMl)}) • Selling
                         Fast
                       </span>
                     ) : (
-                      <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      <span className="whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                         {formatVolume(effective.availableStock, stepMl)} Left
                       </span>
                     )}
@@ -748,7 +755,7 @@ export default function InventoryPage() {
                         disabled={submitting}
                         onClick={() => setConfirmDialog({ kind: 'drop', mode: 'single', row })}
                         title="Clear all soda readings and start entering volume and Litres fresh"
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-[11px] font-bold text-[#EF4444] cursor-pointer disabled:opacity-50"
+                        className="whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-[11px] font-bold text-[#EF4444] cursor-pointer disabled:opacity-50"
                       >
                         <Trash2 className="h-3 w-3" />
                         <span>Drop</span>
@@ -1060,7 +1067,7 @@ export default function InventoryPage() {
                     )}
 
                     {/* Other Soda Actions */}
-                    <div className="relative z-10 flex flex-wrap items-center gap-2 pt-1">
+                    <div className="relative z-10 mt-auto flex flex-wrap items-center gap-2 pt-1">
                       {isPrimaryOwner && (
                         <>
                           <button
