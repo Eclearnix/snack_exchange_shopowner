@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Eye, EyeOff, KeyRound, Mail, Phone, ShieldCheck, User } from 'lucide-react';
 import DashboardShell from '../../layouts/DashboardShell';
+import GoogleIcon from '../../components/common/GoogleIcon';
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../../hooks/useToast';
 import { changePassword, updateProfile } from '../../services/auth.service';
+import { requestGoogleAccessToken } from '../../utils/googleAuth';
 
 export default function OwnerProfilePage() {
   const { user, isPrimaryOwner, updateLocalUser } = useAuth();
@@ -19,6 +21,7 @@ export default function OwnerProfilePage() {
   const [showCurrent, setShowCurrent] = useState(false);
   const [showNew, setShowNew] = useState(false);
   const [savingPassword, setSavingPassword] = useState(false);
+  const [googleResetting, setGoogleResetting] = useState(false);
 
   useEffect(() => {
     setName(user?.name || '');
@@ -58,6 +61,31 @@ export default function OwnerProfilePage() {
       toast.error(err.message);
     } finally {
       setSavingPassword(false);
+    }
+  };
+
+  const handleSetPasswordWithGoogle = async () => {
+    if (!newPassword || newPassword.length < 6) {
+      toast.error('Enter your desired New Password (at least 6 characters) first.');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      toast.error('New password and confirmation do not match.');
+      return;
+    }
+
+    setGoogleResetting(true);
+    try {
+      const accessToken = await requestGoogleAccessToken();
+      await changePassword({ accessToken, newPassword });
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+      toast.success('App password saved! You can now sign in with email & password.');
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setGoogleResetting(false);
     }
   };
 
@@ -179,18 +207,18 @@ export default function OwnerProfilePage() {
           >
             <div className="flex items-center gap-2 border-b border-[#E5E7EB] pb-3">
               <ShieldCheck className="h-4 w-4 text-[#6D3FE0]" />
-              <h3 className="text-base font-bold text-[#1E1B4B]">Change Password</h3>
+              <h3 className="text-base font-bold text-[#1E1B4B]">Set or Change App Password</h3>
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-[#1E1B4B] mb-1.5">
-                Current Password
+                Current Password{' '}
+                <span className="font-normal text-[#6B7280]">(leave blank if verifying with Google)</span>
               </label>
               <div className="relative">
                 <KeyRound className="h-4 w-4 text-[#6B7280] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type={showCurrent ? 'text' : 'password'}
-                  required
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
                   className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#6D3FE0] focus:bg-white focus:outline-none pl-10 pr-10 py-2.5 text-sm text-[#1E1B4B]"
@@ -245,10 +273,24 @@ export default function OwnerProfilePage() {
 
             <button
               type="submit"
-              disabled={savingPassword}
+              disabled={savingPassword || googleResetting || !currentPassword}
               className="w-full rounded-xl bg-[#1E1B4B] hover:bg-[#6D3FE0] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition-colors cursor-pointer disabled:opacity-60"
             >
               {savingPassword ? 'Updating Password...' : 'Update Password'}
+            </button>
+
+            <button
+              type="button"
+              disabled={savingPassword || googleResetting}
+              onClick={handleSetPasswordWithGoogle}
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-white hover:bg-[#FAFAFC] border border-[#E5E7EB] hover:border-[#6D3FE0] px-4 py-2.5 text-sm font-bold text-[#1E1B4B] transition-colors cursor-pointer disabled:opacity-60"
+            >
+              <GoogleIcon className="h-4 w-4" />
+              <span>
+                {googleResetting
+                  ? 'Verifying with Google...'
+                  : 'Verify with Google & Set New Password'}
+              </span>
             </button>
           </form>
         </div>
