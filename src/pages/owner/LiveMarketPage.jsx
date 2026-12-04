@@ -39,6 +39,7 @@ import {
   formatPriceChangeLabel,
   formatShortTime,
   formatVolume,
+  reconcileDroppedItemsWithStock,
 } from '../../utils/format';
 
 const CUSTOMER_PORTAL_URL = (
@@ -82,6 +83,7 @@ export default function LiveMarketPage() {
           getOwnerAnalytics(),
         ]);
         setOverview(overviewRes.data || null);
+        reconcileDroppedItemsWithStock(analyticsRes.data?.productPerformance || []);
         setPricingItems(pricingRes.data?.items || []);
         setAnalytics(analyticsRes.data || null);
       } catch (err) {
@@ -103,7 +105,21 @@ export default function LiveMarketPage() {
   const pollMarket = useCallback(() => {
     loadLiveMarket({ silent: true });
   }, [loadLiveMarket]);
-  useFallbackPoll(pollMarket, 15000);
+  useFallbackPoll(pollMarket, 5000, { pollWhilePaused: true });
+
+  // Always sync stock refills/removals and resets even while Live Analytics is stopped
+  useEffect(() => {
+    if (!socket) return undefined;
+    const handleStockSync = () => {
+      loadLiveMarket({ silent: true });
+    };
+    socket.on('inventoryUpdated', handleStockSync);
+    socket.on('shopDataReset', handleStockSync);
+    return () => {
+      socket.off('inventoryUpdated', handleStockSync);
+      socket.off('shopDataReset', handleStockSync);
+    };
+  }, [socket, loadLiveMarket]);
 
   // Sync fullscreen exit if user presses Esc
   useEffect(() => {

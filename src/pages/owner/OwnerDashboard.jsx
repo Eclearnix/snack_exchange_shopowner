@@ -42,6 +42,7 @@ import {
   formatShortTime,
   formatVolume,
   litresToServings,
+  reconcileDroppedItemsWithStock,
 } from '../../utils/format';
 
 const DEMAND_BADGE = {
@@ -79,6 +80,7 @@ export default function OwnerDashboard() {
         getOwnerAnalytics(),
         getMarketOverview(40),
       ]);
+      reconcileDroppedItemsWithStock(analyticsRes.data?.productPerformance || []);
       setAnalytics(analyticsRes.data || null);
       setOverview(overviewRes.data || null);
     } catch (err) {
@@ -98,7 +100,21 @@ export default function OwnerDashboard() {
   const pollDashboard = useCallback(() => {
     loadDashboard({ silent: true });
   }, [loadDashboard]);
-  useFallbackPoll(pollDashboard, 15000);
+  useFallbackPoll(pollDashboard, 5000, { pollWhilePaused: true });
+
+  // Always sync stock additions/removals and New Day resets even while Live Analytics is stopped
+  useEffect(() => {
+    if (!socket) return undefined;
+    const handleStockSync = () => {
+      loadDashboard({ silent: true });
+    };
+    socket.on('inventoryUpdated', handleStockSync);
+    socket.on('shopDataReset', handleStockSync);
+    return () => {
+      socket.off('inventoryUpdated', handleStockSync);
+      socket.off('shopDataReset', handleStockSync);
+    };
+  }, [socket, loadDashboard]);
 
   // Live Socket.IO updates (skip when live analytics are stopped)
   useEffect(() => {

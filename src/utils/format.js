@@ -189,6 +189,29 @@ export const clearAllDropBaselines = () => {
   writeJsonStorage(JUICE_SPEC_STORAGE_KEY, {});
 };
 
+/**
+ * When stock is added outside this browser (e.g. Counter Portal refills a dropped drink),
+ * clear local pending-setup state so tank progress bars and refill controls render immediately
+ * and stay active even if the tank is later emptied back to 0 L.
+ */
+export const reconcileDroppedItemsWithStock = (items = []) => {
+  if (!Array.isArray(items) || items.length === 0) return;
+  for (const raw of items) {
+    const pid = raw?.productId?._id || raw?.productId;
+    if (!pid) continue;
+    const available = Number(raw?.availableStock ?? 0);
+    if (available <= 0) continue;
+    const drop = getDropEntry(pid);
+    const spec = getJuiceSpec(pid);
+    if (drop?.needsSetup || !spec.isConfigured) {
+      markDropSetupComplete(pid, {
+        servingMl: spec.servingMl || SERVING_SIZE_ML,
+        tankLitres: spec.tankLitres || DEFAULT_TANK_LITRES,
+      });
+    }
+  }
+};
+
 export const applyDropBaseline = (productId, raw = {}) => {
   const drop = getDropEntry(productId);
   const spec = getJuiceSpec(productId);
@@ -206,7 +229,7 @@ export const applyDropBaseline = (productId, raw = {}) => {
     expiredStock: expired,
     piecesSold: sold + reserved,
     lowStockThreshold: Number(raw.lowStockThreshold ?? 0),
-    needsSetup: Boolean(drop?.needsSetup) && !spec.isConfigured,
+    needsSetup: Boolean(drop?.needsSetup) && !spec.isConfigured && available <= 0,
     droppedAt: drop?.droppedAt || null,
     servingMl: spec.servingMl || SERVING_SIZE_ML,
     tankLitres: spec.tankLitres || DEFAULT_TANK_LITRES,

@@ -37,6 +37,7 @@ import {
   litresToServings,
   markDropSetupComplete,
   markProductDropped,
+  reconcileDroppedItemsWithStock,
   servingsToLitres,
 } from '../../utils/format';
 import { FIXED_MIN_PRICE, clampWholeMarketPrice } from '../../utils/wholeRupees';
@@ -81,8 +82,10 @@ export default function InventoryPage() {
     else if (showRefreshing) setRefreshing(true);
     try {
       const res = await getOwnerInventory();
+      const fetchedItems = res.data.items || [];
+      reconcileDroppedItemsWithStock(fetchedItems);
       setSummary(res.data.summary || null);
-      setItems(res.data.items || []);
+      setItems(fetchedItems);
     } catch (err) {
       if (!silent || showRefreshing) {
         toast.error(formatPlainReason(err.message));
@@ -100,7 +103,7 @@ export default function InventoryPage() {
   const pollInventory = useCallback(() => {
     loadInventory({ silent: true });
   }, [loadInventory]);
-  useFallbackPoll(pollInventory, 15000);
+  useFallbackPoll(pollInventory, 4000, { pollWhilePaused: true });
 
   useEffect(() => {
     if (!socket) return undefined;
@@ -108,10 +111,12 @@ export default function InventoryPage() {
     socket.on('inventoryUpdated', handleUpdate);
     socket.on('newOrder', handleUpdate);
     socket.on('orderStatusUpdated', handleUpdate);
+    socket.on('shopDataReset', handleUpdate);
     return () => {
       socket.off('inventoryUpdated', handleUpdate);
       socket.off('newOrder', handleUpdate);
       socket.off('orderStatusUpdated', handleUpdate);
+      socket.off('shopDataReset', handleUpdate);
     };
   }, [socket, loadInventory]);
 

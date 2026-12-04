@@ -69,7 +69,7 @@ export default function ProductsManagerPage() {
   const pollProducts = useCallback(() => {
     loadProducts({ silent: true });
   }, [loadProducts]);
-  useFallbackPoll(pollProducts, 15000);
+  useFallbackPoll(pollProducts, 5000, { pollWhilePaused: true });
 
   useEffect(() => {
     if (!socket) return undefined;
