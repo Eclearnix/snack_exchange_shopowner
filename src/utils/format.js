@@ -184,6 +184,11 @@ export const markDropSetupComplete = (productId, { servingMl, tankLitres }) => {
   }
 };
 
+export const clearAllDropBaselines = () => {
+  writeJsonStorage(DROP_STATE_STORAGE_KEY, {});
+  writeJsonStorage(JUICE_SPEC_STORAGE_KEY, {});
+};
+
 export const applyDropBaseline = (productId, raw = {}) => {
   const drop = getDropEntry(productId);
   const spec = getJuiceSpec(productId);

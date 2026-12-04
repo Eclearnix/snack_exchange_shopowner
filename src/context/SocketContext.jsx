@@ -132,6 +132,11 @@ export function SocketProvider({ children }) {
     setNewOrderCount(0);
   }, []);
 
+  const clearActivityFeed = useCallback(() => {
+    setActivityFeed([]);
+    setNewOrderCount(0);
+  }, []);
+
   const stopLiveAnalytics = useCallback(
     async ({ resetPricesToInitial = true } = {}) => {
       setAnalyticsToggling(true);
@@ -412,6 +417,11 @@ export function SocketProvider({ children }) {
       }
     });
 
+    client.on('shopDataReset', () => {
+      setActivityFeed([]);
+      setNewOrderCount(0);
+    });
+
     setSocket(client);
 
     return () => {
@@ -437,6 +447,7 @@ export function SocketProvider({ children }) {
       activityFeed,
       newOrderCount,
       clearNewOrderCount,
+      clearActivityFeed,
       liveAnalyticsStopped,
       analyticsToggling,
       stopLiveAnalytics,
@@ -451,6 +462,7 @@ export function SocketProvider({ children }) {
       activityFeed,
       newOrderCount,
       clearNewOrderCount,
+      clearActivityFeed,
       liveAnalyticsStopped,
       analyticsToggling,
       stopLiveAnalytics,

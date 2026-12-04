@@ -177,6 +177,7 @@ export default function LiveMarketPage() {
     socket.on('demandUpdated', handleDemandOrInventory);
     socket.on('inventoryUpdated', handleDemandOrInventory);
     socket.on('newOrder', handleDemandOrInventory);
+    socket.on('shopDataReset', handleDemandOrInventory);
 
     return () => {
       socket.off('priceUpdated', handlePrice);
@@ -184,6 +185,7 @@ export default function LiveMarketPage() {
       socket.off('demandUpdated', handleDemandOrInventory);
       socket.off('inventoryUpdated', handleDemandOrInventory);
       socket.off('newOrder', handleDemandOrInventory);
+      socket.off('shopDataReset', handleDemandOrInventory);
     };
   }, [socket, liveAnalyticsStopped, loadLiveMarket]);
 

@@ -10,11 +10,14 @@ import {
   Package,
   PauseCircle,
   PlayCircle,
+  RotateCcw,
   ShoppingBag,
   SlidersHorizontal,
   Store,
+  Trash2,
   TrendingUp,
   Tv,
+  X,
   Zap,
 } from 'lucide-react';
 import DashboardShell from '../../layouts/DashboardShell';
@@ -26,11 +29,12 @@ import { useAuth } from '../../hooks/useAuth';
 import { useFallbackPoll } from '../../hooks/useFallbackPoll';
 import { useSocket } from '../../hooks/useSocket';
 import { useToast } from '../../hooks/useToast';
-import { getOwnerAnalytics } from '../../services/analytics.service';
+import { getOwnerAnalytics, resetDayAnalytics } from '../../services/analytics.service';
 import { getMarketOverview } from '../../services/pricing.service';
 import { getBeverageColor } from '../../utils/beverageColors';
 import {
   applyDropBaseline,
+  clearAllDropBaselines,
   formatDemandLabel,
   formatINR,
   formatPlainReason,
@@ -52,6 +56,7 @@ export default function OwnerDashboard() {
     socket,
     connected: socketConnected,
     activityFeed,
+    clearActivityFeed,
     liveAnalyticsStopped,
     analyticsToggling,
     stopLiveAnalytics,
@@ -61,6 +66,9 @@ export default function OwnerDashboard() {
   const [overview, setOverview] = useState(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [resetModalOpen, setResetModalOpen] = useState(false);
+  const [resetTanksToZero, setResetTanksToZero] = useState(false);
+  const [resettingDay, setResettingDay] = useState(false);
   const toast = useToast();
 
   const loadDashboard = useCallback(async ({ silent = false, showRefreshing = false } = {}) => {
@@ -174,6 +182,7 @@ export default function OwnerDashboard() {
     socket.on('inventoryUpdated', handleInventoryOrOrder);
     socket.on('newOrder', handleInventoryOrOrder);
     socket.on('orderStatusUpdated', handleInventoryOrOrder);
+    socket.on('shopDataReset', handleInventoryOrOrder);
 
     return () => {
       socket.off('priceUpdated', handlePriceUpdated);
@@ -182,8 +191,26 @@ export default function OwnerDashboard() {
       socket.off('inventoryUpdated', handleInventoryOrOrder);
       socket.off('newOrder', handleInventoryOrOrder);
       socket.off('orderStatusUpdated', handleInventoryOrOrder);
+      socket.off('shopDataReset', handleInventoryOrOrder);
     };
   }, [socket, liveAnalyticsStopped, loadDashboard]);
+
+  const handleConfirmResetNewDay = async () => {
+    setResettingDay(true);
+    try {
+      await resetDayAnalytics({ resetTanksToZero });
+      clearAllDropBaselines();
+      clearActivityFeed();
+      setResetModalOpen(false);
+      setResetTanksToZero(false);
+      toast.success('All past analytics, orders & price logs cleared for the new day.');
+      await loadDashboard({ silent: false });
+    } catch (err) {
+      toast.error(err?.message || 'Could not clear data right now.');
+    } finally {
+      setResettingDay(false);
+    }
+  };
 
   const summary = analytics?.summary || {};
   const rawProductPerformance = analytics?.productPerformance || [];
@@ -325,6 +352,20 @@ export default function OwnerDashboard() {
             <SlidersHorizontal className="h-3.5 w-3.5" />
             <span>Price &amp; Trigger Manipulation</span>
           </Link>
+          {isPrimaryOwner && (
+            <button
+              type="button"
+              disabled={resettingDay}
+              onClick={() => {
+                setResetTanksToZero(false);
+                setResetModalOpen(true);
+              }}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-50 border border-red-200 hover:bg-red-100 text-xs font-bold text-[#EF4444] shadow-sm transition-colors cursor-pointer disabled:opacity-50"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              <span>New Day Reset</span>
+            </button>
+          )}
           <RefreshButton
             refreshing={refreshing}
             onClick={async () => {
@@ -834,6 +875,81 @@ export default function OwnerDashboard() {
                 })}
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {resetModalOpen && (
+        <div className="fixed inset-0 z-50 bg-[#1E1B4B]/45 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-md rounded-2xl bg-white border border-[#E5E7EB] shadow-2xl overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#E5E7EB] bg-[#FAFAFC]">
+              <div className="flex items-center gap-2.5">
+                <div className="h-8 w-8 rounded-lg bg-red-50 text-[#EF4444] border border-red-200 flex items-center justify-center">
+                  <RotateCcw className="h-4 w-4" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-extrabold text-[#1E1B4B]">
+                    Start New Day (Clear All Data)
+                  </h3>
+                  <p className="text-[11px] text-[#6B7280]">
+                    Resets analytics dashboard to zero for fresh daily tracking
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={resettingDay}
+                onClick={() => setResetModalOpen(false)}
+                className="p-1.5 rounded-lg text-[#6B7280] hover:bg-gray-100 cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-4">
+              <div className="rounded-xl bg-red-50/70 border border-red-200 p-3.5 text-xs text-[#1E1B4B] space-y-1.5">
+                <p className="font-bold text-[#EF4444]">This will permanently delete:</p>
+                <ul className="list-disc pl-4 space-y-1 text-[#4B5563]">
+                  <li>All past orders, bills, and revenue totals (Cash Collected &amp; Held)</li>
+                  <li>All Live Analytics charts, Up/Down move counts, and activity feed</li>
+                  <li>Yesterday&apos;s Served, Held, Wasted, and Spoiled soda counters</li>
+                </ul>
+                <p className="pt-1 text-[11px] text-[#6B7280]">
+                  Your Drinks menu, photos, price rules, and team accounts stay safe, and drink
+                  prices reset to their starting rate.
+                </p>
+              </div>
+
+              <label className="flex items-center gap-2.5 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] p-3 text-xs font-semibold text-[#1E1B4B] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={resetTanksToZero}
+                  onChange={(e) => setResetTanksToZero(e.target.checked)}
+                  className="h-4 w-4 rounded accent-[#EF4444] cursor-pointer"
+                />
+                <span>Also empty all remaining soda tanks to 0 L (refill from scratch)</span>
+              </label>
+
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E5E7EB]">
+                <button
+                  type="button"
+                  disabled={resettingDay}
+                  onClick={() => setResetModalOpen(false)}
+                  className="px-4 py-2 rounded-xl border border-[#E5E7EB] text-xs font-semibold text-[#6B7280] hover:text-[#1E1B4B] cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={resettingDay}
+                  onClick={handleConfirmResetNewDay}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#EF4444] hover:brightness-95 text-white text-xs font-bold shadow-sm cursor-pointer disabled:opacity-60"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  <span>{resettingDay ? 'Clearing Data...' : 'Yes, Clear All & Start New Day'}</span>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}

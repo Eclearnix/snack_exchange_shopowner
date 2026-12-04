@@ -192,18 +192,24 @@ export default function MarketTvPage() {
       });
     };
 
+    const handleShopDataReset = () => {
+      loadMarket({ silent: true });
+    };
+
     socket.on('priceUpdated', handlePriceUpdated);
     socket.on('priceBreakTriggered', handlePriceBreak);
     socket.on('inventoryUpdated', handleInventoryUpdated);
     socket.on('demandUpdated', handleDemandUpdated);
+    socket.on('shopDataReset', handleShopDataReset);
 
     return () => {
       socket.off('priceUpdated', handlePriceUpdated);
       socket.off('priceBreakTriggered', handlePriceBreak);
       socket.off('inventoryUpdated', handleInventoryUpdated);
       socket.off('demandUpdated', handleDemandUpdated);
+      socket.off('shopDataReset', handleShopDataReset);
     };
-  }, [socket, liveAnalyticsStopped, toast]);
+  }, [socket, liveAnalyticsStopped, toast, loadMarket]);
 
   useEffect(() => {
     const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
