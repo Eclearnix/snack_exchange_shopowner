@@ -38,6 +38,7 @@ import {
   markDropSetupComplete,
   markProductDropped,
   reconcileDroppedItemsWithStock,
+  saveJuiceSpec,
   servingsToLitres,
 } from '../../utils/format';
 import { FIXED_MIN_PRICE, clampWholeMarketPrice } from '../../utils/wholeRupees';
@@ -194,6 +195,22 @@ export default function InventoryPage() {
       return;
     }
 
+    const targetRow = viewItems.find((r) => r.pid === productId);
+    if (targetRow && !targetRow.effective.needsSetup) {
+      const remainingServings = Math.max(
+        0,
+        targetRow.fullTankServings - targetRow.effective.availableStock
+      );
+      if (qtyServings > remainingServings) {
+        toast.error(
+          remainingServings === 0
+            ? `${productName} tank is already full (${targetRow.effective.tankLitres} L limit). Increase Tank Size first to add more soda.`
+            : `Cannot add ${formatVolume(qtyServings, servingMl)}. Only ${formatVolume(remainingServings, servingMl)} space left in the ${targetRow.effective.tankLitres} L tank. Increase Tank Size first to exceed ${targetRow.effective.tankLitres} L.`
+        );
+        return;
+      }
+    }
+
     setSubmitting(true);
     try {
       await stockInProduct({
@@ -293,6 +310,12 @@ export default function InventoryPage() {
       );
       return;
     }
+    if (startServings > tankServingsCheck) {
+      toast.error(
+        `Starting soda (${initialLitres} L) cannot exceed Full Tank (${tankLitres} L). Increase Full Tank size first.`
+      );
+      return;
+    }
 
     const lowServings = litresToServings(lowAlertLitres, servingMl);
     if (!Number.isInteger(lowServings) || lowServings < 0) {
@@ -307,6 +330,8 @@ export default function InventoryPage() {
       await updateProductInventory(pid, {
         action: 'threshold',
         lowStockThreshold: lowServings,
+        tankCapacityLitres: tankLitres,
+        servingSizeMl: servingMl,
         reason: `Setup fresh soda: ${tankLitres} L tank, ${servingMl} ml serving`,
       });
 
@@ -352,6 +377,7 @@ export default function InventoryPage() {
     if (mode === 'adjust') setModalLitres(String(servingsToLitres(row.effective.availableStock, stepMl)));
     else if (mode === 'threshold')
       setModalLitres(String(servingsToLitres(row.effective.lowStockThreshold, stepMl)));
+    else if (mode === 'capacity') setModalLitres(String(row.effective.tankLitres));
     else setModalLitres(String(stepMl / 1000));
   };
 
@@ -366,10 +392,24 @@ export default function InventoryPage() {
 
     if (
       !Number.isInteger(servings) ||
-      ((mode === 'damaged' || mode === 'expired') && servings < 1) ||
+      ((mode === 'damaged' || mode === 'expired' || mode === 'capacity') && servings < 1) ||
       servings < 0
     ) {
       toast.error(`Please enter Litres in steps of ${stepMl} ml (${stepMl / 1000} L).`);
+      return;
+    }
+
+    const fullCapacityServings = litresToServings(effective.tankLitres, stepMl) || 64;
+    if (mode === 'adjust' && servings > fullCapacityServings) {
+      toast.error(
+        `Cannot set tank amount above ${effective.tankLitres} L capacity. Increase Tank Size first.`
+      );
+      return;
+    }
+    if (mode === 'capacity' && servings < effective.availableStock) {
+      toast.error(
+        `Tank capacity cannot be less than soda currently in tank (${formatVolume(effective.availableStock, stepMl)}).`
+      );
       return;
     }
 
@@ -382,10 +422,20 @@ export default function InventoryPage() {
         payload.availableStock = servings;
       } else if (mode === 'threshold') {
         payload.lowStockThreshold = servings;
+      } else if (mode === 'capacity') {
+        payload.tankCapacityLitres = Number(modalLitres);
+        payload.servingSizeMl = stepMl;
       }
 
       await updateProductInventory(productId, payload);
-      notify(`Soda stock updated for ${item.productId.name}.`);
+      if (mode === 'capacity') {
+        saveJuiceSpec(productId, { servingMl: stepMl, tankLitres: Number(modalLitres) });
+      }
+      notify(
+        mode === 'capacity'
+          ? `Tank capacity set to ${Number(modalLitres)} L for ${item.productId.name}.`
+          : `Soda stock updated for ${item.productId.name}.`
+      );
       setActionModal(null);
       await loadInventory({ silent: true });
     } catch (err) {
@@ -955,7 +1005,12 @@ export default function InventoryPage() {
                             {Number.isInteger(oneLitreServings) && oneLitreServings > 0 && (
                               <button
                                 type="button"
-                                disabled={submitting}
+                                disabled={submitting || oneLitreServings > servingsNeededForFullTank}
+                                title={
+                                  oneLitreServings > servingsNeededForFullTank
+                                    ? `Exceeds ${effective.tankLitres} L tank capacity — increase Tank Size first`
+                                    : 'Add 1 L'
+                                }
                                 onClick={() =>
                                   submitJuiceRefill(
                                     pid,
@@ -965,7 +1020,7 @@ export default function InventoryPage() {
                                     'STOCK_IN'
                                   )
                                 }
-                                className="px-2 py-0.5 rounded-md bg-white border border-[#E5E7EB] hover:border-[#6D3FE0] text-[11px] font-bold text-[#1E1B4B] cursor-pointer disabled:opacity-50"
+                                className="px-2 py-0.5 rounded-md bg-white border border-[#E5E7EB] hover:border-[#6D3FE0] text-[11px] font-bold text-[#1E1B4B] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                               >
                                 + 1 L
                               </button>
@@ -973,7 +1028,12 @@ export default function InventoryPage() {
                             {Number.isInteger(fourLitreServings) && fourLitreServings > 0 && (
                               <button
                                 type="button"
-                                disabled={submitting}
+                                disabled={submitting || fourLitreServings > servingsNeededForFullTank}
+                                title={
+                                  fourLitreServings > servingsNeededForFullTank
+                                    ? `Exceeds ${effective.tankLitres} L tank capacity — increase Tank Size first`
+                                    : 'Add 4 L'
+                                }
                                 onClick={() =>
                                   submitJuiceRefill(
                                     pid,
@@ -983,12 +1043,12 @@ export default function InventoryPage() {
                                     'STOCK_IN'
                                   )
                                 }
-                                className="px-2 py-0.5 rounded-md bg-white border border-[#E5E7EB] hover:border-[#6D3FE0] text-[11px] font-bold text-[#1E1B4B] cursor-pointer disabled:opacity-50"
+                                className="px-2 py-0.5 rounded-md bg-white border border-[#E5E7EB] hover:border-[#6D3FE0] text-[11px] font-bold text-[#1E1B4B] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                               >
                                 + 4 L
                               </button>
                             )}
-                            {servingsNeededForFullTank > 0 && (
+                            {servingsNeededForFullTank > 0 ? (
                               <button
                                 type="button"
                                 disabled={submitting}
@@ -1006,6 +1066,10 @@ export default function InventoryPage() {
                                 Fill to {effective.tankLitres} L (+
                                 {formatVolume(servingsNeededForFullTank, stepMl)})
                               </button>
+                            ) : (
+                              <span className="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-700">
+                                Full ({effective.tankLitres} L limit)
+                              </span>
                             )}
                             <button
                               type="button"
@@ -1102,6 +1166,14 @@ export default function InventoryPage() {
                             <Sliders className="h-3.5 w-3.5 text-[#6D3FE0]" />
                             <span>Low Alert ({formatVolume(effective.lowStockThreshold, stepMl)})</span>
                           </button>
+                          <button
+                            type="button"
+                            onClick={() => openActionModal(row, 'capacity')}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#FAFAFC] hover:bg-gray-100 border border-[#E5E7EB] text-xs font-semibold text-[#1E1B4B] cursor-pointer"
+                          >
+                            <Droplets className="h-3.5 w-3.5 text-[#6D3FE0]" />
+                            <span>Tank Size ({effective.tankLitres} L)</span>
+                          </button>
                         </>
                       )}
 
@@ -1140,6 +1212,8 @@ export default function InventoryPage() {
                 `Fix Tank Level — ${actionModal.item.productId.name}`}
               {actionModal.mode === 'threshold' &&
                 `Low Soda Warning — ${actionModal.item.productId.name}`}
+              {actionModal.mode === 'capacity' &&
+                `Tank Capacity Limit — ${actionModal.item.productId.name}`}
             </h2>
 
             <div>
@@ -1150,8 +1224,13 @@ export default function InventoryPage() {
                       actionModal.effective.servingMl
                     )})`
                   : actionModal.mode === 'adjust'
-                    ? `Exact Litres Currently in Tank (${actionModal.effective.servingMl} ml step)`
-                    : 'Warn me when soda left reaches (Litres)'}
+                    ? `Exact Litres Currently in Tank (Max ${actionModal.effective.tankLitres} L)`
+                    : actionModal.mode === 'capacity'
+                      ? `Full Tank Capacity in Litres (In Tank: ${formatVolume(
+                          actionModal.effective.availableStock,
+                          actionModal.effective.servingMl
+                        )})`
+                      : 'Warn me when soda left reaches (Litres)'}
               </label>
               <input
                 type="number"
@@ -1159,7 +1238,15 @@ export default function InventoryPage() {
                 min={
                   actionModal.mode === 'damaged' || actionModal.mode === 'expired'
                     ? actionModal.effective.servingMl / 1000
-                    : 0
+                    : actionModal.mode === 'capacity'
+                      ? Math.max(
+                          actionModal.effective.servingMl / 1000,
+                          servingsToLitres(
+                            actionModal.effective.availableStock,
+                            actionModal.effective.servingMl
+                          )
+                        )
+                      : 0
                 }
                 max={
                   actionModal.mode === 'damaged' || actionModal.mode === 'expired'
@@ -1167,7 +1254,9 @@ export default function InventoryPage() {
                         actionModal.effective.availableStock,
                         actionModal.effective.servingMl
                       )
-                    : undefined
+                    : actionModal.mode === 'adjust'
+                      ? actionModal.effective.tankLitres
+                      : undefined
                 }
                 step={actionModal.effective.servingMl / 1000}
                 value={modalLitres}

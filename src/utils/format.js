@@ -200,13 +200,23 @@ export const reconcileDroppedItemsWithStock = (items = []) => {
     const pid = raw?.productId?._id || raw?.productId;
     if (!pid) continue;
     const available = Number(raw?.availableStock ?? 0);
-    if (available <= 0) continue;
     const drop = getDropEntry(pid);
     const spec = getJuiceSpec(pid);
-    if (drop?.needsSetup || !spec.isConfigured) {
+    const backendMl = Number(raw?.servingSizeMl) >= 50 ? Number(raw.servingSizeMl) : 0;
+    const backendTank = Number(raw?.tankCapacityLitres) >= 0.25 ? Number(raw.tankCapacityLitres) : 0;
+
+    if (available > 0 && (drop?.needsSetup || !spec.isConfigured)) {
       markDropSetupComplete(pid, {
-        servingMl: spec.servingMl || SERVING_SIZE_ML,
-        tankLitres: spec.tankLitres || DEFAULT_TANK_LITRES,
+        servingMl: backendMl || spec.servingMl || SERVING_SIZE_ML,
+        tankLitres: backendTank || spec.tankLitres || DEFAULT_TANK_LITRES,
+      });
+    } else if (
+      (!drop?.needsSetup || spec.isConfigured) &&
+      ((backendMl && backendMl !== spec.servingMl) || (backendTank && backendTank !== spec.tankLitres))
+    ) {
+      saveJuiceSpec(pid, {
+        servingMl: backendMl || spec.servingMl || SERVING_SIZE_ML,
+        tankLitres: backendTank || spec.tankLitres || DEFAULT_TANK_LITRES,
       });
     }
   }
@@ -220,6 +230,9 @@ export const applyDropBaseline = (productId, raw = {}) => {
   const expired = Math.max(0, Number(raw.expiredStock ?? 0) - Number(drop?.baselineExpired ?? 0));
   const reserved = Number(raw.reservedStock ?? 0);
   const available = Number(raw.availableStock ?? 0);
+  const needsSetup = Boolean(drop?.needsSetup) && !spec.isConfigured && available <= 0;
+  const backendMl = Number(raw.servingSizeMl) >= 50 ? Number(raw.servingSizeMl) : 0;
+  const backendTank = Number(raw.tankCapacityLitres) >= 0.25 ? Number(raw.tankCapacityLitres) : 0;
 
   return {
     availableStock: available,
@@ -229,10 +242,10 @@ export const applyDropBaseline = (productId, raw = {}) => {
     expiredStock: expired,
     piecesSold: sold + reserved,
     lowStockThreshold: Number(raw.lowStockThreshold ?? 0),
-    needsSetup: Boolean(drop?.needsSetup) && !spec.isConfigured && available <= 0,
+    needsSetup,
     droppedAt: drop?.droppedAt || null,
-    servingMl: spec.servingMl || SERVING_SIZE_ML,
-    tankLitres: spec.tankLitres || DEFAULT_TANK_LITRES,
+    servingMl: (!needsSetup && backendMl) || spec.servingMl || SERVING_SIZE_ML,
+    tankLitres: (!needsSetup && backendTank) || spec.tankLitres || DEFAULT_TANK_LITRES,
   };
 };
 

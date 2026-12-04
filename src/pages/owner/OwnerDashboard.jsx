@@ -236,11 +236,14 @@ export default function OwnerDashboard() {
         const eff = applyDropBaseline(p.productId, {
           availableStock: p.availableStock,
           soldStock: p.piecesSold,
+          servingSizeMl: p.servingSizeMl,
+          tankCapacityLitres: p.tankCapacityLitres,
         });
         return {
           ...p,
           effectivePiecesSold: eff.piecesSold,
           servingMl: eff.servingMl,
+          tankLitres: eff.tankLitres,
           needsSetup: eff.needsSetup,
         };
       }),
