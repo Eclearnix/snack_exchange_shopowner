@@ -19,6 +19,7 @@ import { useToast } from '../../hooks/useToast';
 import {
   assignPrimaryOwner,
   deleteOwnerInvite,
+  deletePartnerOwner,
   getOwnerTeam,
   resendOwnerInvite,
   revokeOwnerInvite,
@@ -60,6 +61,7 @@ export default function TeamAccessPage() {
   const [sending, setSending] = useState(false);
   const [busyId, setBusyId] = useState('');
   const [copiedId, setCopiedId] = useState('');
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
   const notify = (msg) => {
     toast.success(msg);
@@ -93,7 +95,7 @@ export default function TeamAccessPage() {
     loadTeam({ silent: true });
     refreshUser();
   }, [loadTeam, refreshUser]);
-  useFallbackPoll(pollTeam, 15000);
+  useFallbackPoll(pollTeam, 5000, { pollWhilePaused: true });
 
   useEffect(() => {
     if (!socket) return undefined;
@@ -199,6 +201,22 @@ export default function TeamAccessPage() {
       const res = await deleteOwnerInvite(invite._id);
       notify(res.message);
       await loadTeam({ silent: true });
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setBusyId('');
+    }
+  };
+
+  const handleConfirmDeletePartner = async () => {
+    if (!deleteTarget) return;
+    setBusyId(deleteTarget._id);
+    try {
+      const res = await deletePartnerOwner(deleteTarget._id);
+      setOwners(res.data.owners || []);
+      setInvites(res.data.invites || []);
+      setDeleteTarget(null);
+      notify(res.message);
     } catch (err) {
       toast.error(err.message);
     } finally {
@@ -416,18 +434,33 @@ export default function TeamAccessPage() {
                         <p className="text-xs font-mono text-[#6B7280]">{owner.email}</p>
                       </div>
 
-                      {!ownerIsPrimary && isPrimaryOwner && (
-                        <button
-                          type="button"
-                          disabled={busyId === owner._id}
-                          onClick={() => handleAssignPrimary(owner)}
-                          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] hover:brightness-95 text-white text-xs font-bold shadow-sm cursor-pointer disabled:opacity-50 shrink-0"
-                        >
-                          <Crown className="h-3.5 w-3.5" />
-                          <span>
-                            {busyId === owner._id ? 'Switching...' : 'Make Main Owner'}
-                          </span>
-                        </button>
+                      {!ownerIsPrimary && isPrimaryOwner && !isSelf && (
+                        <div className="flex flex-wrap items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            disabled={busyId === owner._id}
+                            onClick={() => handleAssignPrimary(owner)}
+                            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] hover:brightness-95 text-white text-xs font-bold shadow-sm cursor-pointer disabled:opacity-50"
+                          >
+                            <Crown className="h-3.5 w-3.5" />
+                            <span>
+                              {busyId === owner._id ? 'Switching...' : 'Make Main Owner'}
+                            </span>
+                          </button>
+
+                          {owner.email?.toLowerCase() !== primaryOwnerEmail?.toLowerCase() && (
+                            <button
+                              type="button"
+                              disabled={busyId === owner._id}
+                              onClick={() => setDeleteTarget(owner)}
+                              title="Remove partner access (requires a new Gmail invite to sign in again)"
+                              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-[#EF4444] text-xs font-bold cursor-pointer disabled:opacity-50"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                              <span>Delete</span>
+                            </button>
+                          )}
+                        </div>
                       )}
                     </div>
                   );
@@ -552,6 +585,49 @@ export default function TeamAccessPage() {
           </div>
         </div>
       </div>
+
+      {/* Delete Partner Confirmation Modal */}
+      {deleteTarget && (
+        <div className="fixed inset-0 z-50 bg-[#1E1B4B]/45 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-md rounded-2xl bg-white border border-[#E5E7EB] shadow-2xl p-6 space-y-4">
+            <div className="flex items-start gap-3">
+              <div className="h-10 w-10 rounded-xl bg-red-50 border border-red-200 text-[#EF4444] flex items-center justify-center shrink-0">
+                <Trash2 className="h-5 w-5" />
+              </div>
+              <div>
+                <h3 className="text-base font-extrabold text-[#1E1B4B]">
+                  Delete Partner Access?
+                </h3>
+                <p className="text-xs text-[#6B7280] mt-1 leading-relaxed">
+                  Removing <strong>{deleteTarget.name}</strong> (
+                  <span className="font-mono text-[#1E1B4B]">{deleteTarget.email}</span>) will
+                  permanently delete their Shop Owner access and revoke their old invitation so
+                  they cannot sign in again unless you send a new Gmail invitation.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E5E7EB]">
+              <button
+                type="button"
+                disabled={busyId === deleteTarget._id}
+                onClick={() => setDeleteTarget(null)}
+                className="px-4 py-2 rounded-xl border border-[#E5E7EB] text-xs font-semibold text-[#6B7280] cursor-pointer disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={busyId === deleteTarget._id}
+                onClick={handleConfirmDeletePartner}
+                className="px-4 py-2 rounded-xl bg-[#EF4444] hover:bg-red-600 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+              >
+                {busyId === deleteTarget._id ? 'Deleting...' : 'Delete Partner'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </DashboardShell>
   );
 }

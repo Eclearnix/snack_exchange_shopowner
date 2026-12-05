@@ -109,6 +109,16 @@ export function AuthProvider({ children }) {
     hydrateSession();
   }, [hydrateSession]);
 
+  useEffect(() => {
+    const handleUnauthorized = () => {
+      logout();
+    };
+    window.addEventListener('snack-exchange:unauthorized', handleUnauthorized);
+    return () => {
+      window.removeEventListener('snack-exchange:unauthorized', handleUnauthorized);
+    };
+  }, [logout]);
+
   const completeOwnerAuth = useCallback(
     (response) => {
       const { token: accessToken, user: loggedInUser } = response.data;

@@ -48,6 +48,20 @@ api.interceptors.response.use(
       }
     }
 
+    if (error.response?.status === 401 && typeof window !== 'undefined') {
+      const reqUrl = String(error.config?.url || '');
+      const hasToken = Boolean(localStorage.getItem(TOKEN_STORAGE_KEY));
+      const isPublicAuthAttempt =
+        reqUrl.includes('/auth/login') ||
+        reqUrl.includes('/auth/google') ||
+        reqUrl.includes('/auth/password') ||
+        reqUrl.includes('/auth/register-owner') ||
+        reqUrl.includes('/auth/accept-owner-invite');
+      if (hasToken && !isPublicAuthAttempt) {
+        window.dispatchEvent(new Event('snack-exchange:unauthorized'));
+      }
+    }
+
     const normalizedError = new Error(message);
     normalizedError.status = error.response?.status;
     normalizedError.errors = error.response?.data?.errors || null;

@@ -15,3 +15,6 @@ export const deleteOwnerInvite = (inviteId) =>
 
 export const assignPrimaryOwner = (ownerId) =>
   api.patch(`/owner/team/${ownerId}/primary`);
+
+export const deletePartnerOwner = (ownerId) =>
+  api.delete(`/owner/team/${ownerId}`);
