@@ -10,18 +10,18 @@ export default function SnackExchangeLogo({ showTagline = false, badge = 'Shop O
         aria-hidden="true"
         className="shrink-0"
       >
-        <rect width="36" height="36" rx="10" fill="#F3EEFF" />
+        <rect width="36" height="36" rx="10" fill="#EAFCE2" />
         <path
           d="M21 7.5L18.5 13"
-          stroke="#6D3FE0"
+          stroke="#4CBB17"
           strokeWidth="2.2"
           strokeLinecap="round"
         />
         <path
           d="M11 13H25L23.2 27.5C23.08 28.35 22.35 29 21.5 29H14.5C13.65 29 12.92 28.35 12.8 27.5L11 13Z"
-          fill="#6D3FE0"
+          fill="#4CBB17"
         />
-        <rect x="9.5" y="11" width="17" height="2.5" rx="1.25" fill="#5B2BD6" />
+        <rect x="9.5" y="11" width="17" height="2.5" rx="1.25" fill="#4CBB17" />
         <path
           d="M13.5 23.5L16.5 20.5L18.8 22.2L22.5 18"
           stroke="#FFFFFF"
@@ -41,11 +41,11 @@ export default function SnackExchangeLogo({ showTagline = false, badge = 'Shop O
       <div className="leading-tight">
         <div className="flex items-center gap-1.5">
           <div className="flex items-baseline gap-1 text-base font-extrabold tracking-tight">
-            <span className="text-[#1E1B4B]">Snack</span>
-            <span className="text-[#6D3FE0]">Exchange</span>
+            <span className="text-[#113819]">Snack</span>
+            <span className="text-[#4CBB17]">Exchange POS</span>
           </div>
           {badge && (
-            <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-[#F3EEFF] text-[#6D3FE0] border border-[#6D3FE0]/20">
+            <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-[#EAFCE2] text-[#4CBB17] border border-[#4CBB17]/20">
               {badge}
             </span>
           )}

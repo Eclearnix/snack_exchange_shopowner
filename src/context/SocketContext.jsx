@@ -36,6 +36,7 @@ import {
   buildWholeRupeeConfigPatch,
   clampWholeMarketPrice,
   healDecimalPricesAndConfigs,
+  isPlanetSodaCategory,
 } from '../utils/wholeRupees';
 
 export const SocketContext = createContext(null);
@@ -56,7 +57,12 @@ export function SocketProvider({ children }) {
   const [counterAccessToggling, setCounterAccessToggling] = useState(false);
 
   const analyticsStoppedRef = useRef(liveAnalyticsStopped);
+  const toastRef = useRef(toast);
   const healedSessionRef = useRef('');
+
+  useEffect(() => {
+    toastRef.current = toast;
+  }, [toast]);
 
   useEffect(() => {
     if (!isAuthenticated || !token || !isPrimaryOwner) {
@@ -225,6 +231,12 @@ export function SocketProvider({ children }) {
             const pid = entry.product?._id;
             const cfg = entry.config || {};
             if (!pid) return;
+            if (
+              entry.product?.pricingMode === 'fixed_pos' ||
+              !isPlanetSodaCategory(entry.product?.category)
+            ) {
+              return;
+            }
 
             const saved = savedMap[pid];
             const restoredSalesThreshold =
@@ -420,6 +432,18 @@ export function SocketProvider({ children }) {
     client.on('shopDataReset', () => {
       setActivityFeed([]);
       setNewOrderCount(0);
+    });
+
+    client.on('localInventoryAlert', (payload) => {
+      const msg = payload?.message || 'SE POS ingredient stock is low or out of stock.';
+      pushActivity({
+        id: `se-pos-ing-alert-${Date.now()}`,
+        kind: 'inventoryAlert',
+        title: 'SE POS Ingredient Alert',
+        subtitle: msg,
+        createdAt: payload?.alertedAt || new Date().toISOString(),
+      });
+      toastRef.current?.error(msg);
     });
 
     setSocket(client);

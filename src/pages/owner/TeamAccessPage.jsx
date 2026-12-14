@@ -260,22 +260,21 @@ export default function TeamAccessPage() {
         {/* Invite Helper Card */}
         <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm space-y-4">
           <div className="flex items-center gap-2 border-b border-[#E5E7EB] pb-3">
-            <UserPlus className="h-4 w-4 text-[#6D3FE0]" />
-            <h2 className="text-base font-bold text-[#1E1B4B]">Invite Partner via Gmail</h2>
+            <UserPlus className="h-4 w-4 text-[#4CBB17]" />
+            <h2 className="text-base font-bold text-[#113819]">Invite Partner via Gmail</h2>
           </div>
 
           <p className="text-xs text-[#6B7280] leading-relaxed">
-            Right now <strong className="font-mono text-[#1E1B4B]">{primaryOwnerEmail}</strong> is
+            Right now <strong className="font-mono text-[#113819]">{primaryOwnerEmail}</strong> is
             the starting owner. Send an invite to let another person sign in with their Gmail and
             help watch the shop.
           </p>
 
           <div
-            className={`rounded-xl border px-3.5 py-2.5 text-[11px] ${
-              smtpConfigured
+            className={`rounded-xl border px-3.5 py-2.5 text-[11px] ${smtpConfigured
                 ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
                 : 'bg-amber-50 border-amber-200 text-amber-900'
-            }`}
+              }`}
           >
             {smtpConfigured ? (
               <span>
@@ -292,7 +291,7 @@ export default function TeamAccessPage() {
 
           <form onSubmit={handleSendInvite} className="space-y-3">
             <div>
-              <label className="block text-xs font-semibold text-[#1E1B4B] mb-1">
+              <label className="block text-xs font-semibold text-[#113819] mb-1">
                 Invitee Gmail Address
               </label>
               <div className="relative flex items-center">
@@ -304,13 +303,13 @@ export default function TeamAccessPage() {
                   value={inviteEmail}
                   onChange={(e) => setInviteEmail(e.target.value)}
                   placeholder="newowner@gmail.com"
-                  className="w-full h-10 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] pl-10 pr-3.5 text-sm text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0] focus:bg-white disabled:opacity-60"
+                  className="w-full h-10 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] pl-10 pr-3.5 text-sm text-[#113819] focus:outline-none focus:border-[#4CBB17] focus:bg-white disabled:opacity-60"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#1E1B4B] mb-1">
+              <label className="block text-xs font-semibold text-[#113819] mb-1">
                 Name (Optional)
               </label>
               <input
@@ -319,14 +318,14 @@ export default function TeamAccessPage() {
                 value={inviteName}
                 onChange={(e) => setInviteName(e.target.value)}
                 placeholder="Co-owner name"
-                className="w-full h-10 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 text-sm text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0] focus:bg-white disabled:opacity-60"
+                className="w-full h-10 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 text-sm text-[#113819] focus:outline-none focus:border-[#4CBB17] focus:bg-white disabled:opacity-60"
               />
             </div>
 
             <button
               type="submit"
               disabled={!isPrimaryOwner || sending}
-              className="w-full h-10 rounded-xl bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] hover:brightness-95 text-white text-xs font-bold inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer disabled:opacity-50"
+              className="w-full h-10 rounded-xl bg-gradient-to-r from-[#4CBB17] to-[#4CBB17] hover:brightness-95 text-[#113819] text-xs font-bold inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer disabled:opacity-50"
             >
               <Send className="h-3.5 w-3.5" />
               <span>{sending ? 'Sending Invite...' : 'Send Gmail Invitation'}</span>
@@ -334,23 +333,23 @@ export default function TeamAccessPage() {
           </form>
 
           {latestInviteLink && (
-            <div className="rounded-xl bg-[#F3EEFF] border border-[#6D3FE0]/25 p-3.5 space-y-2.5">
-              <p className="text-xs font-bold text-[#1E1B4B]">
+            <div className="rounded-xl bg-[#EAFCE2] border border-[#4CBB17]/25 p-3.5 space-y-2.5">
+              <p className="text-xs font-bold text-[#113819]">
                 Invite Ready for {latestInviteLink.email}
               </p>
               {latestInviteLink.emailNotice && (
-                <p className="text-[11px] text-[#5B2BD6]">{latestInviteLink.emailNotice}</p>
+                <p className="text-[11px] text-[#4CBB17]">{latestInviteLink.emailNotice}</p>
               )}
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => handleCopy('latest', latestInviteLink.link)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#E5E7EB] text-xs font-bold text-[#1E1B4B] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#E5E7EB] text-xs font-bold text-[#113819] cursor-pointer"
                 >
                   {copiedId === 'latest' ? (
-                    <Check className="h-3.5 w-3.5 text-[#22C55E]" />
+                    <Check className="h-3.5 w-3.5 text-[#4CBB17]" />
                   ) : (
-                    <Copy className="h-3.5 w-3.5 text-[#6D3FE0]" />
+                    <Copy className="h-3.5 w-3.5 text-[#4CBB17]" />
                   )}
                   <span>{copiedId === 'latest' ? 'Copied Link' : 'Copy Invite Link'}</span>
                 </button>
@@ -363,7 +362,7 @@ export default function TeamAccessPage() {
                   )}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#6D3FE0] text-white text-xs font-bold"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#4CBB17] text-[#113819] text-xs font-bold"
                 >
                   <Mail className="h-3.5 w-3.5" />
                   <span>Open in Gmail</span>
@@ -378,8 +377,8 @@ export default function TeamAccessPage() {
           <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E7EB] pb-3">
               <div className="flex items-center gap-2">
-                <Crown className="h-4 w-4 text-[#6D3FE0]" />
-                <h2 className="text-base font-bold text-[#1E1B4B]">
+                <Crown className="h-4 w-4 text-[#4CBB17]" />
+                <h2 className="text-base font-bold text-[#113819]">
                   Shop Owners ({owners.length})
                 </h2>
               </div>
@@ -403,15 +402,14 @@ export default function TeamAccessPage() {
                   return (
                     <div
                       key={owner._id}
-                      className={`rounded-xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                        ownerIsPrimary
-                          ? 'bg-[#F3EEFF]/60 border-[#6D3FE0]/35'
+                      className={`rounded-xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${ownerIsPrimary
+                          ? 'bg-[#EAFCE2]/60 border-[#4CBB17]/35'
                           : 'bg-[#FAFAFC] border-[#E5E7EB]'
-                      }`}
+                        }`}
                     >
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-sm font-extrabold text-[#1E1B4B]">
+                          <span className="text-sm font-extrabold text-[#113819]">
                             {owner.name}
                           </span>
                           {isSelf && (
@@ -420,7 +418,7 @@ export default function TeamAccessPage() {
                             </span>
                           )}
                           {ownerIsPrimary ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#6D3FE0] text-white">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#4CBB17] text-[#113819]">
                               <Crown className="h-3 w-3" />
                               Main Owner (Full Control)
                             </span>
@@ -440,7 +438,7 @@ export default function TeamAccessPage() {
                             type="button"
                             disabled={busyId === owner._id}
                             onClick={() => handleAssignPrimary(owner)}
-                            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] hover:brightness-95 text-white text-xs font-bold shadow-sm cursor-pointer disabled:opacity-50"
+                            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#4CBB17] to-[#4CBB17] hover:brightness-95 text-[#113819] text-xs font-bold shadow-sm cursor-pointer disabled:opacity-50"
                           >
                             <Crown className="h-3.5 w-3.5" />
                             <span>
@@ -471,7 +469,7 @@ export default function TeamAccessPage() {
 
           {/* Sent Invites List */}
           <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm space-y-4">
-            <h2 className="text-base font-bold text-[#1E1B4B] border-b border-[#E5E7EB] pb-3">
+            <h2 className="text-base font-bold text-[#113819] border-b border-[#E5E7EB] pb-3">
               Sent Invites ({invites.length})
             </h2>
 
@@ -486,23 +484,21 @@ export default function TeamAccessPage() {
                   >
                     <div className="space-y-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-xs font-mono font-bold text-[#1E1B4B] truncate">
+                        <span className="text-xs font-mono font-bold text-[#113819] truncate">
                           {inv.email}
                         </span>
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border ${
-                            INVITE_BADGE[inv.status] || 'bg-gray-100 text-[#6B7280]'
-                          }`}
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border ${INVITE_BADGE[inv.status] || 'bg-gray-100 text-[#6B7280]'
+                            }`}
                         >
                           {inv.status}
                         </span>
                         {inv.status === 'pending' && (
                           <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
-                              inv.emailSent
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${inv.emailSent
                                 ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                                 : 'bg-red-50 text-[#EF4444] border-red-200'
-                            }`}
+                              }`}
                           >
                             {inv.emailSent ? 'Email Sent' : 'Not Emailed Yet'}
                           </span>
@@ -523,7 +519,7 @@ export default function TeamAccessPage() {
                               type="button"
                               disabled={busyId === inv._id}
                               onClick={() => handleResend(inv)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#6D3FE0] hover:bg-[#5B2BD6] text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#4CBB17] hover:bg-[#4CBB17] text-[#113819] text-xs font-bold cursor-pointer disabled:opacity-50"
                             >
                               <Send className="h-3 w-3" />
                               <span>{busyId === inv._id ? 'Sending...' : 'Send Email Again'}</span>
@@ -532,12 +528,12 @@ export default function TeamAccessPage() {
                           <button
                             type="button"
                             onClick={() => handleCopy(inv._id, inv.inviteLink)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-[#E5E7EB] hover:border-[#6D3FE0] text-xs font-semibold text-[#1E1B4B] cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-[#E5E7EB] hover:border-[#4CBB17] text-xs font-semibold text-[#113819] cursor-pointer"
                           >
                             {copiedId === inv._id ? (
-                              <Check className="h-3.5 w-3.5 text-[#22C55E]" />
+                              <Check className="h-3.5 w-3.5 text-[#4CBB17]" />
                             ) : (
-                              <Copy className="h-3.5 w-3.5 text-[#6D3FE0]" />
+                              <Copy className="h-3.5 w-3.5 text-[#4CBB17]" />
                             )}
                             <span>{copiedId === inv._id ? 'Copied' : 'Copy Link'}</span>
                           </button>
@@ -546,7 +542,7 @@ export default function TeamAccessPage() {
                             href={buildGmailComposeUrl(inv.email, inv.inviteLink, user?.name)}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#F3EEFF] text-[#6D3FE0] text-xs font-bold"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#EAFCE2] text-[#4CBB17] text-xs font-bold"
                           >
                             <Mail className="h-3.5 w-3.5" />
                             <span>Gmail</span>
@@ -588,19 +584,19 @@ export default function TeamAccessPage() {
 
       {/* Delete Partner Confirmation Modal */}
       {deleteTarget && (
-        <div className="fixed inset-0 z-50 bg-[#1E1B4B]/45 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-[#113819]/45 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="w-full max-w-md rounded-2xl bg-white border border-[#E5E7EB] shadow-2xl p-6 space-y-4">
             <div className="flex items-start gap-3">
               <div className="h-10 w-10 rounded-xl bg-red-50 border border-red-200 text-[#EF4444] flex items-center justify-center shrink-0">
                 <Trash2 className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="text-base font-extrabold text-[#1E1B4B]">
+                <h3 className="text-base font-extrabold text-[#113819]">
                   Delete Partner Access?
                 </h3>
                 <p className="text-xs text-[#6B7280] mt-1 leading-relaxed">
                   Removing <strong>{deleteTarget.name}</strong> (
-                  <span className="font-mono text-[#1E1B4B]">{deleteTarget.email}</span>) will
+                  <span className="font-mono text-[#113819]">{deleteTarget.email}</span>) will
                   permanently delete their Shop Owner access and revoke their old invitation so
                   they cannot sign in again unless you send a new Gmail invitation.
                 </p>

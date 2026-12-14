@@ -91,10 +91,10 @@ export default function OwnerProfilePage() {
 
   const memberSince = user?.createdAt
     ? new Date(user.createdAt).toLocaleDateString('en-IN', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-      })
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    })
     : 'Active Account';
 
   return (
@@ -105,34 +105,33 @@ export default function OwnerProfilePage() {
       <div className="space-y-6">
         <div className="rounded-2xl bg-white border border-[#E5E7EB] p-6 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-[#6D3FE0] to-[#5B2BD6] text-white flex items-center justify-center text-xl font-extrabold shadow-sm">
+            <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-[#4CBB17] to-[#4CBB17] text-[#113819] flex items-center justify-center text-xl font-extrabold shadow-sm">
               {(user?.name || 'O').slice(0, 1).toUpperCase()}
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-lg font-extrabold text-[#1E1B4B]">{user?.name}</h2>
+                <h2 className="text-lg font-extrabold text-[#113819]">{user?.name}</h2>
                 <span
-                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase border ${
-                    isPrimaryOwner
-                      ? 'bg-[#6D3FE0] text-white border-[#6D3FE0]'
+                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase border ${isPrimaryOwner
+                      ? 'bg-[#4CBB17] text-[#113819] border-[#4CBB17]'
                       : 'bg-amber-50 text-amber-700 border-amber-200'
-                  }`}
+                    }`}
                 >
                   {isPrimaryOwner ? 'Main Owner' : 'Partner (View Only)'}
                 </span>
               </div>
               <p className="text-xs text-[#6B7280] mt-0.5 flex items-center gap-1.5">
-                <Mail className="h-3.5 w-3.5 text-[#6D3FE0]" />
+                <Mail className="h-3.5 w-3.5 text-[#4CBB17]" />
                 {user?.email}
               </p>
             </div>
           </div>
 
-          <div className="text-xs text-[#6B7280] bg-[#F8F7FC] border border-[#E5E7EB] rounded-xl px-4 py-2.5">
+          <div className="text-xs text-[#6B7280] bg-[#F4FCF5] border border-[#E5E7EB] rounded-xl px-4 py-2.5">
             <span className="block text-[10px] uppercase font-semibold tracking-wider">
               Joined On
             </span>
-            <span className="font-bold text-[#1E1B4B]">{memberSince}</span>
+            <span className="font-bold text-[#113819]">{memberSince}</span>
           </div>
         </div>
 
@@ -142,12 +141,12 @@ export default function OwnerProfilePage() {
             className="rounded-2xl bg-white border border-[#E5E7EB] p-6 shadow-sm space-y-4"
           >
             <div className="flex items-center gap-2 border-b border-[#E5E7EB] pb-3">
-              <User className="h-4 w-4 text-[#6D3FE0]" />
-              <h3 className="text-base font-bold text-[#1E1B4B]">Owner Details</h3>
+              <User className="h-4 w-4 text-[#4CBB17]" />
+              <h3 className="text-base font-bold text-[#113819]">Owner Details</h3>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#1E1B4B] mb-1.5">
+              <label className="block text-xs font-semibold text-[#113819] mb-1.5">
                 Full Name
               </label>
               <div className="relative">
@@ -159,13 +158,13 @@ export default function OwnerProfilePage() {
                   maxLength={80}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#6D3FE0] focus:bg-white focus:outline-none pl-10 pr-4 py-2.5 text-sm text-[#1E1B4B]"
+                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#4CBB17] focus:bg-white focus:outline-none pl-10 pr-4 py-2.5 text-sm text-[#113819]"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#1E1B4B] mb-1.5">
+              <label className="block text-xs font-semibold text-[#113819] mb-1.5">
                 Phone Number
               </label>
               <div className="relative">
@@ -175,13 +174,13 @@ export default function OwnerProfilePage() {
                   required
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#6D3FE0] focus:bg-white focus:outline-none pl-10 pr-4 py-2.5 text-sm text-[#1E1B4B]"
+                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#4CBB17] focus:bg-white focus:outline-none pl-10 pr-4 py-2.5 text-sm text-[#113819]"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#1E1B4B] mb-1.5">
+              <label className="block text-xs font-semibold text-[#113819] mb-1.5">
                 Email Address (Read-only)
               </label>
               <input
@@ -195,7 +194,7 @@ export default function OwnerProfilePage() {
             <button
               type="submit"
               disabled={savingProfile}
-              className="w-full rounded-xl bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] hover:brightness-95 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition-all cursor-pointer disabled:opacity-60"
+              className="w-full rounded-xl bg-gradient-to-r from-[#4CBB17] to-[#4CBB17] hover:brightness-95 px-4 py-2.5 text-sm font-bold text-[#113819] shadow-sm transition-all cursor-pointer disabled:opacity-60"
             >
               {savingProfile ? 'Saving Changes...' : 'Save Profile'}
             </button>
@@ -206,12 +205,12 @@ export default function OwnerProfilePage() {
             className="rounded-2xl bg-white border border-[#E5E7EB] p-6 shadow-sm space-y-4"
           >
             <div className="flex items-center gap-2 border-b border-[#E5E7EB] pb-3">
-              <ShieldCheck className="h-4 w-4 text-[#6D3FE0]" />
-              <h3 className="text-base font-bold text-[#1E1B4B]">Set or Change App Password</h3>
+              <ShieldCheck className="h-4 w-4 text-[#4CBB17]" />
+              <h3 className="text-base font-bold text-[#113819]">Set or Change App Password</h3>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#1E1B4B] mb-1.5">
+              <label className="block text-xs font-semibold text-[#113819] mb-1.5">
                 Current Password{' '}
                 <span className="font-normal text-[#6B7280]">(leave blank if verifying with Google)</span>
               </label>
@@ -221,12 +220,12 @@ export default function OwnerProfilePage() {
                   type={showCurrent ? 'text' : 'password'}
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
-                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#6D3FE0] focus:bg-white focus:outline-none pl-10 pr-10 py-2.5 text-sm text-[#1E1B4B]"
+                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#4CBB17] focus:bg-white focus:outline-none pl-10 pr-10 py-2.5 text-sm text-[#113819]"
                 />
                 <button
                   type="button"
                   onClick={() => setShowCurrent((s) => !s)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#1E1B4B] cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#113819] cursor-pointer"
                 >
                   {showCurrent ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -234,7 +233,7 @@ export default function OwnerProfilePage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#1E1B4B] mb-1.5">
+              <label className="block text-xs font-semibold text-[#113819] mb-1.5">
                 New Password
               </label>
               <div className="relative">
@@ -245,12 +244,12 @@ export default function OwnerProfilePage() {
                   minLength={6}
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#6D3FE0] focus:bg-white focus:outline-none pl-10 pr-10 py-2.5 text-sm text-[#1E1B4B]"
+                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#4CBB17] focus:bg-white focus:outline-none pl-10 pr-10 py-2.5 text-sm text-[#113819]"
                 />
                 <button
                   type="button"
                   onClick={() => setShowNew((s) => !s)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#1E1B4B] cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#113819] cursor-pointer"
                 >
                   {showNew ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -258,7 +257,7 @@ export default function OwnerProfilePage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#1E1B4B] mb-1.5">
+              <label className="block text-xs font-semibold text-[#113819] mb-1.5">
                 Confirm New Password
               </label>
               <input
@@ -267,14 +266,14 @@ export default function OwnerProfilePage() {
                 minLength={6}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#6D3FE0] focus:bg-white focus:outline-none px-4 py-2.5 text-sm text-[#1E1B4B]"
+                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#4CBB17] focus:bg-white focus:outline-none px-4 py-2.5 text-sm text-[#113819]"
               />
             </div>
 
             <button
               type="submit"
               disabled={savingPassword || googleResetting || !currentPassword}
-              className="w-full rounded-xl bg-[#1E1B4B] hover:bg-[#6D3FE0] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition-colors cursor-pointer disabled:opacity-60"
+              className="w-full rounded-xl bg-[#113819] hover:bg-[#4CBB17] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition-colors cursor-pointer disabled:opacity-60"
             >
               {savingPassword ? 'Updating Password...' : 'Update Password'}
             </button>
@@ -283,7 +282,7 @@ export default function OwnerProfilePage() {
               type="button"
               disabled={savingPassword || googleResetting}
               onClick={handleSetPasswordWithGoogle}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-white hover:bg-[#FAFAFC] border border-[#E5E7EB] hover:border-[#6D3FE0] px-4 py-2.5 text-sm font-bold text-[#1E1B4B] transition-colors cursor-pointer disabled:opacity-60"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-white hover:bg-[#FAFAFC] border border-[#E5E7EB] hover:border-[#4CBB17] px-4 py-2.5 text-sm font-bold text-[#113819] transition-colors cursor-pointer disabled:opacity-60"
             >
               <GoogleIcon className="h-4 w-4" />
               <span>

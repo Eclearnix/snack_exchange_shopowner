@@ -21,7 +21,6 @@ import {
   Zap,
 } from 'lucide-react';
 import DashboardShell from '../../layouts/DashboardShell';
-import CombinedMarketChart from '../../components/charts/CombinedMarketChart';
 import ProductImage from '../../components/common/ProductImage';
 import RefreshButton from '../../components/common/RefreshButton';
 import ViewOnlyBanner from '../../components/common/ViewOnlyBanner';
@@ -47,7 +46,7 @@ import {
 
 const DEMAND_BADGE = {
   HIGH: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  NORMAL: 'bg-[#F3EEFF] text-[#6D3FE0] border-[#6D3FE0]/25',
+  NORMAL: 'bg-[#EAFCE2] text-[#4CBB17] border-[#4CBB17]/25',
   LOW: 'bg-red-50 text-red-700 border-red-200',
 };
 
@@ -126,12 +125,12 @@ export default function OwnerDashboard() {
         const nextProducts = (prev.products || []).map((p) =>
           p._id === payload.productId
             ? {
-                ...p,
-                currentPrice: payload.newPrice,
-                delta: payload.delta,
-                direction: payload.direction,
-                demandState: payload.demandState || p.demandState,
-              }
+              ...p,
+              currentPrice: payload.newPrice,
+              delta: payload.delta,
+              direction: payload.direction,
+              demandState: payload.demandState || p.demandState,
+            }
             : p
         );
 
@@ -159,10 +158,10 @@ export default function OwnerDashboard() {
           productPerformance: (prev.productPerformance || []).map((p) =>
             String(p.productId) === String(payload.productId)
               ? {
-                  ...p,
-                  currentPrice: payload.newPrice,
-                  demandState: payload.demandState || p.demandState,
-                }
+                ...p,
+                currentPrice: payload.newPrice,
+                demandState: payload.demandState || p.demandState,
+              }
               : p
           ),
         };
@@ -181,11 +180,11 @@ export default function OwnerDashboard() {
           productPerformance: (prev.productPerformance || []).map((p) =>
             String(p.productId) === String(payload.productId)
               ? {
-                  ...p,
-                  demandState: payload.demandState,
-                  availableStock: payload.availableInventory ?? p.availableStock,
-                  piecesSold: payload.piecesSold ?? p.piecesSold,
-                }
+                ...p,
+                demandState: payload.demandState,
+                availableStock: payload.availableInventory ?? p.availableStock,
+                piecesSold: payload.piecesSold ?? p.piecesSold,
+              }
               : p
           ),
         };
@@ -331,11 +330,10 @@ export default function OwnerDashboard() {
                 }
                 await loadDashboard({ silent: true });
               }}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border shadow-sm transition-colors cursor-pointer disabled:opacity-50 ${
-                liveAnalyticsStopped
-                  ? 'bg-[#22C55E] border-[#22C55E] text-white hover:brightness-95'
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border shadow-sm transition-colors cursor-pointer disabled:opacity-50 ${liveAnalyticsStopped
+                  ? 'bg-[#4CBB17] border-[#4CBB17] text-white hover:brightness-95'
                   : 'bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100'
-              }`}
+                }`}
             >
               {liveAnalyticsStopped ? (
                 <>
@@ -352,21 +350,21 @@ export default function OwnerDashboard() {
           )}
           <Link
             to="/owner/live-market"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#E5E7EB] hover:border-[#6D3FE0] text-xs font-bold text-[#1E1B4B] shadow-sm transition-all"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#E5E7EB] hover:border-[#4CBB17] text-xs font-bold text-[#113819] shadow-sm transition-all"
           >
-            <Store className="h-3.5 w-3.5 text-[#6D3FE0]" />
+            <Store className="h-3.5 w-3.5 text-[#4CBB17]" />
             <span>Live Market</span>
           </Link>
           <Link
             to="/owner/tv"
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0B121E] hover:bg-[#1E293B] text-white text-xs font-bold shadow-sm transition-all"
           >
-            <Tv className="h-3.5 w-3.5 text-[#22C55E]" />
+            <Tv className="h-3.5 w-3.5 text-[#4CBB17]" />
             <span>Live TV Display</span>
           </Link>
           <Link
             to="/owner/price-manipulation"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] text-white text-xs font-bold shadow-sm hover:brightness-95 transition-all"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#4CBB17] to-[#4CBB17] text-[#113819] text-xs font-bold shadow-sm hover:brightness-95 transition-all"
           >
             <SlidersHorizontal className="h-3.5 w-3.5" />
             <span>Price &amp; Trigger Manipulation</span>
@@ -402,13 +400,13 @@ export default function OwnerDashboard() {
       {!isPrimaryOwner && <ViewOnlyBanner />}
 
       {liveAnalyticsStopped && (
-        <div className="mb-5 rounded-2xl bg-[#F3EEFF] border border-[#6D3FE0]/25 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="mb-5 rounded-2xl bg-[#EAFCE2] border border-[#4CBB17]/25 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start gap-3">
-            <div className="h-9 w-9 rounded-xl bg-[#6D3FE0] text-white flex items-center justify-center shrink-0">
+            <div className="h-9 w-9 rounded-xl bg-[#4CBB17] text-[#113819] flex items-center justify-center shrink-0">
               <PauseCircle className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-sm font-bold text-[#1E1B4B]">
+              <p className="text-sm font-bold text-[#113819]">
                 Live Analytics Stopped — New Day Setup Mode
               </p>
               <p className="text-xs text-[#6B7280] mt-0.5">
@@ -425,44 +423,12 @@ export default function OwnerDashboard() {
                 await startLiveAnalytics();
                 await loadDashboard({ silent: true });
               }}
-              className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#22C55E] hover:brightness-95 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+              className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#4CBB17] hover:brightness-95 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
             >
               <PlayCircle className="h-3.5 w-3.5" />
               <span>{analyticsToggling ? 'Starting...' : 'Start Live Analytics'}</span>
             </button>
           )}
-        </div>
-      )}
-
-      {/* Low Soda Banner */}
-      {lowStockHighDemandProducts.length > 0 && (
-        <div className="mb-6 rounded-2xl bg-amber-50 border border-amber-200 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <div className="h-9 w-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
-              <AlertTriangle className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-sm font-bold text-amber-950">
-                Low Soda Alert ({lowStockHighDemandProducts.length}{' '}
-                {lowStockHighDemandProducts.length === 1 ? 'drink' : 'drinks'})
-              </p>
-              <p className="text-xs text-amber-800 mt-0.5">
-                These drinks are running low because customers are buying them fast:{' '}
-                {lowStockHighDemandProducts
-                  .map(
-                    (p) =>
-                      `${p.name} (${formatVolume(p.availableStock, p.servingMl)} left, ${formatVolume(p.effectivePiecesSold, p.servingMl)} sold)`
-                  )
-                  .join(' • ')}
-              </p>
-            </div>
-          </div>
-          <Link
-            to="/owner/inventory"
-            className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition-colors"
-          >
-            Refill Soda
-          </Link>
         </div>
       )}
 
@@ -484,11 +450,11 @@ export default function OwnerDashboard() {
                 <span className="text-xs font-semibold text-[#6B7280] uppercase tracking-wider">
                   Cash Collected Today
                 </span>
-                <div className="h-8 w-8 rounded-lg bg-emerald-50 text-[#22C55E] flex items-center justify-center">
+                <div className="h-8 w-8 rounded-lg bg-emerald-50 text-[#4CBB17] flex items-center justify-center">
                   <IndianRupee className="h-4 w-4" />
                 </div>
               </div>
-              <p className="mt-2 text-2xl font-extrabold font-mono text-[#1E1B4B]">
+              <p className="mt-2 text-2xl font-extrabold font-mono text-[#113819]">
                 {formatINR(summary.collectedRevenue || 0)}
               </p>
               <p className="mt-1 text-xs text-[#6B7280]">
@@ -501,11 +467,11 @@ export default function OwnerDashboard() {
                 <span className="text-xs font-semibold text-[#6B7280] uppercase tracking-wider">
                   Cash Waiting at Counter
                 </span>
-                <div className="h-8 w-8 rounded-lg bg-[#F3EEFF] text-[#6D3FE0] flex items-center justify-center">
+                <div className="h-8 w-8 rounded-lg bg-[#EAFCE2] text-[#4CBB17] flex items-center justify-center">
                   <Clock className="h-4 w-4" />
                 </div>
               </div>
-              <p className="mt-2 text-2xl font-extrabold font-mono text-[#6D3FE0]">
+              <p className="mt-2 text-2xl font-extrabold font-mono text-[#4CBB17]">
                 {formatINR(summary.pendingRevenue || 0)}
               </p>
               <p className="mt-1 text-xs text-[#6B7280]">
@@ -518,11 +484,11 @@ export default function OwnerDashboard() {
                 <span className="text-xs font-semibold text-[#6B7280] uppercase tracking-wider">
                   Total Soda Sold Today
                 </span>
-                <div className="h-8 w-8 rounded-lg bg-[#F3EEFF] text-[#6D3FE0] flex items-center justify-center">
+                <div className="h-8 w-8 rounded-lg bg-[#EAFCE2] text-[#4CBB17] flex items-center justify-center">
                   <Package className="h-4 w-4" />
                 </div>
               </div>
-              <p className="mt-2 text-2xl font-extrabold font-mono text-[#1E1B4B]">
+              <p className="mt-2 text-2xl font-extrabold font-mono text-[#113819]">
                 {totalServedLitresLabel}
               </p>
               <p className="mt-1 text-xs text-[#6B7280]">
@@ -561,51 +527,14 @@ export default function OwnerDashboard() {
             </div>
           </div>
 
-          {/* Chart + Latest Updates */}
-          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-            <div className="xl:col-span-2 rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm">
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-                <div>
-                  <h2 className="text-base font-bold text-[#1E1B4B]">
-                    Drink Prices &amp; Movement Today
-                  </h2>
-                  <p className="text-xs text-[#6B7280]">
-                    See each drink&apos;s current Rupee price, whether it went up or down, and switch between Price Bars or Time Graph
-                  </p>
-                </div>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#F3EEFF] text-[#6D3FE0]">
-                  <span
-                    className={`h-1.5 w-1.5 rounded-full ${
-                      liveAnalyticsStopped
-                        ? 'bg-amber-500'
-                        : socketConnected
-                          ? 'bg-[#22C55E] animate-pulse'
-                          : 'bg-amber-500'
-                    }`}
-                  />
-                  {liveAnalyticsStopped
-                    ? 'Analytics Stopped'
-                    : socketConnected
-                      ? 'Live Updates'
-                      : 'Auto Refresh'}
-                </span>
-              </div>
-
-              <CombinedMarketChart
-                products={overview?.products || []}
-                combinedSeries={overview?.combinedSeries || []}
-                productPerformance={productPerformance}
-                liveAnalyticsStopped={liveAnalyticsStopped}
-                height={290}
-              />
-            </div>
-
+          {/* Latest Updates */}
+          <div>
             {/* Latest Shop Updates */}
             <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm flex flex-col">
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
-                  <Activity className="h-4 w-4 text-[#6D3FE0]" />
-                  <h2 className="text-base font-bold text-[#1E1B4B]">What Just Happened</h2>
+                  <Activity className="h-4 w-4 text-[#4CBB17]" />
+                  <h2 className="text-base font-bold text-[#113819]">What Just Happened</h2>
                 </div>
                 <span className="text-[11px] font-semibold text-[#6B7280]">
                   {combinedFeed.length} updates
@@ -624,17 +553,16 @@ export default function OwnerDashboard() {
                       className="rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] p-3 flex items-start gap-2.5"
                     >
                       <div
-                        className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${
-                          item.kind === 'order' || item.kind === 'orderStatus'
-                            ? 'bg-[#F3EEFF] text-[#6D3FE0]'
+                        className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${item.kind === 'order' || item.kind === 'orderStatus'
+                            ? 'bg-[#EAFCE2] text-[#4CBB17]'
                             : item.kind === 'priceBreak'
                               ? 'bg-amber-50 text-amber-600'
                               : item.direction === 'up'
-                                ? 'bg-emerald-50 text-[#22C55E]'
+                                ? 'bg-emerald-50 text-[#4CBB17]'
                                 : item.direction === 'down'
                                   ? 'bg-red-50 text-[#EF4444]'
                                   : 'bg-gray-100 text-[#6B7280]'
-                        }`}
+                          }`}
                       >
                         {item.kind === 'order' || item.kind === 'orderStatus' ? (
                           <ShoppingBag className="h-3.5 w-3.5" />
@@ -650,7 +578,7 @@ export default function OwnerDashboard() {
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2">
-                          <p className="text-xs font-bold text-[#1E1B4B] truncate">{item.title}</p>
+                          <p className="text-xs font-bold text-[#113819] truncate">{item.title}</p>
                           <span className="text-[10px] font-mono text-[#6B7280] shrink-0">
                             {formatShortTime(item.createdAt)}
                           </span>
@@ -658,11 +586,10 @@ export default function OwnerDashboard() {
                         <div className="mt-1 flex flex-wrap items-center gap-1.5">
                           {(item.direction === 'up' || item.direction === 'down') && (
                             <span
-                              className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold ${
-                                item.direction === 'up'
+                              className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold ${item.direction === 'up'
                                   ? 'bg-emerald-50 text-emerald-700'
                                   : 'bg-red-50 text-red-700'
-                              }`}
+                                }`}
                             >
                               {item.direction === 'up' ? 'PRICE UP ▲' : 'PRICE DOWN ▼'}
                             </span>
@@ -685,7 +612,7 @@ export default function OwnerDashboard() {
           <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
               <div>
-                <h2 className="text-base font-bold text-[#1E1B4B]">
+                <h2 className="text-base font-bold text-[#113819]">
                   Each Drink Today (Prices, Tank Left &amp; Cash Earned)
                 </h2>
                 <p className="text-xs text-[#6B7280]">
@@ -696,13 +623,13 @@ export default function OwnerDashboard() {
               <div className="flex items-center gap-3 shrink-0">
                 <Link
                   to="/owner/inventory"
-                  className="text-xs font-bold text-[#6D3FE0] hover:text-[#5B2BD6] hover:underline"
+                  className="text-xs font-bold text-[#4CBB17] hover:text-[#4CBB17] hover:underline"
                 >
                   Refill Tanks →
                 </Link>
                 <Link
                   to="/owner/price-manipulation"
-                  className="text-xs font-bold text-[#6D3FE0] hover:text-[#5B2BD6] hover:underline"
+                  className="text-xs font-bold text-[#4CBB17] hover:text-[#4CBB17] hover:underline"
                 >
                   Change Prices →
                 </Link>
@@ -755,7 +682,7 @@ export default function OwnerDashboard() {
                                 className="h-2.5 w-2.5 rounded-full shrink-0"
                                 style={{ backgroundColor: color }}
                               />
-                              <h3 className="text-sm font-extrabold text-[#1E1B4B] truncate">
+                              <h3 className="text-sm font-extrabold text-[#113819] truncate">
                                 {item.name}
                               </h3>
                               {item.status === 'inactive' && (
@@ -769,11 +696,10 @@ export default function OwnerDashboard() {
                         </div>
 
                         <span
-                          className={`inline-flex px-2.5 py-1 rounded-full text-[10px] font-bold border shrink-0 ${
-                            item.needsSetup || liveAnalyticsStopped
+                          className={`inline-flex px-2.5 py-1 rounded-full text-[10px] font-bold border shrink-0 ${item.needsSetup || liveAnalyticsStopped
                               ? 'bg-amber-50 text-amber-800 border-amber-200'
                               : DEMAND_BADGE[item.demandState] || DEMAND_BADGE.NORMAL
-                          }`}
+                            }`}
                         >
                           {item.needsSetup || liveAnalyticsStopped
                             ? 'Paused'
@@ -788,7 +714,7 @@ export default function OwnerDashboard() {
                             <span className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">
                               Price Per {stepMl} ml
                             </span>
-                            <p className="text-2xl font-extrabold font-mono text-[#1E1B4B]">
+                            <p className="text-2xl font-extrabold font-mono text-[#113819]">
                               {formatINR(item.currentPrice)}
                             </p>
                           </div>
@@ -827,15 +753,14 @@ export default function OwnerDashboard() {
                       {/* Tank Remaining Bar */}
                       <div className="rounded-xl bg-white border border-[#E5E7EB] p-3 space-y-1.5">
                         <div className="flex items-center justify-between gap-2 text-xs">
-                          <span className="font-bold text-[#1E1B4B]">Soda Left in Tank</span>
+                          <span className="font-bold text-[#113819]">Soda Left in Tank</span>
                           <span
-                            className={`font-mono font-extrabold ${
-                              isEmpty
+                            className={`font-mono font-extrabold ${isEmpty
                                 ? 'text-[#EF4444]'
                                 : isLow
                                   ? 'text-amber-600'
                                   : 'text-emerald-700'
-                            }`}
+                              }`}
                           >
                             {item.needsSetup
                               ? 'Needs Setup'
@@ -844,13 +769,12 @@ export default function OwnerDashboard() {
                         </div>
                         <div className="h-2.5 w-full rounded-full bg-gray-100 overflow-hidden">
                           <div
-                            className={`h-full rounded-full transition-all ${
-                              isEmpty
+                            className={`h-full rounded-full transition-all ${isEmpty
                                 ? 'bg-[#EF4444]'
                                 : isLow
                                   ? 'bg-amber-500'
-                                  : 'bg-[#22C55E]'
-                            }`}
+                                  : 'bg-[#4CBB17]'
+                              }`}
                             style={{ width: `${item.needsSetup ? 0 : tankPct}%` }}
                           />
                         </div>
@@ -872,7 +796,7 @@ export default function OwnerDashboard() {
                           <span className="text-[10px] font-bold uppercase text-[#6B7280]">
                             Sold Today
                           </span>
-                          <p className="text-sm font-extrabold font-mono text-[#1E1B4B]">
+                          <p className="text-sm font-extrabold font-mono text-[#113819]">
                             {item.effectivePiecesSold} cups
                           </p>
                           <span className="text-[10px] font-mono text-[#6B7280]">
@@ -883,7 +807,7 @@ export default function OwnerDashboard() {
                           <span className="text-[10px] font-bold uppercase text-[#6B7280]">
                             Money Earned
                           </span>
-                          <p className="text-sm font-extrabold font-mono text-[#22C55E]">
+                          <p className="text-sm font-extrabold font-mono text-[#4CBB17]">
                             {formatINR(item.revenue)}
                           </p>
                           <span className="text-[10px] text-[#6B7280]">Today&apos;s sales</span>
@@ -899,7 +823,7 @@ export default function OwnerDashboard() {
       )}
 
       {resetModalOpen && (
-        <div className="fixed inset-0 z-50 bg-[#1E1B4B]/45 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-[#113819]/45 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="w-full max-w-md rounded-2xl bg-white border border-[#E5E7EB] shadow-2xl overflow-hidden">
             <div className="flex items-center justify-between px-5 py-4 border-b border-[#E5E7EB] bg-[#FAFAFC]">
               <div className="flex items-center gap-2.5">
@@ -907,7 +831,7 @@ export default function OwnerDashboard() {
                   <RotateCcw className="h-4 w-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-extrabold text-[#1E1B4B]">
+                  <h3 className="text-sm font-extrabold text-[#113819]">
                     Start New Day (Clear All Data)
                   </h3>
                   <p className="text-[11px] text-[#6B7280]">
@@ -926,7 +850,7 @@ export default function OwnerDashboard() {
             </div>
 
             <div className="p-5 space-y-4">
-              <div className="rounded-xl bg-red-50/70 border border-red-200 p-3.5 text-xs text-[#1E1B4B] space-y-1.5">
+              <div className="rounded-xl bg-red-50/70 border border-red-200 p-3.5 text-xs text-[#113819] space-y-1.5">
                 <p className="font-bold text-[#EF4444]">This will permanently delete:</p>
                 <ul className="list-disc pl-4 space-y-1 text-[#4B5563]">
                   <li>All past orders, bills, and revenue totals (Cash Collected &amp; Held)</li>
@@ -939,7 +863,7 @@ export default function OwnerDashboard() {
                 </p>
               </div>
 
-              <label className="flex items-center gap-2.5 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] p-3 text-xs font-semibold text-[#1E1B4B] cursor-pointer">
+              <label className="flex items-center gap-2.5 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] p-3 text-xs font-semibold text-[#113819] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={resetTanksToZero}
@@ -954,7 +878,7 @@ export default function OwnerDashboard() {
                   type="button"
                   disabled={resettingDay}
                   onClick={() => setResetModalOpen(false)}
-                  className="px-4 py-2 rounded-xl border border-[#E5E7EB] text-xs font-semibold text-[#6B7280] hover:text-[#1E1B4B] cursor-pointer"
+                  className="px-4 py-2 rounded-xl border border-[#E5E7EB] text-xs font-semibold text-[#6B7280] hover:text-[#113819] cursor-pointer"
                 >
                   Cancel
                 </button>

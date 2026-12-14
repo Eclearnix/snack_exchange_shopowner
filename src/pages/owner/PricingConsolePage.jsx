@@ -45,11 +45,12 @@ import {
   FIXED_MIN_PRICE,
   clampWholeMarketPrice,
   healDecimalPricesAndConfigs,
+  isPlanetSodaCategory,
 } from '../../utils/wholeRupees';
 
 const DEMAND_BADGE = {
   HIGH: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  NORMAL: 'bg-[#F3EEFF] text-[#6D3FE0] border-[#6D3FE0]/25',
+  NORMAL: 'bg-[#EAFCE2] text-[#4CBB17] border-[#4CBB17]/25',
   LOW: 'bg-red-50 text-red-700 border-red-200',
 };
 
@@ -108,7 +109,11 @@ export default function PricingConsolePage() {
       else if (showRefreshing) setRefreshing(true);
       try {
         const res = await getOwnerPricing();
-        let list = res.data.items || [];
+        let list = (res.data.items || []).filter(
+          (entry) =>
+            entry.product?.pricingMode !== 'fixed_pos' &&
+            isPlanetSodaCategory(entry.product?.category)
+        );
         if (isPrimaryOwner) {
           const healed = await healDecimalPricesAndConfigs(list, {
             updateOwnerPricingConfig,
@@ -224,30 +229,30 @@ export default function PricingConsolePage() {
         prev.map((it) =>
           it.product._id === payload.productId
             ? {
-                ...it,
-                product: { ...it.product, currentPrice: payload.newPrice },
-                config: {
-                  ...it.config,
-                  currentDemandState: payload.demandState || it.config.currentDemandState,
-                },
-                cooldown:
-                  it.config.cooldownMinutes > 0
-                    ? {
-                        active: true,
-                        remainingSeconds: it.config.cooldownMinutes * 60,
-                        nextEligibleAt: new Date(
-                          Date.now() + it.config.cooldownMinutes * 60 * 1000
-                        ).toISOString(),
-                      }
-                    : it.cooldown,
-                latestHistory: {
-                  previousPrice: payload.previousPrice,
-                  newPrice: payload.newPrice,
-                  changeType: payload.changeType,
-                  reason: payload.reason,
-                  createdAt: payload.createdAt,
-                },
-              }
+              ...it,
+              product: { ...it.product, currentPrice: payload.newPrice },
+              config: {
+                ...it.config,
+                currentDemandState: payload.demandState || it.config.currentDemandState,
+              },
+              cooldown:
+                it.config.cooldownMinutes > 0
+                  ? {
+                    active: true,
+                    remainingSeconds: it.config.cooldownMinutes * 60,
+                    nextEligibleAt: new Date(
+                      Date.now() + it.config.cooldownMinutes * 60 * 1000
+                    ).toISOString(),
+                  }
+                  : it.cooldown,
+              latestHistory: {
+                previousPrice: payload.previousPrice,
+                newPrice: payload.newPrice,
+                changeType: payload.changeType,
+                reason: payload.reason,
+                createdAt: payload.createdAt,
+              },
+            }
             : it
         )
       );
@@ -275,13 +280,13 @@ export default function PricingConsolePage() {
         prev.map((it) =>
           it.product._id === payload.productId
             ? {
-                ...it,
-                config: { ...it.config, currentDemandState: payload.demandState },
-                inventory: {
-                  ...it.inventory,
-                  availableStock: payload.availableInventory ?? it.inventory.availableStock,
-                },
-              }
+              ...it,
+              config: { ...it.config, currentDemandState: payload.demandState },
+              inventory: {
+                ...it.inventory,
+                availableStock: payload.availableInventory ?? it.inventory.availableStock,
+              },
+            }
             : it
         )
       );
@@ -522,11 +527,10 @@ export default function PricingConsolePage() {
                 }
                 await loadPricingData({ silent: true, includeHistory: true });
               }}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border shadow-sm transition-colors cursor-pointer disabled:opacity-50 ${
-                liveAnalyticsStopped
-                  ? 'bg-[#22C55E] border-[#22C55E] text-white hover:brightness-95'
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border shadow-sm transition-colors cursor-pointer disabled:opacity-50 ${liveAnalyticsStopped
+                  ? 'bg-[#4CBB17] border-[#4CBB17] text-white hover:brightness-95'
                   : 'bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100'
-              }`}
+                }`}
             >
               {liveAnalyticsStopped ? (
                 <>
@@ -570,11 +574,10 @@ export default function PricingConsolePage() {
         <button
           type="button"
           onClick={() => setActiveTab('prices')}
-          className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${
-            activeTab === 'prices'
-              ? 'bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] text-white shadow-sm'
-              : 'text-[#6B7280] hover:text-[#1E1B4B] hover:bg-[#FAFAFC]'
-          }`}
+          className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${activeTab === 'prices'
+              ? 'bg-gradient-to-r from-[#4CBB17] to-[#4CBB17] text-[#113819] shadow-sm'
+              : 'text-[#6B7280] hover:text-[#113819] hover:bg-[#FAFAFC]'
+            }`}
         >
           <Activity className="h-4 w-4" />
           <span>Change Drink Prices</span>
@@ -583,11 +586,10 @@ export default function PricingConsolePage() {
         <button
           type="button"
           onClick={() => setActiveTab('triggers')}
-          className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${
-            activeTab === 'triggers'
-              ? 'bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] text-white shadow-sm'
-              : 'text-[#6B7280] hover:text-[#1E1B4B] hover:bg-[#FAFAFC]'
-          }`}
+          className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${activeTab === 'triggers'
+              ? 'bg-gradient-to-r from-[#4CBB17] to-[#4CBB17] text-[#113819] shadow-sm'
+              : 'text-[#6B7280] hover:text-[#113819] hover:bg-[#FAFAFC]'
+            }`}
         >
           <Zap className="h-4 w-4" />
           <span>Trigger Manipulation</span>
@@ -646,13 +648,12 @@ export default function PricingConsolePage() {
                     <ProductImage src={product.image} alt={product.name} className="h-12 w-12" />
                     <div>
                       <div className="flex items-center gap-2">
-                        <h3 className="text-lg font-extrabold text-[#1E1B4B]">{product.name}</h3>
+                        <h3 className="text-lg font-extrabold text-[#113819]">{product.name}</h3>
                         <span
-                          className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
-                            effectiveDemand === 'PAUSED'
+                          className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${effectiveDemand === 'PAUSED'
                               ? 'bg-amber-50 text-amber-800 border-amber-200'
                               : DEMAND_BADGE[effectiveDemand] || DEMAND_BADGE.NORMAL
-                          }`}
+                            }`}
                         >
                           {effectiveDemand === 'PAUSED'
                             ? 'New Day (Paused)'
@@ -663,9 +664,8 @@ export default function PricingConsolePage() {
                         <span>
                           Left:{' '}
                           <strong
-                            className={`font-mono ${
-                              isLowStock ? 'text-[#EF4444]' : 'text-[#1E1B4B]'
-                            }`}
+                            className={`font-mono ${isLowStock ? 'text-[#EF4444]' : 'text-[#113819]'
+                              }`}
                           >
                             {formatVolume(availableStock, eff.servingMl)}
                           </strong>
@@ -673,19 +673,18 @@ export default function PricingConsolePage() {
                         <span>•</span>
                         <span>
                           Served:{' '}
-                          <strong className="font-mono text-[#1E1B4B]">
+                          <strong className="font-mono text-[#113819]">
                             {formatVolume(piecesSold, eff.servingMl)}
                           </strong>
                         </span>
                         <span>•</span>
                         <span
-                          className={`inline-flex items-center gap-1 font-semibold ${
-                            liveAnalyticsStopped || Number(config.cooldownMinutes) >= 720
+                          className={`inline-flex items-center gap-1 font-semibold ${liveAnalyticsStopped || Number(config.cooldownMinutes) >= 720
                               ? 'text-[#6B7280]'
                               : cooldown?.active
                                 ? 'text-amber-600'
-                                : 'text-[#22C55E]'
-                          }`}
+                                : 'text-[#4CBB17]'
+                            }`}
                         >
                           <Clock className="h-3.5 w-3.5" />
                           {liveAnalyticsStopped || Number(config.cooldownMinutes) >= 720
@@ -699,7 +698,7 @@ export default function PricingConsolePage() {
                   </div>
 
                   <div className="text-right">
-                    <p className="text-3xl font-extrabold font-mono text-[#1E1B4B]">
+                    <p className="text-3xl font-extrabold font-mono text-[#113819]">
                       {formatINR(product.currentPrice)}
                     </p>
                     <p className="text-xs font-medium text-[#6B7280]">
@@ -725,7 +724,7 @@ export default function PricingConsolePage() {
                   {latestHistory && (
                     <p className="text-xs text-[#6B7280] truncate">
                       Last change:{' '}
-                      <span className="font-semibold text-[#1E1B4B]">
+                      <span className="font-semibold text-[#113819]">
                         {formatPriceChangeLabel(latestHistory.changeType)}
                       </span>
                       {latestHistory.reason
@@ -736,10 +735,10 @@ export default function PricingConsolePage() {
                 </div>
 
                 {/* Big, Simple Daily Price Buttons */}
-                <div className="relative z-10 rounded-xl bg-[#F8F7FC]/95 backdrop-blur-[1px] border border-[#E5E7EB] p-4 space-y-3">
+                <div className="relative z-10 rounded-xl bg-[#F4FCF5]/95 backdrop-blur-[1px] border border-[#E5E7EB] p-4 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-sm font-bold text-[#1E1B4B] flex items-center gap-1.5">
-                      <Activity className="h-4 w-4 text-[#6D3FE0]" />
+                    <span className="text-sm font-bold text-[#113819] flex items-center gap-1.5">
+                      <Activity className="h-4 w-4 text-[#4CBB17]" />
                       Change Price Now
                     </span>
 
@@ -747,7 +746,7 @@ export default function PricingConsolePage() {
                       type="button"
                       disabled={!isPrimaryOwner}
                       onClick={() => setRuleModalItem(entry)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#E5E7EB] hover:border-[#6D3FE0] text-xs font-bold text-[#6D3FE0] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#E5E7EB] hover:border-[#4CBB17] text-xs font-bold text-[#4CBB17] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       <SlidersHorizontal className="h-3.5 w-3.5" />
                       <span>Automatic Rules</span>
@@ -764,7 +763,7 @@ export default function PricingConsolePage() {
                         product.currentPrice >= FIXED_MAX_PRICE
                       }
                       onClick={() => handleManualAdjust(pid, 'increase')}
-                      className="h-11 inline-flex items-center justify-center gap-1.5 px-4 rounded-xl bg-[#22C55E] hover:brightness-95 text-white text-sm font-bold shadow-sm cursor-pointer disabled:opacity-50"
+                      className="h-11 inline-flex items-center justify-center gap-1.5 px-4 rounded-xl bg-[#4CBB17] hover:brightness-95 text-white text-sm font-bold shadow-sm cursor-pointer disabled:opacity-50"
                     >
                       <Plus className="h-4 w-4" />
                       <span>
@@ -805,7 +804,7 @@ export default function PricingConsolePage() {
                         setCustomSteps((prev) => ({ ...prev, [pid]: e.target.value }))
                       }
                       placeholder={`Change by whole ₹ (normal +₹${wholeIncrease} / -₹${wholeDecrease})`}
-                      className="h-10 rounded-xl bg-white border border-[#E5E7EB] px-3 text-xs font-mono text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0] disabled:opacity-60"
+                      className="h-10 rounded-xl bg-white border border-[#E5E7EB] px-3 text-xs font-mono text-[#113819] focus:outline-none focus:border-[#4CBB17] disabled:opacity-60"
                     />
                     <input
                       type="text"
@@ -815,22 +814,21 @@ export default function PricingConsolePage() {
                         setManualReasons((prev) => ({ ...prev, [pid]: e.target.value }))
                       }
                       placeholder="Short note (optional, e.g. Busy crowd)"
-                      className="h-10 rounded-xl bg-white border border-[#E5E7EB] px-3 text-xs text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0] disabled:opacity-60"
+                      className="h-10 rounded-xl bg-white border border-[#E5E7EB] px-3 text-xs text-[#113819] focus:outline-none focus:border-[#4CBB17] disabled:opacity-60"
                     />
                   </div>
 
                   {/* Raise Price Only After X Customer Orders (Any Bottle Count) */}
-                  <div className="rounded-xl bg-white border border-[#6D3FE0]/25 p-3 space-y-2">
+                  <div className="rounded-xl bg-white border border-[#4CBB17]/25 p-3 space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-[#1E1B4B]">
+                      <span className="text-xs font-bold text-[#113819]">
                         Auto Raise After How Many Orders?
                       </span>
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
-                          Number(config.salesThreshold) < 90000
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${Number(config.salesThreshold) < 90000
                             ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                             : 'bg-amber-50 text-amber-800 border-amber-200'
-                        }`}
+                          }`}
                       >
                         {Number(config.salesThreshold) < 90000
                           ? `Active: +₹${wholeIncrease} every ${config.salesThreshold} orders (${config.ordersSinceLastStep || 0}/${config.salesThreshold} bills)`
@@ -852,7 +850,7 @@ export default function PricingConsolePage() {
                           onChange={(e) =>
                             setSalesCountTargets((prev) => ({ ...prev, [pid]: e.target.value }))
                           }
-                          className="w-full h-9 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2.5 text-xs font-mono font-bold text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0] disabled:opacity-60"
+                          className="w-full h-9 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2.5 text-xs font-mono font-bold text-[#113819] focus:outline-none focus:border-[#4CBB17] disabled:opacity-60"
                         />
                       </div>
 
@@ -869,7 +867,7 @@ export default function PricingConsolePage() {
                           onChange={(e) =>
                             setRaiseAmounts((prev) => ({ ...prev, [pid]: e.target.value }))
                           }
-                          className="w-full h-9 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2.5 text-xs font-mono font-bold text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0] disabled:opacity-60"
+                          className="w-full h-9 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2.5 text-xs font-mono font-bold text-[#113819] focus:outline-none focus:border-[#4CBB17] disabled:opacity-60"
                         />
                       </div>
 
@@ -877,7 +875,7 @@ export default function PricingConsolePage() {
                         type="button"
                         disabled={!isPrimaryOwner || busyAction === `${pid}-count-rule`}
                         onClick={() => handleSaveCountRule(entry)}
-                        className="sm:mt-4 h-9 px-3.5 rounded-lg bg-[#6D3FE0] hover:bg-[#5B2BD6] text-white text-xs font-bold cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                        className="sm:mt-4 h-9 px-3.5 rounded-lg bg-[#4CBB17] hover:bg-[#4CBB17] text-[#113819] text-xs font-bold cursor-pointer disabled:opacity-50 whitespace-nowrap"
                       >
                         {busyAction === `${pid}-count-rule` ? 'Saving...' : 'Save Rule'}
                       </button>
@@ -894,7 +892,7 @@ export default function PricingConsolePage() {
                         onChange={(e) =>
                           setSkipWaitTimers((prev) => ({ ...prev, [pid]: e.target.checked }))
                         }
-                        className="h-4 w-4 rounded accent-[#6D3FE0] cursor-pointer"
+                        className="h-4 w-4 rounded accent-[#4CBB17] cursor-pointer"
                       />
                       <span>Change now (skip wait time)</span>
                     </label>
@@ -903,7 +901,7 @@ export default function PricingConsolePage() {
                       type="button"
                       disabled={!isPrimaryOwner || busyAction === `${pid}-check`}
                       onClick={() => handleAutoCheckNow(pid)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1E1B4B] hover:bg-[#6D3FE0] text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#113819] hover:bg-[#4CBB17] text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
                     >
                       <Play className="h-3.5 w-3.5" />
                       <span>Check Sales &amp; Update Price</span>
@@ -917,13 +915,13 @@ export default function PricingConsolePage() {
       ) : (
         /* Trigger Manipulation Tab — Instant Price Controls & Auto Triggers */
         <div className="space-y-5">
-          <div className="rounded-2xl bg-[#F3EEFF] border border-[#6D3FE0]/25 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="rounded-2xl bg-[#EAFCE2] border border-[#4CBB17]/25 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-start gap-3">
-              <div className="h-9 w-9 rounded-xl bg-[#6D3FE0] text-white flex items-center justify-center shrink-0">
+              <div className="h-9 w-9 rounded-xl bg-[#4CBB17] text-[#113819] flex items-center justify-center shrink-0">
                 <Zap className="h-5 w-5" />
               </div>
               <div>
-                <p className="text-sm font-bold text-[#1E1B4B]">
+                <p className="text-sm font-bold text-[#113819]">
                   Quick Price &amp; Trigger Manipulation
                 </p>
                 <p className="text-xs text-[#6B7280] mt-0.5">
@@ -955,14 +953,14 @@ export default function PricingConsolePage() {
                     <div className="flex items-center gap-3">
                       <ProductImage src={product.image} alt={product.name} className="h-12 w-12" />
                       <div>
-                        <h3 className="text-lg font-extrabold text-[#1E1B4B]">{product.name}</h3>
+                        <h3 className="text-lg font-extrabold text-[#113819]">{product.name}</h3>
                         <p className="text-xs text-[#6B7280]">
                           Left:{' '}
-                          <strong className="text-[#1E1B4B]">
+                          <strong className="text-[#113819]">
                             {formatVolume(availableStock, eff.servingMl)}
                           </strong>{' '}
                           • Fixed Range:{' '}
-                          <strong className="font-mono text-[#1E1B4B]">
+                          <strong className="font-mono text-[#113819]">
                             {formatINR(FIXED_MIN_PRICE)} – {formatINR(FIXED_MAX_PRICE)}
                           </strong>
                         </p>
@@ -974,7 +972,7 @@ export default function PricingConsolePage() {
                         <span className="block text-[10px] font-bold uppercase text-[#6B7280]">
                           Price Now
                         </span>
-                        <span className="text-2xl font-extrabold font-mono text-[#1E1B4B]">
+                        <span className="text-2xl font-extrabold font-mono text-[#113819]">
                           {formatINR(product.currentPrice)}
                         </span>
                       </div>
@@ -983,7 +981,7 @@ export default function PricingConsolePage() {
                         type="button"
                         disabled={!isPrimaryOwner}
                         onClick={() => setRuleModalItem(entry)}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#E5E7EB] hover:border-[#6D3FE0] text-xs font-bold text-[#6D3FE0] cursor-pointer disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#E5E7EB] hover:border-[#4CBB17] text-xs font-bold text-[#4CBB17] cursor-pointer disabled:opacity-50"
                       >
                         <SlidersHorizontal className="h-3.5 w-3.5" />
                         <span>Automatic Rules</span>
@@ -992,9 +990,9 @@ export default function PricingConsolePage() {
                   </div>
 
                   {/* Quick Tap Preset Prices */}
-                  <div className="relative z-10 rounded-xl bg-[#F3EEFF]/80 border border-[#6D3FE0]/25 p-4 space-y-3">
+                  <div className="relative z-10 rounded-xl bg-[#EAFCE2]/80 border border-[#4CBB17]/25 p-4 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-xs font-extrabold text-[#1E1B4B]">
+                      <span className="text-xs font-extrabold text-[#113819]">
                         Pick Quick Price or Type Any Amount
                       </span>
 
@@ -1008,7 +1006,7 @@ export default function PricingConsolePage() {
                               [pid]: String(FIXED_MIN_PRICE),
                             }))
                           }
-                          className="px-2.5 py-1 rounded-lg bg-white border border-[#E5E7EB] hover:border-[#6D3FE0] text-xs font-mono font-bold text-[#1E1B4B] cursor-pointer disabled:opacity-50"
+                          className="px-2.5 py-1 rounded-lg bg-white border border-[#E5E7EB] hover:border-[#4CBB17] text-xs font-mono font-bold text-[#113819] cursor-pointer disabled:opacity-50"
                         >
                           Base {formatINR(FIXED_MIN_PRICE)}
                         </button>
@@ -1018,7 +1016,7 @@ export default function PricingConsolePage() {
                           onClick={() =>
                             setTargetPrices((prev) => ({ ...prev, [pid]: String(midpoint) }))
                           }
-                          className="px-2.5 py-1 rounded-lg bg-white border border-[#E5E7EB] hover:border-[#6D3FE0] text-xs font-mono font-bold text-[#1E1B4B] cursor-pointer disabled:opacity-50"
+                          className="px-2.5 py-1 rounded-lg bg-white border border-[#E5E7EB] hover:border-[#4CBB17] text-xs font-mono font-bold text-[#113819] cursor-pointer disabled:opacity-50"
                         >
                           Middle {formatINR(midpoint)}
                         </button>
@@ -1031,7 +1029,7 @@ export default function PricingConsolePage() {
                               [pid]: String(FIXED_MAX_PRICE),
                             }))
                           }
-                          className="px-2.5 py-1 rounded-lg bg-white border border-[#E5E7EB] hover:border-[#6D3FE0] text-xs font-mono font-bold text-[#1E1B4B] cursor-pointer disabled:opacity-50"
+                          className="px-2.5 py-1 rounded-lg bg-white border border-[#E5E7EB] hover:border-[#4CBB17] text-xs font-mono font-bold text-[#113819] cursor-pointer disabled:opacity-50"
                         >
                           Max {formatINR(FIXED_MAX_PRICE)}
                         </button>
@@ -1046,7 +1044,7 @@ export default function PricingConsolePage() {
                               ),
                             }))
                           }
-                          className="px-2.5 py-1 rounded-lg bg-white border border-[#E5E7EB] hover:border-[#6D3FE0] text-xs font-mono font-bold text-[#6D3FE0] cursor-pointer disabled:opacity-50"
+                          className="px-2.5 py-1 rounded-lg bg-white border border-[#E5E7EB] hover:border-[#4CBB17] text-xs font-mono font-bold text-[#4CBB17] cursor-pointer disabled:opacity-50"
                         >
                           Saved {formatINR(clampWholeMarketPrice(config.priceBreakTarget, FIXED_MIN_PRICE))}
                         </button>
@@ -1065,7 +1063,7 @@ export default function PricingConsolePage() {
                           setTargetPrices((prev) => ({ ...prev, [pid]: e.target.value }))
                         }
                         placeholder={`Price (${product.minPrice}–${product.maxPrice})`}
-                        className="sm:w-32 h-10 rounded-xl bg-white border border-[#E5E7EB] px-3 text-sm font-mono font-bold text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0] disabled:opacity-60"
+                        className="sm:w-32 h-10 rounded-xl bg-white border border-[#E5E7EB] px-3 text-sm font-mono font-bold text-[#113819] focus:outline-none focus:border-[#4CBB17] disabled:opacity-60"
                       />
                       <input
                         type="text"
@@ -1075,7 +1073,7 @@ export default function PricingConsolePage() {
                           setTargetReasons((prev) => ({ ...prev, [pid]: e.target.value }))
                         }
                         placeholder="Short note (optional, e.g. Afternoon offer)"
-                        className="flex-1 h-10 rounded-xl bg-white border border-[#E5E7EB] px-3 text-xs text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0] disabled:opacity-60"
+                        className="flex-1 h-10 rounded-xl bg-white border border-[#E5E7EB] px-3 text-xs text-[#113819] focus:outline-none focus:border-[#4CBB17] disabled:opacity-60"
                       />
                       <button
                         type="button"
@@ -1085,7 +1083,7 @@ export default function PricingConsolePage() {
                           busyAction === `${pid}-trigger`
                         }
                         onClick={() => handleApplyDirectPrice(pid)}
-                        className="h-10 px-4 rounded-xl bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] hover:brightness-95 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 shadow-sm cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                        className="h-10 px-4 rounded-xl bg-gradient-to-r from-[#4CBB17] to-[#4CBB17] hover:brightness-95 text-[#113819] text-xs font-bold inline-flex items-center justify-center gap-1.5 shadow-sm cursor-pointer disabled:opacity-50 whitespace-nowrap"
                       >
                         <Zap className="h-3.5 w-3.5" />
                         <span>Set Price Now</span>

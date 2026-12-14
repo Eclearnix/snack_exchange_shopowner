@@ -1,6 +1,26 @@
 export const FIXED_MIN_PRICE = 25;
 export const FIXED_MAX_PRICE = 35;
 
+export const SE_POS_CATEGORIES = [
+  'planet Sodas',
+  'Mojitos',
+  'Popcorn',
+  'Burgers',
+  'Pizza',
+  'Campa Bottles',
+  'French Fries',
+  'Crunchies & Fries Corner',
+  'Gourmet & Bespoke Foods',
+  'MRP Items',
+  'Package items',
+  'Cookies',
+];
+
+export const isPlanetSodaCategory = (category = '') => {
+  const norm = String(category || '').trim().toLowerCase();
+  return norm === 'planet sodas' || norm === 'planet soda';
+};
+
 const isWholeNumber = (val) => {
   const num = Number(val);
   return Number.isFinite(num) && Number.isInteger(num);
@@ -89,6 +109,9 @@ export const healDecimalPricesAndConfigs = async (
       const cfg = entry?.config || {};
       const pid = product?._id;
       if (!pid) return;
+      if (product?.pricingMode === 'fixed_pos' || !isPlanetSodaCategory(product?.category)) {
+        return;
+      }
 
       const patch = buildWholeRupeeConfigPatch(product, cfg);
 

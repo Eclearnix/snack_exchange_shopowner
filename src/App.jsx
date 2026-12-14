@@ -15,14 +15,15 @@ import PricingConsolePage from './pages/owner/PricingConsolePage';
 import InventoryPage from './pages/owner/InventoryPage';
 import TeamAccessPage from './pages/owner/TeamAccessPage';
 import OwnerProfilePage from './pages/owner/OwnerProfilePage';
+import SePosPage from './pages/owner/SePosPage';
 
 function RootRedirect() {
   const { isAuthenticated, loading } = useAuth();
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F8F7FC] flex items-center justify-center">
-        <div className="h-8 w-8 rounded-full border-2 border-[#6D3FE0] border-t-transparent animate-spin" />
+      <div className="min-h-screen bg-[#F4FCF5] flex items-center justify-center">
+        <div className="h-8 w-8 rounded-full border-2 border-[#4CBB17] border-t-transparent animate-spin" />
       </div>
     );
   }
@@ -38,105 +39,113 @@ export default function App() {
       <AuthProvider>
         <SocketProvider>
           <BrowserRouter>
-          <Routes>
-            <Route path="/" element={<RootRedirect />} />
+            <Routes>
+              <Route path="/" element={<RootRedirect />} />
 
-            <Route
-              path="/login"
-              element={
-                <PublicOnlyRoute>
-                  <LoginPage />
-                </PublicOnlyRoute>
-              }
-            />
-            <Route path="/accept-invite" element={<AcceptInvitePage />} />
+              <Route
+                path="/login"
+                element={
+                  <PublicOnlyRoute>
+                    <LoginPage />
+                  </PublicOnlyRoute>
+                }
+              />
+              <Route path="/accept-invite" element={<AcceptInvitePage />} />
 
-            <Route
-              path="/owner/welcome"
-              element={
-                <ProtectedRoute>
-                  <PostLoginChoicePage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/owner/dashboard"
-              element={
-                <ProtectedRoute>
-                  <OwnerDashboard />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/owner/live-market"
-              element={
-                <ProtectedRoute>
-                  <LiveMarketPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/owner/tv"
-              element={
-                <ProtectedRoute>
-                  <MarketTvPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/owner/products"
-              element={
-                <ProtectedRoute>
-                  <ProductsManagerPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/owner/pricing"
-              element={
-                <ProtectedRoute>
-                  <PricingConsolePage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/owner/price-manipulation"
-              element={
-                <ProtectedRoute>
-                  <PricingConsolePage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/owner/inventory"
-              element={
-                <ProtectedRoute>
-                  <InventoryPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/owner/team"
-              element={
-                <ProtectedRoute>
-                  <TeamAccessPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/owner/profile"
-              element={
-                <ProtectedRoute>
-                  <OwnerProfilePage />
-                </ProtectedRoute>
-              }
-            />
+              <Route
+                path="/owner/welcome"
+                element={
+                  <ProtectedRoute>
+                    <PostLoginChoicePage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/owner/dashboard"
+                element={
+                  <ProtectedRoute>
+                    <OwnerDashboard />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/owner/live-market"
+                element={
+                  <ProtectedRoute>
+                    <LiveMarketPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/owner/tv"
+                element={
+                  <ProtectedRoute>
+                    <MarketTvPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/owner/products"
+                element={
+                  <ProtectedRoute>
+                    <ProductsManagerPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/owner/pricing"
+                element={
+                  <ProtectedRoute>
+                    <PricingConsolePage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/owner/price-manipulation"
+                element={
+                  <ProtectedRoute>
+                    <PricingConsolePage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/owner/inventory"
+                element={
+                  <ProtectedRoute>
+                    <InventoryPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/owner/team"
+                element={
+                  <ProtectedRoute>
+                    <TeamAccessPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/owner/profile"
+                element={
+                  <ProtectedRoute>
+                    <OwnerProfilePage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/owner/pos"
+                element={
+                  <ProtectedRoute>
+                    <SePosPage />
+                  </ProtectedRoute>
+                }
+              />
 
-            <Route path="*" element={<RootRedirect />} />
-          </Routes>
-        </BrowserRouter>
-      </SocketProvider>
-    </AuthProvider>
+              <Route path="*" element={<RootRedirect />} />
+            </Routes>
+          </BrowserRouter>
+        </SocketProvider>
+      </AuthProvider>
     </ToastProvider>
   );
 }

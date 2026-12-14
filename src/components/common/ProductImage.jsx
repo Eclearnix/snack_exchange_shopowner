@@ -13,9 +13,9 @@ export default function ProductImage({ src, alt, className = 'h-12 w-12' }) {
   if (!resolvedSrc || failed) {
     return (
       <div
-        className={`${className} rounded-xl bg-[#F3EEFF] border border-[#6D3FE0]/20 flex items-center justify-center shrink-0`}
+        className={`${className} rounded-xl bg-[#EAFCE2] border border-[#4CBB17]/20 flex items-center justify-center shrink-0`}
       >
-        <CupSoda className="h-5 w-5 text-[#6D3FE0]" />
+        <CupSoda className="h-5 w-5 text-[#4CBB17]" />
       </div>
     );
   }

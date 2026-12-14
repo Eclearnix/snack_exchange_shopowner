@@ -57,13 +57,13 @@ function BarPriceTooltip({ active, payload }) {
   const Icon = meta.Icon;
 
   return (
-    <div className="rounded-2xl bg-white border border-[#E5E7EB] px-4 py-3 shadow-xl text-xs min-w-[220px] text-[#1E1B4B] space-y-2">
+    <div className="rounded-2xl bg-white border border-[#E5E7EB] px-4 py-3 shadow-xl text-xs min-w-[220px] text-[#113819] space-y-2">
       <div className="flex items-center justify-between gap-3">
         <span className="flex items-center gap-2 font-extrabold text-sm">
           <span className="h-3 w-3 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
           {item.name}
         </span>
-        <span className="font-mono font-extrabold text-base text-[#1E1B4B]">
+        <span className="font-mono font-extrabold text-base text-[#113819]">
           {formatINR(item.currentPrice)}
         </span>
       </div>
@@ -81,7 +81,7 @@ function BarPriceTooltip({ active, payload }) {
       {item.startPrice != null && (
         <div className="flex items-center justify-between text-[11px] text-[#6B7280]">
           <span>Started Today:</span>
-          <span className="font-mono font-semibold text-[#1E1B4B]">
+          <span className="font-mono font-semibold text-[#113819]">
             {formatINR(item.startPrice)} → {formatINR(item.currentPrice)}
           </span>
         </div>
@@ -89,7 +89,7 @@ function BarPriceTooltip({ active, payload }) {
 
       <div className="flex items-center justify-between text-[11px] text-[#6B7280]">
         <span>Allowed Limit:</span>
-        <span className="font-mono font-semibold text-[#1E1B4B]">
+        <span className="font-mono font-semibold text-[#113819]">
           {formatINR(item.minPrice)} – {formatINR(item.maxPrice)}
         </span>
       </div>
@@ -97,7 +97,7 @@ function BarPriceTooltip({ active, payload }) {
       {item.stockLabel && (
         <div className="flex items-center justify-between text-[11px] text-[#6B7280]">
           <span>Soda Left / Sold:</span>
-          <span className="font-mono font-semibold text-[#1E1B4B]">
+          <span className="font-mono font-semibold text-[#113819]">
             {item.stockLabel} • {item.soldCups} cups sold
           </span>
         </div>
@@ -111,7 +111,7 @@ function TimeSeriesTooltip({ active, payload, startPricesByName }) {
   const fullTime = payload[0]?.payload?.fullTime || payload[0]?.payload?.time;
 
   return (
-    <div className="rounded-2xl bg-white border border-[#E5E7EB] px-4 py-3 shadow-xl text-xs min-w-[230px] text-[#1E1B4B]">
+    <div className="rounded-2xl bg-white border border-[#E5E7EB] px-4 py-3 shadow-xl text-xs min-w-[230px] text-[#113819]">
       <p className="text-[11px] font-semibold text-[#6B7280] mb-2 pb-1.5 border-b border-[#E5E7EB]">
         Time: {fullTime}
       </p>
@@ -134,7 +134,7 @@ function TimeSeriesTooltip({ active, payload, startPricesByName }) {
                 {entry.dataKey}
               </span>
               <div className="flex items-center gap-1.5">
-                <span className="font-mono font-extrabold text-[#1E1B4B]">{formatINR(val)}</span>
+                <span className="font-mono font-extrabold text-[#113819]">{formatINR(val)}</span>
                 <span
                   className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold border ${meta.pillClass}`}
                 >
@@ -276,14 +276,13 @@ export default function CombinedMarketChart({
                 setSelectedDrinkName((prev) => (prev === drink.name ? 'ALL' : drink.name))
               }
               title="Click to view only this drink on the graph"
-              className={`text-left rounded-xl p-3 border transition-all cursor-pointer ${
-                isFocused
-                  ? 'bg-[#F3EEFF] border-[#6D3FE0] ring-2 ring-[#6D3FE0]/20 shadow-sm'
-                  : 'bg-[#FAFAFC] hover:bg-white border-[#E5E7EB] hover:border-[#6D3FE0]/40'
-              }`}
+              className={`text-left rounded-xl p-3 border transition-all cursor-pointer ${isFocused
+                  ? 'bg-[#EAFCE2] border-[#4CBB17] ring-2 ring-[#4CBB17]/20 shadow-sm'
+                  : 'bg-[#FAFAFC] hover:bg-white border-[#E5E7EB] hover:border-[#4CBB17]/40'
+                }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="flex items-center gap-1.5 text-xs font-extrabold text-[#1E1B4B] truncate">
+                <span className="flex items-center gap-1.5 text-xs font-extrabold text-[#113819] truncate">
                   <span
                     className="h-2.5 w-2.5 rounded-full shrink-0"
                     style={{ backgroundColor: drink.color }}
@@ -299,7 +298,7 @@ export default function CombinedMarketChart({
               </div>
 
               <div className="mt-1.5 flex items-baseline justify-between gap-2">
-                <span className="text-xl font-extrabold font-mono text-[#1E1B4B]">
+                <span className="text-xl font-extrabold font-mono text-[#113819]">
                   {formatINR(drink.currentPrice)}
                 </span>
                 <span className="text-[10px] font-semibold text-[#6B7280]">
@@ -333,11 +332,10 @@ export default function CombinedMarketChart({
           <button
             type="button"
             onClick={() => setSelectedDrinkName('ALL')}
-            className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-              effectiveSelected === 'ALL'
-                ? 'bg-[#1E1B4B] text-white'
-                : 'bg-white border border-[#E5E7EB] text-[#6B7280] hover:text-[#1E1B4B]'
-            }`}
+            className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${effectiveSelected === 'ALL'
+                ? 'bg-[#113819] text-white'
+                : 'bg-white border border-[#E5E7EB] text-[#6B7280] hover:text-[#113819]'
+              }`}
           >
             All Drinks
           </button>
@@ -346,11 +344,10 @@ export default function CombinedMarketChart({
               key={drink.id}
               type="button"
               onClick={() => setSelectedDrinkName(drink.name)}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                effectiveSelected === drink.name
-                  ? 'bg-[#6D3FE0] text-white shadow-sm'
-                  : 'bg-white border border-[#E5E7EB] text-[#1E1B4B] hover:border-[#6D3FE0]/40'
-              }`}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${effectiveSelected === drink.name
+                  ? 'bg-[#4CBB17] text-[#113819] shadow-sm'
+                  : 'bg-white border border-[#E5E7EB] text-[#113819] hover:border-[#4CBB17]/40'
+                }`}
             >
               <span
                 className="h-2 w-2 rounded-full shrink-0"
@@ -367,11 +364,10 @@ export default function CombinedMarketChart({
           <button
             type="button"
             onClick={() => setViewMode('bars')}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold transition-colors cursor-pointer ${
-              viewMode === 'bars'
-                ? 'bg-[#6D3FE0] text-white'
-                : 'text-[#6B7280] hover:text-[#1E1B4B]'
-            }`}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold transition-colors cursor-pointer ${viewMode === 'bars'
+                ? 'bg-[#4CBB17] text-[#113819]'
+                : 'text-[#6B7280] hover:text-[#113819]'
+              }`}
           >
             <BarChart3 className="h-3.5 w-3.5" />
             <span>Price Bars (Easy)</span>
@@ -379,11 +375,10 @@ export default function CombinedMarketChart({
           <button
             type="button"
             onClick={() => setViewMode('timeline')}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold transition-colors cursor-pointer ${
-              viewMode === 'timeline'
-                ? 'bg-[#6D3FE0] text-white'
-                : 'text-[#6B7280] hover:text-[#1E1B4B]'
-            }`}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold transition-colors cursor-pointer ${viewMode === 'timeline'
+                ? 'bg-[#4CBB17] text-[#113819]'
+                : 'text-[#6B7280] hover:text-[#113819]'
+              }`}
           >
             <LineChartIcon className="h-3.5 w-3.5" />
             <span>Time Graph</span>
@@ -396,18 +391,18 @@ export default function CombinedMarketChart({
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#6B7280]">
           {viewMode === 'bars' ? (
             <span>
-              <strong className="text-[#1E1B4B]">How to read:</strong> Taller bar = higher price.
+              <strong className="text-[#113819]">How to read:</strong> Taller bar = higher price.
               Exact Rupee (₹) price is written above each drink bar.
             </span>
           ) : (
             <span>
-              <strong className="text-[#1E1B4B]">How to read:</strong> Going{' '}
+              <strong className="text-[#113819]">How to read:</strong> Going{' '}
               <span className="font-bold text-emerald-700">UP ↑</span> = price increased • Going{' '}
               <span className="font-bold text-red-600">DOWN ↓</span> = price decreased
             </span>
           )}
           {selectedDrinkObj && (
-            <span className="font-semibold text-[#6D3FE0]">
+            <span className="font-semibold text-[#4CBB17]">
               Showing only {selectedDrinkObj.name} (Range {formatINR(selectedDrinkObj.minPrice)} –{' '}
               {formatINR(selectedDrinkObj.maxPrice)})
             </span>
@@ -426,7 +421,7 @@ export default function CombinedMarketChart({
                 <XAxis
                   dataKey="name"
                   stroke="#9CA3AF"
-                  tick={{ fill: '#1E1B4B', fontSize: 12, fontWeight: 700 }}
+                  tick={{ fill: '#113819', fontSize: 12, fontWeight: 700 }}
                   tickLine={false}
                 />
                 <YAxis
@@ -436,7 +431,7 @@ export default function CombinedMarketChart({
                   tickLine={false}
                   tickFormatter={(v) => `₹${v}`}
                 />
-                <Tooltip content={<BarPriceTooltip />} cursor={{ fill: '#F3EEFF', opacity: 0.45 }} />
+                <Tooltip content={<BarPriceTooltip />} cursor={{ fill: '#EAFCE2', opacity: 0.45 }} />
                 {selectedDrinkObj && (
                   <>
                     <ReferenceLine
@@ -452,12 +447,12 @@ export default function CombinedMarketChart({
                     />
                     <ReferenceLine
                       y={selectedDrinkObj.minPrice}
-                      stroke="#22C55E"
+                      stroke="#4CBB17"
                       strokeDasharray="4 4"
                       label={{
                         value: `Min ₹${selectedDrinkObj.minPrice}`,
                         position: 'insideBottomRight',
-                        fill: '#16A34A',
+                        fill: '#4CBB17',
                         fontSize: 11,
                       }}
                     />
@@ -471,7 +466,7 @@ export default function CombinedMarketChart({
                     dataKey="currentPrice"
                     position="top"
                     formatter={(val) => `₹${val}`}
-                    style={{ fill: '#1E1B4B', fontSize: 13, fontWeight: 800 }}
+                    style={{ fill: '#113819', fontSize: 13, fontWeight: 800 }}
                   />
                 </Bar>
               </BarChart>
@@ -502,16 +497,16 @@ export default function CombinedMarketChart({
                 />
                 <Tooltip
                   content={<TimeSeriesTooltip startPricesByName={startPricesByName} />}
-                  cursor={{ stroke: '#6D3FE0', strokeWidth: 1, strokeDasharray: '4 4' }}
+                  cursor={{ stroke: '#4CBB17', strokeWidth: 1, strokeDasharray: '4 4' }}
                 />
                 <ReferenceLine
                   y={selectedDrinkObj.minPrice}
-                  stroke="#22C55E"
+                  stroke="#4CBB17"
                   strokeDasharray="4 4"
                   label={{
                     value: `Lowest ₹${selectedDrinkObj.minPrice}`,
                     position: 'insideBottomLeft',
-                    fill: '#16A34A',
+                    fill: '#4CBB17',
                     fontSize: 11,
                   }}
                 />
@@ -555,7 +550,7 @@ export default function CombinedMarketChart({
                 />
                 <Tooltip
                   content={<TimeSeriesTooltip startPricesByName={startPricesByName} />}
-                  cursor={{ stroke: '#6D3FE0', strokeWidth: 1, strokeDasharray: '4 4' }}
+                  cursor={{ stroke: '#4CBB17', strokeWidth: 1, strokeDasharray: '4 4' }}
                 />
                 <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} iconType="circle" />
                 {activeLineProducts.map((product) => (

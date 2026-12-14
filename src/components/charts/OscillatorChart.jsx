@@ -62,10 +62,10 @@ export default function OscillatorChart({
       }`}
     >
       <div className="flex items-center justify-between text-[11px] mb-1.5">
-        <span className={`font-bold ${isDay ? 'text-[#1E1B4B]' : 'text-slate-200'}`}>
+        <span className={`font-bold ${isDay ? 'text-[#113819]' : 'text-slate-200'}`}>
           Buying Rush Meter
         </span>
-        <span className={`text-[10px] font-medium ${isDay ? 'text-emerald-700' : 'text-[#22C55E]'}`}>
+        <span className={`text-[10px] font-medium ${isDay ? 'text-emerald-700' : 'text-[#4CBB17]'}`}>
           Up = More People Buying
         </span>
       </div>
@@ -93,7 +93,7 @@ export default function OscillatorChart({
                 borderColor: isDay ? '#E5E7EB' : '#334155',
                 borderRadius: '8px',
                 fontSize: '11px',
-                color: isDay ? '#1E1B4B' : '#F8FAFC',
+                color: isDay ? '#113819' : '#F8FAFC',
               }}
             />
             <ReferenceLine y={0} stroke={isDay ? '#9CA3AF' : '#475569'} />
@@ -101,7 +101,7 @@ export default function OscillatorChart({
               {data.map((entry, idx) => (
                 <Cell
                   key={`mom-${idx}`}
-                  fill={entry.momentum >= 0 ? '#22C55E' : '#EF4444'}
+                  fill={entry.momentum >= 0 ? '#4CBB17' : '#EF4444'}
                   fillOpacity={0.85}
                 />
               ))}

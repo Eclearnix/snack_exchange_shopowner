@@ -26,6 +26,7 @@ import {
 } from '../../services/product.service';
 import { stockInProduct, updateProductInventory } from '../../services/inventory.service';
 import { applyDropBaseline, formatINR, formatVolume } from '../../utils/format';
+import { isPlanetSodaCategory } from '../../utils/wholeRupees';
 
 export default function ProductsManagerPage() {
   const { isPrimaryOwner, refreshUser } = useAuth();
@@ -79,15 +80,15 @@ export default function ProductsManagerPage() {
         prev.map((p) =>
           p._id === payload.productId
             ? {
-                ...p,
-                currentPrice: payload.newPrice,
-                pricing: {
-                  ...p.pricing,
-                  demandState: payload.demandState || p.pricing?.demandState,
-                  delta: payload.delta,
-                  direction: payload.direction,
-                },
-              }
+              ...p,
+              currentPrice: payload.newPrice,
+              pricing: {
+                ...p.pricing,
+                demandState: payload.demandState || p.pricing?.demandState,
+                delta: payload.delta,
+                direction: payload.direction,
+              },
+            }
             : p
         )
       );
@@ -98,39 +99,59 @@ export default function ProductsManagerPage() {
         prev.map((p) =>
           p._id === payload.productId
             ? {
-                ...p,
-                stock: {
-                  ...p.stock,
-                  availableStock: payload.availableStock ?? p.stock?.availableStock,
-                  piecesSold: payload.piecesSold ?? p.stock?.piecesSold,
-                  isLowStock: payload.isLowStock,
-                },
-              }
+              ...p,
+              stock: {
+                ...p.stock,
+                availableStock: payload.availableStock ?? p.stock?.availableStock,
+                piecesSold: payload.piecesSold ?? p.stock?.piecesSold,
+                isLowStock: payload.isLowStock,
+              },
+            }
             : p
         )
       );
     };
 
+    const handleProductsSync = () => {
+      loadProducts({ silent: true });
+    };
+
     socket.on('priceUpdated', handlePrice);
     socket.on('inventoryUpdated', handleStock);
+    socket.on('productsUpdated', handleProductsSync);
     return () => {
       socket.off('priceUpdated', handlePrice);
       socket.off('inventoryUpdated', handleStock);
+      socket.off('productsUpdated', handleProductsSync);
     };
-  }, [socket]);
+  }, [socket, loadProducts]);
 
   const categories = useMemo(() => {
-    const set = new Set(products.map((p) => p.category).filter(Boolean));
-    return ['All', ...Array.from(set)];
+    const unique = Array.from(new Set(products.map((p) => p.category).filter(Boolean)));
+    const sorted = unique.sort((a, b) => {
+      const aSoda = isPlanetSodaCategory(a);
+      const bSoda = isPlanetSodaCategory(b);
+      if (aSoda && !bSoda) return -1;
+      if (!aSoda && bSoda) return 1;
+      return a.localeCompare(b);
+    });
+    return ['All', ...sorted];
   }, [products]);
 
   const filteredProducts = useMemo(() => {
     const q = search.trim().toLowerCase();
     return products.filter((p) => {
       if (statusFilter !== 'all' && p.status !== statusFilter) return false;
-      if (categoryFilter !== 'All' && p.category !== categoryFilter) return false;
+      if (categoryFilter !== 'All') {
+        const directMatch =
+          String(p.category || '').toLowerCase() === categoryFilter.toLowerCase();
+        const parentMatch =
+          categoryFilter.toLowerCase() === 'mrp items' &&
+          String(p.parentCategory || '').toLowerCase() === 'mrp items';
+        if (!directMatch && !parentMatch) return false;
+      }
       if (q) {
-        const hay = `${p.name} ${p.description} ${p.category}`.toLowerCase();
+        const hay = `${p.name} ${p.description} ${p.category} ${p.sku || ''} ${p.zohoItemId || ''}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -205,7 +226,7 @@ export default function ProductsManagerPage() {
                 setEditingProduct(null);
                 setModalOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] text-white text-xs font-bold shadow-sm hover:brightness-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#4CBB17] to-[#4CBB17] text-[#113819] text-xs font-bold shadow-sm hover:brightness-95 cursor-pointer"
             >
               <Plus className="h-4 w-4" />
               <span>Add New Drink</span>
@@ -231,19 +252,17 @@ export default function ProductsManagerPage() {
 
       {isPrimaryOwner && (
         <div
-          className={`mb-5 rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-            allowCounterProductManipulation
-              ? 'bg-[#F3EEFF]/80 border-[#6D3FE0]/30'
+          className={`mb-5 rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${allowCounterProductManipulation
+              ? 'bg-[#EAFCE2]/80 border-[#4CBB17]/30'
               : 'bg-white border-[#E5E7EB]'
-          }`}
+            }`}
         >
           <div className="flex items-start gap-3">
             <div
-              className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 border ${
-                allowCounterProductManipulation
-                  ? 'bg-[#6D3FE0] text-white border-[#6D3FE0]'
+              className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 border ${allowCounterProductManipulation
+                  ? 'bg-[#4CBB17] text-[#113819] border-[#4CBB17]'
                   : 'bg-[#FAFAFC] text-[#6B7280] border-[#E5E7EB]'
-              }`}
+                }`}
             >
               {allowCounterProductManipulation ? (
                 <Unlock className="h-4 w-4" />
@@ -252,9 +271,9 @@ export default function ProductsManagerPage() {
               )}
             </div>
             <div>
-              <p className="text-sm font-extrabold text-[#1E1B4B]">
+              <p className="text-sm font-extrabold text-[#113819]">
                 Counter Person Drink Management:{' '}
-                <span className={allowCounterProductManipulation ? 'text-[#6D3FE0]' : 'text-[#6B7280]'}>
+                <span className={allowCounterProductManipulation ? 'text-[#4CBB17]' : 'text-[#6B7280]'}>
                   {allowCounterProductManipulation ? 'Enabled' : 'Disabled'}
                 </span>
               </p>
@@ -270,11 +289,10 @@ export default function ProductsManagerPage() {
             type="button"
             disabled={counterAccessToggling}
             onClick={toggleCounterProductManipulation}
-            className={`inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-bold shadow-sm cursor-pointer disabled:opacity-60 shrink-0 transition-colors ${
-              allowCounterProductManipulation
-                ? 'bg-[#6D3FE0] hover:bg-[#5B2BD6] text-white'
-                : 'bg-[#1E1B4B] hover:bg-[#6D3FE0] text-white'
-            }`}
+            className={`inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-bold shadow-sm cursor-pointer disabled:opacity-60 shrink-0 transition-colors ${allowCounterProductManipulation
+                ? 'bg-[#4CBB17] hover:bg-[#4CBB17] text-[#113819]'
+                : 'bg-[#113819] hover:bg-[#4CBB17] text-white'
+              }`}
           >
             {allowCounterProductManipulation ? (
               <>
@@ -299,8 +317,8 @@ export default function ProductsManagerPage() {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search drink name or type..."
-            className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] pl-9 pr-3 text-xs text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0] focus:bg-white"
+            placeholder="Search drink name, SKU, or type..."
+            className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] pl-9 pr-3 text-xs text-[#113819] focus:outline-none focus:border-[#4CBB17] focus:bg-white"
           />
         </div>
 
@@ -314,11 +332,10 @@ export default function ProductsManagerPage() {
               key={st.key}
               type="button"
               onClick={() => setStatusFilter(st.key)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border transition-colors ${
-                statusFilter === st.key
-                  ? 'bg-[#F3EEFF] text-[#6D3FE0] border-[#6D3FE0]/30'
-                  : 'bg-[#FAFAFC] text-[#6B7280] border-[#E5E7EB] hover:text-[#1E1B4B]'
-              }`}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border transition-colors ${statusFilter === st.key
+                  ? 'bg-[#EAFCE2] text-[#4CBB17] border-[#4CBB17]/30'
+                  : 'bg-[#FAFAFC] text-[#6B7280] border-[#E5E7EB] hover:text-[#113819]'
+                }`}
             >
               {st.label}
             </button>
@@ -327,7 +344,7 @@ export default function ProductsManagerPage() {
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="h-8 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2.5 text-xs font-semibold text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0]"
+            className="h-8 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2.5 text-xs font-semibold text-[#113819] focus:outline-none focus:border-[#4CBB17]"
           >
             {categories.map((cat) => (
               <option key={cat} value={cat}>
@@ -337,6 +354,25 @@ export default function ProductsManagerPage() {
           </select>
         </div>
       </div>
+
+      {/* Category Tabs */}
+      {categories.length > 1 && (
+        <div className="mb-5 flex flex-wrap items-center gap-2">
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setCategoryFilter(cat)}
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border cursor-pointer transition-colors ${categoryFilter === cat
+                  ? 'bg-[#4CBB17] text-[#113819] border-[#4CBB17] shadow-sm'
+                  : 'bg-white text-[#113819] border-[#E5E7EB] hover:border-[#4CBB17]/40'
+                }`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+      )}
 
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
@@ -349,7 +385,7 @@ export default function ProductsManagerPage() {
         </div>
       ) : filteredProducts.length === 0 ? (
         <div className="rounded-2xl bg-white border border-[#E5E7EB] p-12 text-center">
-          <p className="text-sm font-bold text-[#1E1B4B]">No matching beverages</p>
+          <p className="text-sm font-bold text-[#113819]">No matching beverages</p>
           <p className="text-xs text-[#6B7280] mt-1">
             Adjust your filters or add a new beverage to the market catalogue.
           </p>
@@ -371,9 +407,8 @@ export default function ProductsManagerPage() {
             return (
               <div
                 key={product._id}
-                className={`relative overflow-hidden rounded-2xl bg-white border p-5 shadow-sm flex flex-col justify-between transition-all ${
-                  isActive ? 'border-[#E5E7EB]' : 'border-gray-200 opacity-85'
-                }`}
+                className={`relative overflow-hidden rounded-2xl bg-white border p-5 shadow-sm flex flex-col justify-between transition-all ${isActive ? 'border-[#E5E7EB]' : 'border-gray-200 opacity-85'
+                  }`}
               >
                 <ProductCardBackground src={product.image} alt={product.name} />
                 <div className="relative z-10">
@@ -381,19 +416,25 @@ export default function ProductsManagerPage() {
                     <div className="flex items-center gap-3 min-w-0">
                       <ProductImage src={product.image} alt={product.name} className="h-12 w-12" />
                       <div className="min-w-0">
-                        <h3 className="text-base font-bold text-[#1E1B4B] truncate">
+                        <h3 className="text-base font-bold text-[#113819] truncate">
                           {product.name}
                         </h3>
                         <p className="text-xs text-[#6B7280] truncate">{product.category}</p>
+                        {product.sku && (
+                          <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                            <span className="px-1.5 py-0.5 rounded bg-[#FAFAFC] border border-[#E5E7EB] text-[10px] font-mono font-semibold text-[#113819]">
+                              SKU: {product.sku}
+                            </span>
+                          </div>
+                        )}
                       </div>
                     </div>
 
                     <span
-                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase border shrink-0 ${
-                        isActive
+                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase border shrink-0 ${isActive
                           ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                           : 'bg-gray-100 text-[#6B7280] border-gray-200'
-                      }`}
+                        }`}
                     >
                       {isActive ? 'Selling Now' : 'Hidden'}
                     </span>
@@ -405,41 +446,64 @@ export default function ProductsManagerPage() {
 
                   <div className="mt-4 rounded-xl bg-white/85 backdrop-blur-[1px] border border-[#E5E7EB] p-3.5">
                     <div className="flex items-baseline justify-between">
-                      <span className="text-xs font-semibold text-[#6B7280]">Price Now</span>
-                      <span className="text-lg font-extrabold font-mono text-[#1E1B4B]">
+                      <span className="text-xs font-semibold text-[#6B7280]">
+                        {product.pricingMode === 'fixed_pos' || !isPlanetSodaCategory(product.category)
+                          ? 'SE POS Fixed Price'
+                          : 'Price Now'}
+                      </span>
+                      <span className="text-lg font-extrabold font-mono text-[#113819]">
                         {formatINR(product.currentPrice)}
                       </span>
                     </div>
 
-                    <div className="mt-2 h-1.5 w-full rounded-full bg-gray-200 overflow-hidden">
-                      <div
-                        className="h-full rounded-full bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6]"
-                        style={{ width: `${pct}%` }}
-                      />
-                    </div>
+                    {isPlanetSodaCategory(product.category) && product.pricingMode !== 'fixed_pos' ? (
+                      <>
+                        <div className="mt-2 h-1.5 w-full rounded-full bg-gray-200 overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-gradient-to-r from-[#4CBB17] to-[#4CBB17]"
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
 
-                    <div className="mt-1.5 flex items-center justify-between text-[11px] font-mono text-[#6B7280]">
-                      <span>Lowest {formatINR(product.minPrice)}</span>
-                      <span>Highest {formatINR(product.maxPrice)}</span>
-                    </div>
+                        <div className="mt-1.5 flex items-center justify-between text-[11px] font-mono text-[#6B7280]">
+                          <span>Lowest {formatINR(product.minPrice)}</span>
+                          <span>Highest {formatINR(product.maxPrice)}</span>
+                        </div>
 
-                    <div className="mt-3 pt-2.5 border-t border-[#E5E7EB] flex items-center justify-between text-[11px]">
-                      <span className="text-[#6B7280]">
-                        Soda Left:{' '}
-                        <strong className="font-mono text-[#1E1B4B]">
-                          {formatVolume(eff.availableStock, eff.servingMl)}
-                        </strong>
-                      </span>
-                      <span className="text-[#6B7280]">
-                        Served:{' '}
-                        <strong className="font-mono text-[#1E1B4B]">
-                          {formatVolume(eff.piecesSold, eff.servingMl)}
-                        </strong>{' '}
-                        <span className="text-[10px]">
-                          ({eff.piecesSold} × {eff.servingMl} ml)
+                        <div className="mt-3 pt-2.5 border-t border-[#E5E7EB] flex items-center justify-between text-[11px]">
+                          <span className="text-[#6B7280]">
+                            Soda Left:{' '}
+                            <strong className="font-mono text-[#113819]">
+                              {formatVolume(eff.availableStock, eff.servingMl)}
+                            </strong>
+                          </span>
+                          <span className="text-[#6B7280]">
+                            Served:{' '}
+                            <strong className="font-mono text-[#113819]">
+                              {formatVolume(eff.piecesSold, eff.servingMl)}
+                            </strong>{' '}
+                            <span className="text-[10px]">
+                              ({eff.piecesSold} × {eff.servingMl} ml)
+                            </span>
+                          </span>
+                        </div>
+                      </>
+                    ) : (
+                      <div className="mt-3 pt-2.5 border-t border-[#E5E7EB] flex items-center justify-between text-[11px]">
+                        <span className="text-[#6B7280]">
+                          Stock:{' '}
+                          <strong className="font-mono text-[#113819]">
+                            {product.stock?.availableStock ?? 0} pcs
+                          </strong>
                         </span>
-                      </span>
-                    </div>
+                        <span className="text-[#6B7280]">
+                          Sold:{' '}
+                          <strong className="font-mono text-[#113819]">
+                            {product.stock?.piecesSold ?? 0} pcs
+                          </strong>
+                        </span>
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -451,7 +515,7 @@ export default function ProductsManagerPage() {
                         setEditingProduct(product);
                         setModalOpen(true);
                       }}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#F3EEFF] hover:bg-[#6D3FE0] text-[#6D3FE0] hover:text-white text-xs font-bold transition-colors cursor-pointer"
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#EAFCE2] hover:bg-[#4CBB17] text-[#4CBB17] hover:text-[#113819] text-xs font-bold transition-colors cursor-pointer"
                     >
                       <Edit3 className="h-3.5 w-3.5" />
                       <span>Edit Drink</span>
@@ -461,11 +525,10 @@ export default function ProductsManagerPage() {
                       type="button"
                       disabled={busyId === product._id}
                       onClick={() => handleToggleStatus(product)}
-                      className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold transition-colors cursor-pointer disabled:opacity-60 ${
-                        isActive
+                      className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold transition-colors cursor-pointer disabled:opacity-60 ${isActive
                           ? 'bg-white border-red-200 text-[#EF4444] hover:bg-red-50'
                           : 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100'
-                      }`}
+                        }`}
                     >
                       {isActive ? (
                         <>

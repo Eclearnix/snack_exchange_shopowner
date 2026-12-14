@@ -29,6 +29,7 @@ import {
   updateProductInventory,
 } from '../../services/inventory.service';
 import { getOwnerPricing, triggerPriceBreak } from '../../services/pricing.service';
+import { getPosIngredientsOverview } from '../../services/sePos.service';
 import {
   applyDropBaseline,
   formatINR,
@@ -41,7 +42,7 @@ import {
   saveJuiceSpec,
   servingsToLitres,
 } from '../../utils/format';
-import { FIXED_MIN_PRICE, clampWholeMarketPrice } from '../../utils/wholeRupees';
+import { FIXED_MIN_PRICE, clampWholeMarketPrice, isPlanetSodaCategory } from '../../utils/wholeRupees';
 
 export default function InventoryPage() {
   const { isPrimaryOwner, refreshUser } = useAuth();
@@ -54,6 +55,8 @@ export default function InventoryPage() {
   } = useSocket();
   const [summary, setSummary] = useState(null);
   const [items, setItems] = useState([]);
+  const [recipeByProductId, setRecipeByProductId] = useState(new Map());
+  const [selectedCategory, setSelectedCategory] = useState('All');
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const toast = useToast();
@@ -82,11 +85,19 @@ export default function InventoryPage() {
     if (!silent) setLoading(true);
     else if (showRefreshing) setRefreshing(true);
     try {
-      const res = await getOwnerInventory();
+      const [res, ingRes] = await Promise.all([
+        getOwnerInventory(),
+        getPosIngredientsOverview().catch(() => null),
+      ]);
       const fetchedItems = res.data.items || [];
       reconcileDroppedItemsWithStock(fetchedItems);
       setSummary(res.data.summary || null);
       setItems(fetchedItems);
+      if (ingRes?.data?.products) {
+        setRecipeByProductId(
+          new Map(ingRes.data.products.map((p) => [String(p._id || p.productId), p]))
+        );
+      }
     } catch (err) {
       if (!silent || showRefreshing) {
         toast.error(formatPlainReason(err.message));
@@ -110,11 +121,15 @@ export default function InventoryPage() {
     if (!socket) return undefined;
     const handleUpdate = () => loadInventory({ silent: true });
     socket.on('inventoryUpdated', handleUpdate);
+    socket.on('localInventoryUpdated', handleUpdate);
+    socket.on('localInventoryAlert', handleUpdate);
     socket.on('newOrder', handleUpdate);
     socket.on('orderStatusUpdated', handleUpdate);
     socket.on('shopDataReset', handleUpdate);
     return () => {
       socket.off('inventoryUpdated', handleUpdate);
+      socket.off('localInventoryUpdated', handleUpdate);
+      socket.off('localInventoryAlert', handleUpdate);
       socket.off('newOrder', handleUpdate);
       socket.off('orderStatusUpdated', handleUpdate);
       socket.off('shopDataReset', handleUpdate);
@@ -186,40 +201,55 @@ export default function InventoryPage() {
   const submitJuiceRefill = async (
     productId,
     productName,
-    qtyServings,
+    qtyAmount,
     servingMl,
     typeOverride
   ) => {
-    if (!Number.isInteger(qtyServings) || qtyServings < 1) {
-      toast.error(`Please enter Litres in steps of ${servingMl} ml (${servingMl / 1000} L).`);
-      return;
-    }
-
     const targetRow = viewItems.find((r) => r.pid === productId);
-    if (targetRow && !targetRow.effective.needsSetup) {
-      const remainingServings = Math.max(
-        0,
-        targetRow.fullTankServings - targetRow.effective.availableStock
-      );
-      if (qtyServings > remainingServings) {
-        toast.error(
-          remainingServings === 0
-            ? `${productName} tank is already full (${targetRow.effective.tankLitres} L limit). Increase Tank Size first to add more soda.`
-            : `Cannot add ${formatVolume(qtyServings, servingMl)}. Only ${formatVolume(remainingServings, servingMl)} space left in the ${targetRow.effective.tankLitres} L tank. Increase Tank Size first to exceed ${targetRow.effective.tankLitres} L.`
-        );
+    const isSodaTank =
+      targetRow?.product?.inventoryMode === 'soda_tank' ||
+      isPlanetSodaCategory(targetRow?.product?.category);
+
+    if (isSodaTank) {
+      if (!Number.isInteger(qtyAmount) || qtyAmount < 1) {
+        toast.error(`Please enter Litres in steps of ${servingMl} ml (${servingMl / 1000} L).`);
         return;
       }
+
+      if (targetRow && !targetRow.effective.needsSetup) {
+        const remainingServings = Math.max(
+          0,
+          targetRow.fullTankServings - targetRow.effective.availableStock
+        );
+        if (qtyAmount > remainingServings) {
+          toast.error(
+            remainingServings === 0
+              ? `${productName} tank is already full (${targetRow.effective.tankLitres} L limit). Increase Tank Size first to add more soda.`
+              : `Cannot add ${formatVolume(qtyAmount, servingMl)}. Only ${formatVolume(remainingServings, servingMl)} space left in the ${targetRow.effective.tankLitres} L tank. Increase Tank Size first to exceed ${targetRow.effective.tankLitres} L.`
+          );
+          return;
+        }
+      }
+    } else if (!Number.isInteger(qtyAmount) || qtyAmount < 1) {
+      toast.error('Please enter a whole positive unit count (e.g. 10 pcs).');
+      return;
     }
 
     setSubmitting(true);
     try {
       await stockInProduct({
         productId,
-        quantity: qtyServings,
+        quantity: qtyAmount,
         type: typeOverride || stockInType[productId] || 'STOCK_IN',
-        reason: stockInReason[productId]?.trim() || 'Soda tank refill',
+        reason:
+          stockInReason[productId]?.trim() ||
+          (isSodaTank ? 'Soda tank refill' : 'Unit stock refill'),
       });
-      notify(`Added ${formatVolume(qtyServings, servingMl)} to ${productName}.`);
+      notify(
+        isSodaTank
+          ? `Added ${formatVolume(qtyAmount, servingMl)} to ${productName}.`
+          : `Added ${qtyAmount} pcs to ${productName}.`
+      );
       setRefillLitres((prev) => ({ ...prev, [productId]: '' }));
       setStockInReason((prev) => ({ ...prev, [productId]: '' }));
       await loadInventory({ silent: true });
@@ -231,13 +261,13 @@ export default function InventoryPage() {
   };
 
   const handleStockIn = async (row) => {
-    const qtyServings = litresToServings(refillLitres[row.pid], row.effective.servingMl);
-    await submitJuiceRefill(
-      row.pid,
-      row.product.name,
-      qtyServings,
-      row.effective.servingMl
-    );
+    const isSodaTank =
+      row.product?.inventoryMode === 'soda_tank' ||
+      isPlanetSodaCategory(row.product?.category);
+    const qty = isSodaTank
+      ? litresToServings(refillLitres[row.pid], row.effective.servingMl)
+      : Math.round(Number(refillLitres[row.pid] || 0));
+    await submitJuiceRefill(row.pid, row.product.name, qty, row.effective.servingMl);
   };
 
   const handleFreshField = (productId, field, value) => {
@@ -371,8 +401,17 @@ export default function InventoryPage() {
   };
 
   const openActionModal = (row, mode) => {
-    setActionModal({ item: row.inv, effective: row.effective, mode });
+    const isSodaTank =
+      row.product?.inventoryMode === 'soda_tank' ||
+      isPlanetSodaCategory(row.product?.category);
+    setActionModal({ item: row.inv, effective: row.effective, mode, isSodaTank });
     setModalReason('');
+    if (!isSodaTank) {
+      if (mode === 'adjust') setModalLitres(String(row.effective.availableStock));
+      else if (mode === 'threshold') setModalLitres(String(row.effective.lowStockThreshold));
+      else setModalLitres('1');
+      return;
+    }
     const stepMl = row.effective.servingMl;
     if (mode === 'adjust') setModalLitres(String(servingsToLitres(row.effective.availableStock, stepMl)));
     else if (mode === 'threshold')
@@ -385,28 +424,34 @@ export default function InventoryPage() {
     e.preventDefault();
     if (!actionModal) return;
 
-    const { item, effective, mode } = actionModal;
+    const { item, effective, mode, isSodaTank = true } = actionModal;
     const productId = item.productId._id;
     const stepMl = effective.servingMl;
-    const servings = litresToServings(modalLitres, stepMl);
+    const qty = isSodaTank
+      ? litresToServings(modalLitres, stepMl)
+      : Math.round(Number(modalLitres));
 
     if (
-      !Number.isInteger(servings) ||
-      ((mode === 'damaged' || mode === 'expired' || mode === 'capacity') && servings < 1) ||
-      servings < 0
+      !Number.isInteger(qty) ||
+      ((mode === 'damaged' || mode === 'expired' || mode === 'capacity') && qty < 1) ||
+      qty < 0
     ) {
-      toast.error(`Please enter Litres in steps of ${stepMl} ml (${stepMl / 1000} L).`);
+      toast.error(
+        isSodaTank
+          ? `Please enter Litres in steps of ${stepMl} ml (${stepMl / 1000} L).`
+          : 'Please enter a valid whole unit quantity.'
+      );
       return;
     }
 
     const fullCapacityServings = litresToServings(effective.tankLitres, stepMl) || 64;
-    if (mode === 'adjust' && servings > fullCapacityServings) {
+    if (isSodaTank && mode === 'adjust' && qty > fullCapacityServings) {
       toast.error(
         `Cannot set tank amount above ${effective.tankLitres} L capacity. Increase Tank Size first.`
       );
       return;
     }
-    if (mode === 'capacity' && servings < effective.availableStock) {
+    if (isSodaTank && mode === 'capacity' && qty < effective.availableStock) {
       toast.error(
         `Tank capacity cannot be less than soda currently in tank (${formatVolume(effective.availableStock, stepMl)}).`
       );
@@ -417,26 +462,72 @@ export default function InventoryPage() {
     try {
       const payload = { action: mode, reason: modalReason.trim() };
       if (mode === 'damaged' || mode === 'expired') {
-        payload.quantity = servings;
+        payload.quantity = qty;
       } else if (mode === 'adjust') {
-        payload.availableStock = servings;
+        payload.availableStock = qty;
       } else if (mode === 'threshold') {
-        payload.lowStockThreshold = servings;
+        payload.lowStockThreshold = qty;
       } else if (mode === 'capacity') {
         payload.tankCapacityLitres = Number(modalLitres);
         payload.servingSizeMl = stepMl;
       }
 
       await updateProductInventory(productId, payload);
-      if (mode === 'capacity') {
+      if (isSodaTank && mode === 'capacity') {
         saveJuiceSpec(productId, { servingMl: stepMl, tankLitres: Number(modalLitres) });
       }
       notify(
         mode === 'capacity'
           ? `Tank capacity set to ${Number(modalLitres)} L for ${item.productId.name}.`
-          : `Soda stock updated for ${item.productId.name}.`
+          : `Stock updated for ${item.productId.name}.`
       );
       setActionModal(null);
+      await loadInventory({ silent: true });
+    } catch (err) {
+      toast.error(formatPlainReason(err.message));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleQuickRemove = async (row, isSodaTank) => {
+    const pid = row.pid;
+    const raw = String(refillLitres[pid] ?? '').trim();
+    if (!raw) {
+      openActionModal(row, 'damaged');
+      return;
+    }
+    const stepMl = row.effective.servingMl;
+    const qty = isSodaTank ? litresToServings(raw, stepMl) : Math.round(Number(raw));
+    if (!Number.isInteger(qty) || qty < 1) {
+      toast.error(
+        isSodaTank
+          ? `Please enter Litres in steps of ${stepMl} ml (${stepMl / 1000} L).`
+          : 'Please enter a valid whole unit quantity.'
+      );
+      return;
+    }
+    if (qty > row.effective.availableStock) {
+      toast.error(
+        isSodaTank
+          ? `Cannot remove ${formatVolume(qty, stepMl)}; only ${formatVolume(row.effective.availableStock, stepMl)} left.`
+          : `Cannot remove ${qty} pcs; only ${row.effective.availableStock} pcs left.`
+      );
+      return;
+    }
+    setSubmitting(true);
+    try {
+      await updateProductInventory(pid, {
+        action: 'damaged',
+        quantity: qty,
+        reason: isSodaTank ? 'Owner removed litres' : 'Owner removed stock',
+      });
+      setRefillLitres((prev) => ({ ...prev, [pid]: '' }));
+      notify(
+        isSodaTank
+          ? `Removed ${formatVolume(qty, stepMl)} from ${row.product.name}.`
+          : `Removed ${qty} pcs from ${row.product.name}.`
+      );
       await loadInventory({ silent: true });
     } catch (err) {
       toast.error(formatPlainReason(err.message));
@@ -564,11 +655,10 @@ export default function InventoryPage() {
                 }
                 await loadInventory({ silent: true });
               }}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border shadow-sm transition-colors cursor-pointer disabled:opacity-50 ${
-                liveAnalyticsStopped
-                  ? 'bg-[#22C55E] border-[#22C55E] text-white hover:brightness-95'
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border shadow-sm transition-colors cursor-pointer disabled:opacity-50 ${liveAnalyticsStopped
+                  ? 'bg-[#4CBB17] border-[#4CBB17] text-white hover:brightness-95'
                   : 'bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100'
-              }`}
+                }`}
             >
               {liveAnalyticsStopped ? (
                 <>
@@ -624,13 +714,13 @@ export default function InventoryPage() {
       )}
 
       {/* Concept + Drop Banner */}
-      <div className="mb-6 rounded-2xl bg-[#F3EEFF] border border-[#6D3FE0]/25 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div className="mb-6 rounded-2xl bg-[#EAFCE2] border border-[#4CBB17]/25 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="flex items-start gap-3">
-          <div className="h-9 w-9 rounded-xl bg-[#6D3FE0] text-white flex items-center justify-center shrink-0">
+          <div className="h-9 w-9 rounded-xl bg-[#4CBB17] text-[#113819] flex items-center justify-center shrink-0">
             <Flame className="h-5 w-5" />
           </div>
           <div>
-            <p className="text-sm font-bold text-[#1E1B4B]">
+            <p className="text-sm font-bold text-[#113819]">
               Soda Tank Capacity &amp; Serving Size (Default: 16 L Tank • 250 ml / Customer)
             </p>
             <p className="text-xs text-[#6B7280] mt-0.5">
@@ -653,7 +743,7 @@ export default function InventoryPage() {
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 mb-6">
           <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm">
             <span className="text-[11px] font-semibold text-[#6B7280] uppercase">In Tanks</span>
-            <p className="mt-1 text-xl font-extrabold font-mono text-[#1E1B4B]">
+            <p className="mt-1 text-xl font-extrabold font-mono text-[#113819]">
               {volumeSummary.availableLabel}
             </p>
             <span className="text-[10px] text-[#6B7280]">
@@ -670,7 +760,7 @@ export default function InventoryPage() {
           </div>
           <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm">
             <span className="text-[11px] font-semibold text-[#6B7280] uppercase">Served</span>
-            <p className="mt-1 text-xl font-extrabold font-mono text-[#22C55E]">
+            <p className="mt-1 text-xl font-extrabold font-mono text-[#4CBB17]">
               {volumeSummary.soldLabel}
             </p>
           </div>
@@ -690,10 +780,35 @@ export default function InventoryPage() {
             <span className="text-[11px] font-semibold text-[#6B7280] uppercase">
               Low Warnings
             </span>
-            <p className="mt-1 text-xl font-extrabold font-mono text-[#6D3FE0]">
+            <p className="mt-1 text-xl font-extrabold font-mono text-[#4CBB17]">
               {volumeSummary.lowCount}
             </p>
           </div>
+        </div>
+      )}
+
+      {/* Category Filter Tabs */}
+      {items.length > 0 && (
+        <div className="mb-5 flex flex-wrap items-center gap-2">
+          {['All', ...Array.from(new Set(items.map((i) => i.productId?.category).filter(Boolean))).sort((a, b) => {
+            const aSoda = isPlanetSodaCategory(a);
+            const bSoda = isPlanetSodaCategory(b);
+            if (aSoda && !bSoda) return -1;
+            if (!aSoda && bSoda) return 1;
+            return a.localeCompare(b);
+          })].map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setSelectedCategory(cat)}
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border cursor-pointer transition-colors ${selectedCategory === cat
+                  ? 'bg-[#4CBB17] text-[#113819] border-[#4CBB17] shadow-sm'
+                  : 'bg-white text-[#113819] border-[#E5E7EB]'
+                }`}
+            >
+              {cat}
+            </button>
+          ))}
         </div>
       )}
 
@@ -709,349 +824,304 @@ export default function InventoryPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
-          {viewItems.map((row) => {
-            const { inv, product, pid, effective, fullTankServings } = row;
-            const stepMl = effective.servingMl;
-            const isOut = effective.availableStock === 0;
-            const isLow =
-              !effective.needsSetup && effective.availableStock <= effective.lowStockThreshold;
-            const tankPct =
-              fullTankServings > 0
-                ? Math.min(
+          {viewItems
+            .filter(
+              (row) =>
+                selectedCategory === 'All' ||
+                String(row.product?.category || '').toLowerCase() ===
+                selectedCategory.toLowerCase() ||
+                (selectedCategory.toLowerCase() === 'mrp items' &&
+                  String(row.product?.parentCategory || '').toLowerCase() === 'mrp items')
+            )
+            .map((row) => {
+              const { inv, product, pid, effective, fullTankServings } = row;
+              const isSodaTank =
+                product?.inventoryMode === 'soda_tank' ||
+                isPlanetSodaCategory(product?.category);
+              const stepMl = effective.servingMl;
+              const recipeInfo = recipeByProductId.get(String(pid));
+              const hasRecipe = Boolean(recipeInfo?.hasRecipe);
+              const calcMakeable = hasRecipe ? Number(recipeInfo?.maxMakeableUnits ?? 0) : null;
+              const solidAvailable = calcMakeable ?? 0;
+              const isOut = isSodaTank
+                ? effective.availableStock === 0
+                : hasRecipe && solidAvailable === 0;
+              const isLow = isSodaTank
+                ? !effective.needsSetup && effective.availableStock <= effective.lowStockThreshold
+                : hasRecipe && solidAvailable <= effective.lowStockThreshold;
+              const tankPct =
+                fullTankServings > 0
+                  ? Math.min(
                     100,
                     Math.max(0, Math.round((effective.availableStock / fullTankServings) * 100))
                   )
-                : 0;
-            const servingsNeededForFullTank = Math.max(
-              0,
-              fullTankServings - effective.availableStock
-            );
-            const fields = freshSetup[pid] || {};
-            const oneLitreServings = litresToServings(1, stepMl);
-            const fourLitreServings = litresToServings(4, stepMl);
+                  : 0;
+              const servingsNeededForFullTank = Math.max(
+                0,
+                fullTankServings - effective.availableStock
+              );
+              const fields = freshSetup[pid] || {};
+              const oneLitreServings = litresToServings(1, stepMl);
+              const fourLitreServings = litresToServings(4, stepMl);
 
-            return (
-              <div
-                key={inv._id}
-                className={`relative overflow-hidden rounded-2xl bg-white border p-5 shadow-sm flex flex-col gap-4 h-full ${
-                  effective.needsSetup
-                    ? 'border-[#6D3FE0]/40'
-                    : isOut
-                      ? 'border-red-300'
-                      : isLow
-                        ? 'border-amber-300'
-                        : 'border-[#E5E7EB]'
-                }`}
-              >
-                <ProductCardBackground src={product.image} alt={product.name} />
-                <div className="relative z-10 flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-3 min-w-0 flex-1">
-                    <ProductImage src={product.image} alt={product.name} className="h-12 w-12 shrink-0" />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <h3 className="text-base font-extrabold text-[#1E1B4B] truncate">{product.name}</h3>
-                        <span className="text-xs font-mono font-bold text-[#6D3FE0] shrink-0 whitespace-nowrap">
+              return (
+                <div
+                  key={inv._id}
+                  className={`relative overflow-hidden rounded-2xl bg-white border p-4 shadow-sm flex flex-col gap-3 h-full ${effective.needsSetup
+                      ? 'border-[#4CBB17]/40'
+                      : isOut
+                        ? 'border-red-300'
+                        : isLow
+                          ? 'border-amber-300'
+                          : 'border-[#E5E7EB]'
+                    }`}
+                >
+                  <ProductCardBackground src={product.image} alt={product.name} />
+
+                  {/* Header */}
+                  <div className="relative z-10 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <ProductImage src={product.image} alt={product.name} className="h-10 w-10 rounded-xl shrink-0" />
+                      <div className="min-w-0">
+                        <h3 className="text-sm font-extrabold text-[#113819] truncate">{product.name}</h3>
+                        <p className="text-xs font-mono font-bold text-[#4CBB17]">
                           {formatINR(product.currentPrice)}
-                          {!effective.needsSetup ? ` / ${stepMl} ml` : ''}
-                        </span>
+                          {isSodaTank && !effective.needsSetup ? ` / ${stepMl} ml` : ''}
+                        </p>
                       </div>
-                      <p
-                        className="text-xs text-[#6B7280] truncate"
-                        title={
-                          !effective.needsSetup
-                            ? `${product.category} • Low Warning: ${formatVolume(effective.lowStockThreshold, stepMl)}`
-                            : `${product.category} • Readings cleared — enter volume & Litres below`
-                        }
-                      >
-                        {product.category}
-                        {!effective.needsSetup ? (
-                          <>
-                            {' '}
-                            • Low Warning:{' '}
-                            <span className="font-mono font-bold text-[#1E1B4B]">
-                              {formatVolume(effective.lowStockThreshold, stepMl)}
-                            </span>
-                          </>
-                        ) : (
-                          ' • Readings cleared — enter volume & Litres below'
-                        )}
-                      </p>
                     </div>
-                  </div>
 
-                  <div className="flex items-center gap-2 shrink-0">
-                    {effective.needsSetup ? (
-                      <span className="whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#F3EEFF] text-[#6D3FE0] border border-[#6D3FE0]/25">
-                        Dropped • Ready to Setup
-                      </span>
-                    ) : isOut ? (
-                      <span className="whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-50 text-[#EF4444] border border-red-200">
-                        Tank Empty • Selling Fast
-                      </span>
-                    ) : isLow ? (
-                      <span className="whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
-                        Running Low ({formatVolume(effective.availableStock, stepMl)}) • Selling
-                        Fast
-                      </span>
-                    ) : (
-                      <span className="whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                        {formatVolume(effective.availableStock, stepMl)} Left
-                      </span>
-                    )}
-
-                    {isPrimaryOwner && (
+                    <div className="flex items-center gap-2 shrink-0">
                       <button
                         type="button"
-                        disabled={submitting}
-                        onClick={() => setConfirmDialog({ kind: 'drop', mode: 'single', row })}
-                        title="Clear all soda readings and start entering volume and Litres fresh"
-                        className="whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-[11px] font-bold text-[#EF4444] cursor-pointer disabled:opacity-50"
+                        onClick={() => setLedgerTarget({ productId: pid, productName: product.name })}
+                        title={isSodaTank ? 'Soda History' : 'Stock History'}
+                        className="p-1.5 rounded-lg bg-white/90 border border-[#E5E7EB] hover:border-[#4CBB17] text-[#4CBB17] cursor-pointer"
                       >
-                        <Trash2 className="h-3 w-3" />
-                        <span>Drop</span>
+                        <History className="h-3.5 w-3.5" />
                       </button>
-                    )}
-                  </div>
-                </div>
-
-                {/* Cleared Volume Counters (all 0 L right after Drop) */}
-                <div className="relative z-10 grid grid-cols-5 gap-2 rounded-xl bg-white/85 backdrop-blur-[1px] border border-[#E5E7EB] p-3 text-center">
-                  <div>
-                    <span className="block text-[10px] font-semibold text-[#6B7280] uppercase">
-                      In Tank
-                    </span>
-                    <span className="text-sm font-extrabold font-mono text-[#1E1B4B]">
-                      {formatVolume(effective.availableStock, stepMl)}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="block text-[10px] font-semibold text-[#6B7280] uppercase">
-                      Served
-                    </span>
-                    <span className="text-sm font-extrabold font-mono text-[#22C55E]">
-                      {formatVolume(effective.piecesSold, stepMl)}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="block text-[10px] font-semibold text-[#6B7280] uppercase">
-                      Held
-                    </span>
-                    <span className="text-sm font-extrabold font-mono text-amber-600">
-                      {formatVolume(effective.reservedStock, stepMl)}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="block text-[10px] font-semibold text-[#6B7280] uppercase">
-                      Wasted
-                    </span>
-                    <span className="text-sm font-extrabold font-mono text-[#EF4444]">
-                      {formatVolume(effective.damagedStock, stepMl)}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="block text-[10px] font-semibold text-[#6B7280] uppercase">
-                      Spoiled
-                    </span>
-                    <span className="text-sm font-extrabold font-mono text-[#EF4444]">
-                      {formatVolume(effective.expiredStock, stepMl)}
-                    </span>
-                  </div>
-                </div>
-
-                {effective.needsSetup ? (
-                  /* Dropped Drink: Fresh Setup Form (enter volume, tank Litres, juice added, alert from scratch) */
-                  isPrimaryOwner ? (
-                    <form
-                      onSubmit={(e) => handleSaveFreshSetup(e, row)}
-                      className="relative z-10 rounded-xl bg-[#F3EEFF]/85 border border-[#6D3FE0]/30 p-4 space-y-3"
-                    >
-                      <div className="flex items-center gap-2 text-xs font-extrabold text-[#1E1B4B]">
-                        <Sparkles className="h-4 w-4 text-[#6D3FE0]" />
-                        <span>Enter Volume &amp; Litres From Start</span>
-                      </div>
-
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                        <div>
-                          <label className="block text-[11px] font-semibold text-[#1E1B4B] mb-1">
-                            Serving Size (ml)
-                          </label>
-                          <input
-                            type="number"
-                            required
-                            min={50}
-                            step={50}
-                            placeholder="e.g. 250"
-                            value={fields.servingMl ?? ''}
-                            onChange={(e) => handleFreshField(pid, 'servingMl', e.target.value)}
-                            className="w-full h-9 rounded-xl bg-white border border-[#E5E7EB] px-3 text-xs font-mono text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0]"
-                          />
-                        </div>
-
-                        <div>
-                          <label className="block text-[11px] font-semibold text-[#1E1B4B] mb-1">
-                            Full Tank (Litres)
-                          </label>
-                          <input
-                            type="number"
-                            required
-                            min={0.25}
-                            step={0.25}
-                            placeholder="e.g. 16"
-                            value={fields.tankLitres ?? ''}
-                            onChange={(e) => handleFreshField(pid, 'tankLitres', e.target.value)}
-                            className="w-full h-9 rounded-xl bg-white border border-[#E5E7EB] px-3 text-xs font-mono text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0]"
-                          />
-                        </div>
-
-                        <div>
-                          <label className="block text-[11px] font-semibold text-[#1E1B4B] mb-1">
-                            Add Soda Now (L)
-                          </label>
-                          <input
-                            type="number"
-                            required
-                            min={0}
-                            step={0.25}
-                            placeholder="e.g. 16"
-                            value={fields.initialLitres ?? ''}
-                            onChange={(e) =>
-                              handleFreshField(pid, 'initialLitres', e.target.value)
-                            }
-                            className="w-full h-9 rounded-xl bg-white border border-[#E5E7EB] px-3 text-xs font-mono text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0]"
-                          />
-                        </div>
-
-                        <div>
-                          <label className="block text-[11px] font-semibold text-[#1E1B4B] mb-1">
-                            Low Alert (Litres)
-                          </label>
-                          <input
-                            type="number"
-                            required
-                            min={0}
-                            step={0.25}
-                            placeholder="e.g. 2.5"
-                            value={fields.lowAlertLitres ?? ''}
-                            onChange={(e) =>
-                              handleFreshField(pid, 'lowAlertLitres', e.target.value)
-                            }
-                            className="w-full h-9 rounded-xl bg-white border border-[#E5E7EB] px-3 text-xs font-mono text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0]"
-                          />
-                        </div>
-                      </div>
-
-                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                        <span className="text-[11px] font-medium text-[#5B2BD6]">
-                          {Number(fields.servingMl) > 0 && Number(fields.initialLitres) >= 0
-                            ? Number.isInteger(
-                                litresToServings(fields.initialLitres, fields.servingMl)
-                              )
-                              ? `${fields.initialLitres || 0} L at ${fields.servingMl} ml = ${litresToServings(fields.initialLitres, fields.servingMl)} servings`
-                              : `Make sure Litres divide evenly by ${fields.servingMl} ml`
-                            : 'Fill volume (ml) and Litres to start tracking this soda'}
-                        </span>
-
+                      {isPrimaryOwner && isSodaTank && !effective.needsSetup && (
                         <button
-                          type="submit"
+                          type="button"
                           disabled={submitting}
-                          className="h-9 px-4 rounded-xl bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] hover:brightness-95 text-white text-xs font-bold shadow-sm cursor-pointer disabled:opacity-50"
+                          onClick={() => setConfirmDialog({ kind: 'drop', mode: 'single', row })}
+                          title="Drop soda readings and start fresh"
+                          className="p-1.5 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-[#EF4444] cursor-pointer disabled:opacity-50"
                         >
-                          {submitting ? 'Saving...' : 'Save & Start Soda'}
+                          <Trash2 className="h-3.5 w-3.5" />
                         </button>
-                      </div>
-                    </form>
-                  ) : (
-                    <div className="relative z-10 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] p-3.5 text-xs text-[#6B7280] text-center">
-                      All soda readings were dropped. Main Owner needs to enter new volume &amp;
-                      Litres.
-                    </div>
-                  )
-                ) : (
-                  <>
-                    {/* Active Tank Level Bar */}
-                    <div className="relative z-10 rounded-xl bg-white/85 border border-[#E5E7EB] p-3 space-y-1.5">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="inline-flex items-center gap-1.5 font-bold text-[#1E1B4B]">
-                          <Droplets className="h-3.5 w-3.5 text-[#6D3FE0]" />
-                          Tank Level
+                      )}
+                      {isSodaTank && effective.needsSetup ? (
+                        <span className="whitespace-nowrap px-3 py-1 rounded-full text-xs font-bold bg-[#EAFCE2] text-[#4CBB17] border border-[#4CBB17]/25">
+                          Ready to Setup
                         </span>
-                        <span className="font-mono font-bold text-[#1E1B4B]">
-                          {formatVolume(effective.availableStock, stepMl)} / {effective.tankLitres} L{' '}
-                          <span className="text-[11px] font-normal text-[#6B7280]">
-                            ({effective.availableStock} × {stepMl} ml left)
-                          </span>
+                      ) : !isSodaTank && !hasRecipe ? (
+                        <span className="whitespace-nowrap px-3 py-1 rounded-full text-xs font-bold bg-slate-50 text-slate-600 border border-slate-200">
+                          No Recipe Set
                         </span>
-                      </div>
-                      <div className="h-2.5 w-full rounded-full bg-gray-100 overflow-hidden">
-                        <div
-                          className={`h-full rounded-full transition-all ${
-                            isOut ? 'bg-[#EF4444]' : isLow ? 'bg-amber-500' : 'bg-[#6D3FE0]'
-                          }`}
-                          style={{ width: `${tankPct}%` }}
-                        />
-                      </div>
+                      ) : isOut ? (
+                        <span className="whitespace-nowrap px-3 py-1 rounded-full text-xs font-bold bg-red-50 text-[#EF4444] border border-red-200">
+                          {isSodaTank ? 'Tank Empty' : 'Out of Stock'}
+                        </span>
+                      ) : isLow ? (
+                        <span className="whitespace-nowrap px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                          {isSodaTank
+                            ? `Low (${formatVolume(effective.availableStock, stepMl)})`
+                            : `Low (${solidAvailable} pcs)`}
+                        </span>
+                      ) : (
+                        <span className="whitespace-nowrap px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                          {isSodaTank
+                            ? `${formatVolume(effective.availableStock, stepMl)} Left`
+                            : `${solidAvailable} pcs Left`}
+                        </span>
+                      )}
                     </div>
+                  </div>
 
-                    {/* Add Juice (Litres) */}
-                    {isPrimaryOwner && (
-                      <div className="relative z-10 rounded-xl bg-[#F8F7FC]/95 backdrop-blur-[1px] border border-[#E5E7EB] p-3 space-y-2.5">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex items-center gap-1.5 text-xs font-bold text-[#1E1B4B]">
-                            <PackagePlus className="h-3.5 w-3.5 text-[#6D3FE0]" />
-                            <span>Refill Soda (Litres)</span>
+                  {isSodaTank && effective.needsSetup ? (
+                    isPrimaryOwner ? (
+                      <form
+                        onSubmit={(e) => handleSaveFreshSetup(e, row)}
+                        className="relative z-10 rounded-xl bg-[#EAFCE2]/85 border border-[#4CBB17]/30 p-4 space-y-3"
+                      >
+                        <div className="flex items-center gap-2 text-xs font-extrabold text-[#113819]">
+                          <Sparkles className="h-4 w-4 text-[#4CBB17]" />
+                          <span>Enter Volume &amp; Litres From Start</span>
+                        </div>
+
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                          <div>
+                            <label className="block text-[11px] font-semibold text-[#113819] mb-1">
+                              Serving Size (ml)
+                            </label>
+                            <input
+                              type="number"
+                              required
+                              min={50}
+                              step={50}
+                              placeholder="e.g. 250"
+                              value={fields.servingMl ?? ''}
+                              onChange={(e) => handleFreshField(pid, 'servingMl', e.target.value)}
+                              className="w-full h-9 rounded-xl bg-white border border-[#E5E7EB] px-3 text-xs font-mono text-[#113819] focus:outline-none focus:border-[#4CBB17]"
+                            />
                           </div>
 
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            {Number.isInteger(oneLitreServings) && oneLitreServings > 0 && (
+                          <div>
+                            <label className="block text-[11px] font-semibold text-[#113819] mb-1">
+                              Full Tank (Litres)
+                            </label>
+                            <input
+                              type="number"
+                              required
+                              min={0.25}
+                              step={0.25}
+                              placeholder="e.g. 16"
+                              value={fields.tankLitres ?? ''}
+                              onChange={(e) => handleFreshField(pid, 'tankLitres', e.target.value)}
+                              className="w-full h-9 rounded-xl bg-white border border-[#E5E7EB] px-3 text-xs font-mono text-[#113819] focus:outline-none focus:border-[#4CBB17]"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block text-[11px] font-semibold text-[#113819] mb-1">
+                              Add Soda Now (L)
+                            </label>
+                            <input
+                              type="number"
+                              required
+                              min={0}
+                              step={0.25}
+                              placeholder="e.g. 16"
+                              value={fields.initialLitres ?? ''}
+                              onChange={(e) =>
+                                handleFreshField(pid, 'initialLitres', e.target.value)
+                              }
+                              className="w-full h-9 rounded-xl bg-white border border-[#E5E7EB] px-3 text-xs font-mono text-[#113819] focus:outline-none focus:border-[#4CBB17]"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block text-[11px] font-semibold text-[#113819] mb-1">
+                              Low Alert (Litres)
+                            </label>
+                            <input
+                              type="number"
+                              required
+                              min={0}
+                              step={0.25}
+                              placeholder="e.g. 2.5"
+                              value={fields.lowAlertLitres ?? ''}
+                              onChange={(e) =>
+                                handleFreshField(pid, 'lowAlertLitres', e.target.value)
+                              }
+                              className="w-full h-9 rounded-xl bg-white border border-[#E5E7EB] px-3 text-xs font-mono text-[#113819] focus:outline-none focus:border-[#4CBB17]"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                          <span className="text-[11px] font-medium text-[#4CBB17]">
+                            {Number(fields.servingMl) > 0 && Number(fields.initialLitres) >= 0
+                              ? Number.isInteger(
+                                litresToServings(fields.initialLitres, fields.servingMl)
+                              )
+                                ? `${fields.initialLitres || 0} L at ${fields.servingMl} ml = ${litresToServings(fields.initialLitres, fields.servingMl)} servings`
+                                : `Make sure Litres divide evenly by ${fields.servingMl} ml`
+                              : 'Fill volume (ml) and Litres to start tracking this soda'}
+                          </span>
+
+                          <button
+                            type="submit"
+                            disabled={submitting}
+                            className="h-9 px-4 rounded-xl bg-gradient-to-r from-[#4CBB17] to-[#4CBB17] hover:brightness-95 text-[#113819] text-xs font-bold shadow-sm cursor-pointer disabled:opacity-50"
+                          >
+                            {submitting ? 'Saving...' : 'Save & Start Soda'}
+                          </button>
+                        </div>
+                      </form>
+                    ) : (
+                      <div className="relative z-10 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] p-3.5 text-xs text-[#6B7280] text-center">
+                        All soda readings were dropped. Main Owner needs to enter new volume &amp;
+                        Litres.
+                      </div>
+                    )
+                  ) : (
+                    <>
+                      {/* Limit / Alert Pills + Progress Bar */}
+                      {isSodaTank ? (
+                        <>
+                          <div className="relative z-10 space-y-2">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <button
+                                  type="button"
+                                  disabled={!isPrimaryOwner}
+                                  onClick={() => openActionModal(row, 'capacity')}
+                                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#EAFCE2]/80 border border-[#4CBB17]/20 hover:border-[#4CBB17] text-xs font-semibold text-[#113819] cursor-pointer disabled:cursor-default"
+                                >
+                                  <Boxes className="h-3.5 w-3.5 text-[#4CBB17]" />
+                                  <span>Limit: {effective.tankLitres} L</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={!isPrimaryOwner}
+                                  onClick={() => openActionModal(row, 'threshold')}
+                                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50/80 border border-amber-200 hover:border-amber-400 text-xs font-semibold text-[#113819] cursor-pointer disabled:cursor-default"
+                                >
+                                  <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
+                                  <span>Alert: {formatVolume(effective.lowStockThreshold, stepMl)}</span>
+                                </button>
+                              </div>
+                              <span className="text-xs font-mono font-bold text-[#113819]">
+                                {formatVolume(effective.availableStock, stepMl)} / {effective.tankLitres} L
+                              </span>
+                            </div>
+                            <div className="h-2 w-full rounded-full bg-gray-100 overflow-hidden">
+                              <div
+                                className={`h-full rounded-full transition-all ${isOut ? 'bg-[#EF4444]' : isLow ? 'bg-amber-500' : 'bg-[#4CBB17]'
+                                  }`}
+                                style={{ width: `${tankPct}%` }}
+                              />
+                            </div>
+                          </div>
+
+                          {/* Compact Bottom Action Row (planet Sodas only) */}
+                          {isPrimaryOwner && (
+                            <div className="relative z-10 mt-auto flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <input
+                                  type="number"
+                                  min={stepMl / 1000}
+                                  step={stepMl / 1000}
+                                  value={refillLitres[pid] ?? ''}
+                                  onChange={(e) =>
+                                    setRefillLitres((prev) => ({ ...prev, [pid]: e.target.value }))
+                                  }
+                                  placeholder="Litres"
+                                  className="w-24 h-9 rounded-xl bg-white/95 border border-[#E5E7EB] px-3 text-xs font-mono text-[#113819] focus:outline-none focus:border-[#4CBB17]"
+                                />
+                                <button
+                                  type="button"
+                                  disabled={submitting}
+                                  onClick={() => handleStockIn(row)}
+                                  className="h-9 px-3 rounded-xl bg-[#EAFCE2] border border-[#4CBB17]/20 hover:bg-[#4CBB17] text-xs font-bold text-[#4CBB17] hover:text-white transition-colors cursor-pointer disabled:opacity-45"
+                                >
+                                  + Fill
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={submitting || effective.availableStock === 0}
+                                  onClick={() => handleQuickRemove(row, true)}
+                                  className="h-9 px-3 rounded-xl bg-red-50/80 border border-red-200 hover:bg-red-100 text-xs font-bold text-[#EF4444] transition-colors cursor-pointer disabled:opacity-45"
+                                >
+                                  — Remove Litres
+                                </button>
+                              </div>
+
                               <button
                                 type="button"
-                                disabled={submitting || oneLitreServings > servingsNeededForFullTank}
-                                title={
-                                  oneLitreServings > servingsNeededForFullTank
-                                    ? `Exceeds ${effective.tankLitres} L tank capacity — increase Tank Size first`
-                                    : 'Add 1 L'
-                                }
-                                onClick={() =>
-                                  submitJuiceRefill(
-                                    pid,
-                                    product.name,
-                                    oneLitreServings,
-                                    stepMl,
-                                    'STOCK_IN'
-                                  )
-                                }
-                                className="px-2 py-0.5 rounded-md bg-white border border-[#E5E7EB] hover:border-[#6D3FE0] text-[11px] font-bold text-[#1E1B4B] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-                              >
-                                + 1 L
-                              </button>
-                            )}
-                            {Number.isInteger(fourLitreServings) && fourLitreServings > 0 && (
-                              <button
-                                type="button"
-                                disabled={submitting || fourLitreServings > servingsNeededForFullTank}
-                                title={
-                                  fourLitreServings > servingsNeededForFullTank
-                                    ? `Exceeds ${effective.tankLitres} L tank capacity — increase Tank Size first`
-                                    : 'Add 4 L'
-                                }
-                                onClick={() =>
-                                  submitJuiceRefill(
-                                    pid,
-                                    product.name,
-                                    fourLitreServings,
-                                    stepMl,
-                                    'STOCK_IN'
-                                  )
-                                }
-                                className="px-2 py-0.5 rounded-md bg-white border border-[#E5E7EB] hover:border-[#6D3FE0] text-[11px] font-bold text-[#1E1B4B] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-                              >
-                                + 4 L
-                              </button>
-                            )}
-                            {servingsNeededForFullTank > 0 ? (
-                              <button
-                                type="button"
-                                disabled={submitting}
+                                disabled={submitting || servingsNeededForFullTank === 0}
                                 onClick={() =>
                                   submitJuiceRefill(
                                     pid,
@@ -1061,218 +1131,163 @@ export default function InventoryPage() {
                                     effective.availableStock === 0 ? 'INITIAL_STOCK' : 'STOCK_IN'
                                   )
                                 }
-                                className="px-2 py-0.5 rounded-md bg-[#F3EEFF] border border-[#6D3FE0]/30 hover:bg-[#6D3FE0] text-[11px] font-bold text-[#6D3FE0] hover:text-white cursor-pointer disabled:opacity-50"
+                                className="ml-auto h-9 px-4 rounded-xl bg-[#4CBB17] hover:brightness-95 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                               >
-                                Fill to {effective.tankLitres} L (+
-                                {formatVolume(servingsNeededForFullTank, stepMl)})
+                                <PackagePlus className="h-3.5 w-3.5" />
+                                <span>Fill Tank</span>
                               </button>
-                            ) : (
-                              <span className="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-700">
-                                Full ({effective.tankLitres} L limit)
-                              </span>
-                            )}
+                            </div>
+                          )}
+                        </>
+                      ) : (
+                        <div className="relative z-10 space-y-2.5">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
                             <button
                               type="button"
-                              disabled={submitting || effective.availableStock === 0}
-                              onClick={() =>
-                                setConfirmDialog({ kind: 'reset', mode: 'single', row })
-                              }
-                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-red-200 hover:bg-red-50 text-[11px] font-bold text-[#EF4444] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                              disabled={!isPrimaryOwner}
+                              onClick={() => openActionModal(row, 'threshold')}
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50/80 border border-amber-200 hover:border-amber-400 text-xs font-semibold text-[#113819] cursor-pointer disabled:cursor-default"
                             >
-                              <RotateCcw className="h-3 w-3" />
-                              <span>Reset 0 L</span>
+                              <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
+                              <span>Alert: {effective.lowStockThreshold} pcs</span>
                             </button>
+                            <div className="flex flex-wrap items-center gap-2">
+                              {hasRecipe && (
+                                <span
+                                  className={`inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-mono font-bold border ${
+                                    solidAvailable < 5
+                                      ? 'bg-red-50 text-[#EF4444] border-red-200'
+                                      : 'bg-[#EAFCE2] text-[#4CBB17] border-[#4CBB17]/35'
+                                  }`}
+                                >
+                                  Available: {solidAvailable} pcs
+                                </span>
+                              )}
+                              <span className="text-xs font-mono font-bold text-[#113819]">
+                                Sold: {effective.piecesSold} pcs
+                              </span>
+                            </div>
                           </div>
-                        </div>
 
-                        <div className="flex flex-col sm:flex-row gap-2">
-                          <input
-                            type="number"
-                            min={stepMl / 1000}
-                            step={stepMl / 1000}
-                            value={refillLitres[pid] ?? ''}
-                            onChange={(e) =>
-                              setRefillLitres((prev) => ({ ...prev, [pid]: e.target.value }))
-                            }
-                            placeholder={`Litres (e.g. ${effective.tankLitres})`}
-                            className="sm:w-36 h-9 rounded-xl bg-white border border-[#E5E7EB] px-3 text-xs font-mono text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0]"
-                          />
-                          <select
-                            value={stockInType[pid] || 'STOCK_IN'}
-                            onChange={(e) =>
-                              setStockInType((prev) => ({ ...prev, [pid]: e.target.value }))
-                            }
-                            className="h-9 rounded-xl bg-white border border-[#E5E7EB] px-2.5 text-xs font-semibold text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0]"
-                          >
-                            <option value="STOCK_IN">Refill Soda</option>
-                            <option value="INITIAL_STOCK">
-                              Fresh {effective.tankLitres} L Tank
-                            </option>
-                          </select>
-                          <input
-                            type="text"
-                            value={stockInReason[pid] ?? ''}
-                            onChange={(e) =>
-                              setStockInReason((prev) => ({ ...prev, [pid]: e.target.value }))
-                            }
-                            placeholder="Short note (optional)..."
-                            className="flex-1 h-9 rounded-xl bg-white border border-[#E5E7EB] px-3 text-xs text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0]"
-                          />
-                          <button
-                            type="button"
-                            disabled={submitting}
-                            onClick={() => handleStockIn(row)}
-                            className="h-9 px-4 rounded-xl bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] hover:brightness-95 text-white text-xs font-bold cursor-pointer disabled:opacity-50 whitespace-nowrap"
-                          >
-                            + Add Soda
-                          </button>
+                          {hasRecipe ? (
+                            <div className="rounded-xl bg-[#F4FCF5] border border-[#4CBB17]/25 px-3 py-2 text-[11px] text-[#113819] flex flex-wrap gap-x-3 gap-y-1">
+                              {recipeInfo.recipe.ingredients.map((line) => (
+                                <span key={line.ingredientId} className="font-medium">
+                                  {line.ingredientName}:{' '}
+                                  <strong className="font-mono text-[#4CBB17]">
+                                    {line.quantityPerUnit} {line.unit}
+                                  </strong>
+                                </span>
+                              ))}
+                            </div>
+                          ) : (
+                            <div className="rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 py-2 text-[11px] text-[#6B7280]">
+                              Stock is calculated automatically from recipe ingredients. Set a recipe in <strong>SE POS → Set Recipes</strong>.
+                            </div>
+                          )}
                         </div>
-                      </div>
-                    )}
-
-                    {/* Other Soda Actions */}
-                    <div className="relative z-10 mt-auto flex flex-wrap items-center gap-2 pt-1">
-                      {isPrimaryOwner && (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => openActionModal(row, 'damaged')}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-xs font-semibold text-[#EF4444] cursor-pointer"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                            <span>Wasted</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => openActionModal(row, 'expired')}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-xs font-semibold text-[#EF4444] cursor-pointer"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                            <span>Spoiled</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => openActionModal(row, 'adjust')}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#FAFAFC] hover:bg-gray-100 border border-[#E5E7EB] text-xs font-semibold text-[#1E1B4B] cursor-pointer"
-                          >
-                            <Boxes className="h-3.5 w-3.5 text-[#6D3FE0]" />
-                            <span>Fix Amount</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => openActionModal(row, 'threshold')}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#FAFAFC] hover:bg-gray-100 border border-[#E5E7EB] text-xs font-semibold text-[#1E1B4B] cursor-pointer"
-                          >
-                            <Sliders className="h-3.5 w-3.5 text-[#6D3FE0]" />
-                            <span>Low Alert ({formatVolume(effective.lowStockThreshold, stepMl)})</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => openActionModal(row, 'capacity')}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#FAFAFC] hover:bg-gray-100 border border-[#E5E7EB] text-xs font-semibold text-[#1E1B4B] cursor-pointer"
-                          >
-                            <Droplets className="h-3.5 w-3.5 text-[#6D3FE0]" />
-                            <span>Tank Size ({effective.tankLitres} L)</span>
-                          </button>
-                        </>
                       )}
-
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setLedgerTarget({ productId: pid, productName: product.name })
-                        }
-                        className="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F3EEFF] hover:bg-[#6D3FE0] text-[#6D3FE0] hover:text-white text-xs font-bold transition-colors cursor-pointer"
-                      >
-                        <History className="h-3.5 w-3.5" />
-                        <span>Soda History</span>
-                      </button>
-                    </div>
-                  </>
-                )}
-              </div>
-            );
-          })}
+                    </>
+                  )}
+                </div>
+              );
+            })}
         </div>
       )}
 
-      {/* Juice Action Modal (Litres) */}
+      {/* Stock Action Modal (Litres for planet Sodas, Units/pcs for all other products) */}
       {actionModal && (
-        <div className="fixed inset-0 z-50 bg-[#1E1B4B]/45 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-[#113819]/45 backdrop-blur-sm flex items-center justify-center p-4">
           <form
             onSubmit={handleActionSubmit}
             className="w-full max-w-md rounded-2xl bg-white border border-[#E5E7EB] shadow-2xl p-6 space-y-4"
           >
-            <h2 className="text-base font-extrabold text-[#1E1B4B]">
+            <h2 className="text-base font-extrabold text-[#113819]">
               {actionModal.mode === 'damaged' &&
-                `Mark Wasted / Spilled — ${actionModal.item.productId.name}`}
+                `${actionModal.isSodaTank ? 'Mark Wasted / Spilled' : 'Mark Damaged Stock'} — ${actionModal.item.productId.name}`}
               {actionModal.mode === 'expired' &&
-                `Mark Spoiled Soda — ${actionModal.item.productId.name}`}
+                `${actionModal.isSodaTank ? 'Mark Spoiled Soda' : 'Mark Expired Stock'} — ${actionModal.item.productId.name}`}
               {actionModal.mode === 'adjust' &&
-                `Fix Tank Level — ${actionModal.item.productId.name}`}
+                `${actionModal.isSodaTank ? 'Fix Tank Level' : 'Fix Unit Stock'} — ${actionModal.item.productId.name}`}
               {actionModal.mode === 'threshold' &&
-                `Low Soda Warning — ${actionModal.item.productId.name}`}
+                `${actionModal.isSodaTank ? 'Low Soda Warning' : 'Low Stock Alert'} — ${actionModal.item.productId.name}`}
               {actionModal.mode === 'capacity' &&
                 `Tank Capacity Limit — ${actionModal.item.productId.name}`}
             </h2>
 
             <div>
-              <label className="block text-xs font-semibold text-[#1E1B4B] mb-1">
-                {actionModal.mode === 'damaged' || actionModal.mode === 'expired'
-                  ? `How many Litres to remove? (In Tank: ${formatVolume(
+              <label className="block text-xs font-semibold text-[#113819] mb-1">
+                {!actionModal.isSodaTank
+                  ? actionModal.mode === 'damaged' || actionModal.mode === 'expired'
+                    ? `How many units (pcs) to remove? (In Stock: ${actionModal.effective.availableStock} pcs)`
+                    : actionModal.mode === 'adjust'
+                      ? 'Exact Units Currently in Stock (pcs)'
+                      : 'Warn me when stock reaches (pcs)'
+                  : actionModal.mode === 'damaged' || actionModal.mode === 'expired'
+                    ? `How many Litres to remove? (In Tank: ${formatVolume(
                       actionModal.effective.availableStock,
                       actionModal.effective.servingMl
                     )})`
-                  : actionModal.mode === 'adjust'
-                    ? `Exact Litres Currently in Tank (Max ${actionModal.effective.tankLitres} L)`
-                    : actionModal.mode === 'capacity'
-                      ? `Full Tank Capacity in Litres (In Tank: ${formatVolume(
+                    : actionModal.mode === 'adjust'
+                      ? `Exact Litres Currently in Tank (Max ${actionModal.effective.tankLitres} L)`
+                      : actionModal.mode === 'capacity'
+                        ? `Full Tank Capacity in Litres (In Tank: ${formatVolume(
                           actionModal.effective.availableStock,
                           actionModal.effective.servingMl
                         )})`
-                      : 'Warn me when soda left reaches (Litres)'}
+                        : 'Warn me when soda left reaches (Litres)'}
               </label>
               <input
                 type="number"
                 required
                 min={
-                  actionModal.mode === 'damaged' || actionModal.mode === 'expired'
-                    ? actionModal.effective.servingMl / 1000
-                    : actionModal.mode === 'capacity'
-                      ? Math.max(
+                  !actionModal.isSodaTank
+                    ? actionModal.mode === 'damaged' || actionModal.mode === 'expired'
+                      ? 1
+                      : 0
+                    : actionModal.mode === 'damaged' || actionModal.mode === 'expired'
+                      ? actionModal.effective.servingMl / 1000
+                      : actionModal.mode === 'capacity'
+                        ? Math.max(
                           actionModal.effective.servingMl / 1000,
                           servingsToLitres(
                             actionModal.effective.availableStock,
                             actionModal.effective.servingMl
                           )
                         )
-                      : 0
+                        : 0
                 }
                 max={
-                  actionModal.mode === 'damaged' || actionModal.mode === 'expired'
-                    ? servingsToLitres(
+                  !actionModal.isSodaTank
+                    ? actionModal.mode === 'damaged' || actionModal.mode === 'expired'
+                      ? actionModal.effective.availableStock
+                      : undefined
+                    : actionModal.mode === 'damaged' || actionModal.mode === 'expired'
+                      ? servingsToLitres(
                         actionModal.effective.availableStock,
                         actionModal.effective.servingMl
                       )
-                    : actionModal.mode === 'adjust'
-                      ? actionModal.effective.tankLitres
-                      : undefined
+                      : actionModal.mode === 'adjust'
+                        ? actionModal.effective.tankLitres
+                        : undefined
                 }
-                step={actionModal.effective.servingMl / 1000}
+                step={actionModal.isSodaTank ? actionModal.effective.servingMl / 1000 : 1}
                 value={modalLitres}
                 onChange={(e) => setModalLitres(e.target.value)}
-                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm font-mono text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0]"
+                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm font-mono text-[#113819] focus:outline-none focus:border-[#4CBB17]"
               />
-              {Number.isInteger(previewModalServings) && previewModalServings >= 0 && (
-                <p className="mt-1 text-[11px] font-semibold text-[#6D3FE0]">
-                  = {formatVolume(previewModalServings, actionModal.effective.servingMl)} (
-                  {previewModalServings} × {actionModal.effective.servingMl} ml servings)
-                </p>
-              )}
+              {actionModal.isSodaTank &&
+                Number.isInteger(previewModalServings) &&
+                previewModalServings >= 0 && (
+                  <p className="mt-1 text-[11px] font-semibold text-[#4CBB17]">
+                    = {formatVolume(previewModalServings, actionModal.effective.servingMl)} (
+                    {previewModalServings} × {actionModal.effective.servingMl} ml servings)
+                  </p>
+                )}
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#1E1B4B] mb-1">
+              <label className="block text-xs font-semibold text-[#113819] mb-1">
                 Short Note (optional)
               </label>
               <input
@@ -1281,7 +1296,7 @@ export default function InventoryPage() {
                 value={modalReason}
                 onChange={(e) => setModalReason(e.target.value)}
                 placeholder="Write a short note (optional)..."
-                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0]"
+                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#113819] focus:outline-none focus:border-[#4CBB17]"
               />
             </div>
 
@@ -1296,7 +1311,7 @@ export default function InventoryPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+                className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#4CBB17] to-[#4CBB17] text-[#113819] text-xs font-bold cursor-pointer disabled:opacity-50"
               >
                 {submitting ? 'Updating...' : 'Confirm Update'}
               </button>
@@ -1307,7 +1322,7 @@ export default function InventoryPage() {
 
       {/* Drop / Reset Confirmation Modal */}
       {confirmDialog && (
-        <div className="fixed inset-0 z-50 bg-[#1E1B4B]/45 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-[#113819]/45 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="w-full max-w-md rounded-2xl bg-white border border-[#E5E7EB] shadow-2xl p-6 space-y-4">
             <div className="flex items-start gap-3">
               <div className="h-10 w-10 rounded-xl bg-red-50 border border-red-200 text-[#EF4444] flex items-center justify-center shrink-0">
@@ -1318,7 +1333,7 @@ export default function InventoryPage() {
                 )}
               </div>
               <div>
-                <h2 className="text-base font-extrabold text-[#1E1B4B]">
+                <h2 className="text-base font-extrabold text-[#113819]">
                   {confirmDialog.kind === 'drop'
                     ? confirmDialog.mode === 'all'
                       ? 'Drop All Soda Readings & Litres?'
@@ -1335,9 +1350,9 @@ export default function InventoryPage() {
                     : confirmDialog.mode === 'all'
                       ? 'This sets every drink tank back to 0 L so you can start adding fresh soda from 0 Litres.'
                       : `This clears the ${formatVolume(
-                          confirmDialog.row.effective.availableStock,
-                          confirmDialog.row.effective.servingMl
-                        )} left in ${confirmDialog.row.product.name} back to 0 L so you can add fresh soda from 0 L.`}
+                        confirmDialog.row.effective.availableStock,
+                        confirmDialog.row.effective.servingMl
+                      )} left in ${confirmDialog.row.product.name} back to 0 L so you can add fresh soda from 0 L.`}
                 </p>
               </div>
             </div>
@@ -1347,7 +1362,7 @@ export default function InventoryPage() {
                 type="button"
                 disabled={submitting}
                 onClick={() => setConfirmDialog(null)}
-                className="px-4 py-2 rounded-xl border border-[#E5E7EB] text-xs font-semibold text-[#6B7280] hover:text-[#1E1B4B] cursor-pointer"
+                className="px-4 py-2 rounded-xl border border-[#E5E7EB] text-xs font-semibold text-[#6B7280] hover:text-[#113819] cursor-pointer"
               >
                 Cancel
               </button>

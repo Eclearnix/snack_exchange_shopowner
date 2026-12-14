@@ -12,12 +12,15 @@ import { resolveProductImageUrl } from '../../utils/image';
 import {
   FIXED_MAX_PRICE,
   FIXED_MIN_PRICE,
+  SE_POS_CATEGORIES,
   clampWholeMarketPrice,
+  isPlanetSodaCategory,
 } from '../../utils/wholeRupees';
 
 const DEFAULT_FORM = {
   name: '',
-  category: 'Fresh Beverages',
+  sku: '',
+  category: 'planet Sodas',
   description: '',
   image: '',
   minPrice: FIXED_MIN_PRICE,
@@ -28,14 +31,7 @@ const DEFAULT_FORM = {
   status: 'active',
 };
 
-const CATEGORY_PRESETS = [
-  'Fresh Sodas',
-  'Tropical Sodas',
-  'Citrus Sodas',
-  'Fruit Sodas',
-  'Classic Coolers',
-  'Herbal Sodas',
-];
+const CATEGORY_PRESETS = SE_POS_CATEGORIES;
 
 const readFileAsDataUrl = (file) =>
   new Promise((resolve, reject) => {
@@ -84,16 +80,24 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
     if (!open) return;
     setUploadingImage(false);
     if (product) {
+      const soda = isPlanetSodaCategory(product.category);
       setForm({
         name: product.name || '',
-        category: product.category || 'Fresh Beverages',
+        sku: product.sku || '',
+        category: product.category || 'planet Sodas',
         description: product.description || '',
         image: product.image || '',
-        minPrice: FIXED_MIN_PRICE,
-        maxPrice: FIXED_MAX_PRICE,
-        currentPrice: clampWholeMarketPrice(product.currentPrice, FIXED_MIN_PRICE),
-        initialStock: servingsToLitres(product.stock?.availableStock ?? 0),
-        lowStockThreshold: servingsToLitres(product.stock?.lowStockThreshold ?? 10),
+        minPrice: soda ? FIXED_MIN_PRICE : Number(product.currentPrice || 25),
+        maxPrice: soda ? FIXED_MAX_PRICE : Number(product.currentPrice || 25),
+        currentPrice: soda
+          ? clampWholeMarketPrice(product.currentPrice, FIXED_MIN_PRICE)
+          : Number(product.currentPrice || 25),
+        initialStock: soda
+          ? servingsToLitres(product.stock?.availableStock ?? 0)
+          : Number(product.stock?.availableStock ?? 0),
+        lowStockThreshold: soda
+          ? servingsToLitres(product.stock?.lowStockThreshold ?? 10)
+          : Number(product.stock?.lowStockThreshold ?? 5),
         status: product.status || 'active',
       });
     } else {
@@ -145,25 +149,30 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const minP = FIXED_MIN_PRICE;
-    const maxP = FIXED_MAX_PRICE;
+    const isSoda = isPlanetSodaCategory(form.category);
     const curP = Number(form.currentPrice);
-    const initServings = litresToServings(form.initialStock);
-    const lowServings = litresToServings(form.lowStockThreshold);
+    const minP = isSoda ? FIXED_MIN_PRICE : curP;
+    const maxP = isSoda ? FIXED_MAX_PRICE : curP;
+    const initQty = isSoda
+      ? litresToServings(form.initialStock)
+      : Math.max(0, Math.round(Number(form.initialStock || 0)));
+    const lowQty = isSoda
+      ? litresToServings(form.lowStockThreshold)
+      : Math.max(0, Math.round(Number(form.lowStockThreshold || 0)));
 
-    if (!Number.isInteger(curP)) {
-      toast.error('Please enter whole Rupees only (no decimal points, e.g. ₹28).');
+    if (!Number.isFinite(curP) || curP < 1) {
+      toast.error('Please enter a valid selling price of at least ₹1.');
       return;
     }
-    if (curP < minP || curP > maxP) {
-      toast.error(`Today's price (₹${curP}) must stay between constant ₹${minP} and ₹${maxP}.`);
+    if (isSoda && (!Number.isInteger(curP) || curP < minP || curP > maxP)) {
+      toast.error(`planet Sodas price must be whole Rupees between ₹${minP} and ₹${maxP}.`);
       return;
     }
-    if (!isEditing && (!Number.isInteger(initServings) || initServings < 0)) {
+    if (!isEditing && isSoda && (!Number.isInteger(initQty) || initQty < 0)) {
       toast.error('Starting soda must be entered in 0.25 L (250 ml) steps, e.g. 16 L.');
       return;
     }
-    if (!isEditing && (!Number.isInteger(lowServings) || lowServings < 0)) {
+    if (!isEditing && isSoda && (!Number.isInteger(lowQty) || lowQty < 0)) {
       toast.error('Low soda alert must be entered in 0.25 L (250 ml) steps, e.g. 2.5 L.');
       return;
     }
@@ -172,14 +181,17 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
     try {
       await onSave({
         name: form.name.trim(),
+        sku: form.sku.trim().toUpperCase(),
         category: form.category.trim(),
         description: form.description.trim(),
         image: form.image.trim(),
         minPrice: minP,
         maxPrice: maxP,
         currentPrice: curP,
+        pricingMode: isSoda ? 'dynamic_soda' : 'fixed_pos',
+        inventoryMode: isSoda ? 'soda_tank' : 'retail_unit',
         status: form.status,
-        ...(!isEditing ? { initialStock: initServings, lowStockThreshold: lowServings } : {}),
+        ...(!isEditing ? { initialStock: initQty, lowStockThreshold: lowQty } : {}),
       });
       onClose();
     } catch (err) {
@@ -192,11 +204,11 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
   const previewUrl = resolveProductImageUrl(form.image);
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#1E1B4B]/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 bg-[#113819]/45 backdrop-blur-sm flex items-center justify-center p-4">
       <div className="w-full max-w-lg rounded-2xl bg-white border border-[#E5E7EB] shadow-2xl overflow-hidden">
         <div className="flex items-center justify-between px-6 py-4 border-b border-[#E5E7EB] bg-[#FAFAFC]">
           <div>
-            <h2 className="text-base font-extrabold text-[#1E1B4B]">
+            <h2 className="text-base font-extrabold text-[#113819]">
               {isEditing ? `Edit ${product.name}` : 'Add New Drink'}
             </h2>
             <p className="text-xs text-[#6B7280]">
@@ -206,7 +218,7 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#6B7280] hover:text-[#1E1B4B] hover:bg-gray-100 cursor-pointer"
+            className="p-1.5 rounded-lg text-[#6B7280] hover:text-[#113819] hover:bg-gray-100 cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -215,11 +227,11 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
         <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
           {/* Drink Photo Upload */}
           <div>
-            <label className="block text-xs font-semibold text-[#1E1B4B] mb-1.5">
+            <label className="block text-xs font-semibold text-[#113819] mb-1.5">
               Drink Photo
             </label>
 
-            <div className="relative rounded-2xl border border-dashed border-[#6D3FE0]/40 bg-[#F8F7FC] overflow-hidden p-4">
+            <div className="relative rounded-2xl border border-dashed border-[#4CBB17]/40 bg-[#F4FCF5] overflow-hidden p-4">
               {previewUrl && (
                 <div className="pointer-events-none absolute inset-0" aria-hidden="true">
                   <img
@@ -241,11 +253,11 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <ImagePlus className="h-5 w-5 text-[#6D3FE0]" />
+                      <ImagePlus className="h-5 w-5 text-[#4CBB17]" />
                     )}
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-[#1E1B4B]">
+                    <p className="text-xs font-bold text-[#113819]">
                       {uploadingImage
                         ? 'Adding photo...'
                         : previewUrl
@@ -270,7 +282,7 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
                     type="button"
                     disabled={uploadingImage}
                     onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#6D3FE0] hover:bg-[#5B2BD6] text-white text-xs font-bold shadow-sm cursor-pointer disabled:opacity-60"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#4CBB17] hover:bg-[#4CBB17] text-[#113819] text-xs font-bold shadow-sm cursor-pointer disabled:opacity-60"
                   >
                     <Upload className="h-3.5 w-3.5" />
                     <span>{previewUrl ? 'Replace Pic' : 'Upload Pic'}</span>
@@ -296,13 +308,13 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
               value={form.image}
               onChange={handleChange}
               placeholder="Or paste a photo web link (optional)"
-              className="mt-2 w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-xs text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0] focus:bg-white"
+              className="mt-2 w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-xs text-[#113819] focus:outline-none focus:border-[#4CBB17] focus:bg-white"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-[#1E1B4B] mb-1">
+              <label className="block text-xs font-semibold text-[#113819] mb-1">
                 Drink Name
               </label>
               <input
@@ -314,12 +326,12 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
                 value={form.name}
                 onChange={handleChange}
                 placeholder="e.g. Mango Soda"
-                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0] focus:bg-white"
+                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#113819] focus:outline-none focus:border-[#4CBB17] focus:bg-white"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#1E1B4B] mb-1">Drink Group</label>
+              <label className="block text-xs font-semibold text-[#113819] mb-1">Drink Group</label>
               <input
                 name="category"
                 type="text"
@@ -330,7 +342,7 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
                 value={form.category}
                 onChange={handleChange}
                 placeholder="Fresh Drinks"
-                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0] focus:bg-white"
+                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#113819] focus:outline-none focus:border-[#4CBB17] focus:bg-white"
               />
               <datalist id="beverage-categories">
                 {CATEGORY_PRESETS.map((cat) => (
@@ -341,7 +353,22 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#1E1B4B] mb-1">
+            <label className="block text-xs font-semibold text-[#113819] mb-1">
+              SKU Code <span className="text-[#6B7280] font-normal">(Optional — SE POS Item SKU)</span>
+            </label>
+            <input
+              name="sku"
+              type="text"
+              maxLength={80}
+              value={form.sku}
+              onChange={handleChange}
+              placeholder="e.g. SX-MANGO-250"
+              className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm font-mono uppercase text-[#113819] focus:outline-none focus:border-[#4CBB17] focus:bg-white"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-[#113819] mb-1">
               About This Drink
             </label>
             <textarea
@@ -353,114 +380,167 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
               value={form.description}
               onChange={handleChange}
               placeholder="Write a short line about taste or ingredients..."
-              className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0] focus:bg-white"
+              className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#113819] focus:outline-none focus:border-[#4CBB17] focus:bg-white"
             />
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-[#1E1B4B] mb-1">
-                Base Price (Fixed)
-              </label>
-              <input
-                name="minPrice"
-                type="number"
-                readOnly
-                value={FIXED_MIN_PRICE}
-                title="Base price is constant at ₹25"
-                className="w-full rounded-xl bg-[#F3F4F6] border border-[#E5E7EB] px-3 py-2 text-sm font-mono font-bold text-[#6B7280] cursor-not-allowed"
-              />
-            </div>
+          {isPlanetSodaCategory(form.category) ? (
+            <div className="grid grid-cols-3 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-[#113819] mb-1">
+                  Base Price (Fixed)
+                </label>
+                <input
+                  name="minPrice"
+                  type="number"
+                  readOnly
+                  value={FIXED_MIN_PRICE}
+                  title="Base price is constant at ₹25"
+                  className="w-full rounded-xl bg-[#F3F4F6] border border-[#E5E7EB] px-3 py-2 text-sm font-mono font-bold text-[#6B7280] cursor-not-allowed"
+                />
+              </div>
 
+              <div>
+                <label className="block text-xs font-semibold text-[#113819] mb-1">
+                  Today&apos;s Price (₹)
+                </label>
+                <input
+                  name="currentPrice"
+                  type="number"
+                  required
+                  min={FIXED_MIN_PRICE}
+                  max={FIXED_MAX_PRICE}
+                  step={1}
+                  value={form.currentPrice}
+                  onChange={handleChange}
+                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 py-2 text-sm font-mono text-[#113819] focus:outline-none focus:border-[#4CBB17] focus:bg-white"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#113819] mb-1">
+                  Max Price (Fixed)
+                </label>
+                <input
+                  name="maxPrice"
+                  type="number"
+                  readOnly
+                  value={FIXED_MAX_PRICE}
+                  title="Max price is constant at ₹35"
+                  className="w-full rounded-xl bg-[#F3F4F6] border border-[#E5E7EB] px-3 py-2 text-sm font-mono font-bold text-[#6B7280] cursor-not-allowed"
+                />
+              </div>
+            </div>
+          ) : (
             <div>
-              <label className="block text-xs font-semibold text-[#1E1B4B] mb-1">
-                Today&apos;s Price (₹)
+              <label className="block text-xs font-semibold text-[#113819] mb-1">
+                SE POS Selling Price (₹ Fixed)
               </label>
               <input
                 name="currentPrice"
                 type="number"
                 required
-                min={FIXED_MIN_PRICE}
-                max={FIXED_MAX_PRICE}
-                step={1}
+                min={1}
+                step="any"
                 value={form.currentPrice}
                 onChange={handleChange}
-                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 py-2 text-sm font-mono text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0] focus:bg-white"
+                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm font-mono text-[#113819] focus:outline-none focus:border-[#4CBB17] focus:bg-white"
               />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-[#1E1B4B] mb-1">
-                Max Price (Fixed)
-              </label>
-              <input
-                name="maxPrice"
-                type="number"
-                readOnly
-                value={FIXED_MAX_PRICE}
-                title="Max price is constant at ₹35"
-                className="w-full rounded-xl bg-[#F3F4F6] border border-[#E5E7EB] px-3 py-2 text-sm font-mono font-bold text-[#6B7280] cursor-not-allowed"
-              />
-            </div>
-          </div>
-
-          {!isEditing && (
-            <div className="grid grid-cols-2 gap-3 rounded-xl bg-[#F8F7FC] border border-[#E5E7EB] p-3">
-              <div>
-                <label className="block text-xs font-semibold text-[#1E1B4B] mb-1">
-                  Starting Soda (Litres)
-                </label>
-                <input
-                  name="initialStock"
-                  type="number"
-                  min={0}
-                  step={0.25}
-                  required
-                  value={form.initialStock}
-                  onChange={handleChange}
-                  className="w-full rounded-xl bg-white border border-[#E5E7EB] px-3 py-2 text-sm font-mono text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0]"
-                />
-                {Number.isInteger(litresToServings(form.initialStock)) && (
-                  <p className="mt-1 text-[10px] font-semibold text-[#6D3FE0]">
-                    {formatVolume(litresToServings(form.initialStock))} ={' '}
-                    {litresToServings(form.initialStock)} × 250 ml servings
-                  </p>
-                )}
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-[#1E1B4B] mb-1">
-                  Low Soda Alert (Litres)
-                </label>
-                <input
-                  name="lowStockThreshold"
-                  type="number"
-                  min={0}
-                  step={0.25}
-                  required
-                  value={form.lowStockThreshold}
-                  onChange={handleChange}
-                  className="w-full rounded-xl bg-white border border-[#E5E7EB] px-3 py-2 text-sm font-mono text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0]"
-                />
-                {Number.isInteger(litresToServings(form.lowStockThreshold)) && (
-                  <p className="mt-1 text-[10px] font-semibold text-[#6B7280]">
-                    {formatVolume(litresToServings(form.lowStockThreshold))} ={' '}
-                    {litresToServings(form.lowStockThreshold)} × 250 ml
-                  </p>
-                )}
-              </div>
             </div>
           )}
 
+          {!isEditing && (
+            isPlanetSodaCategory(form.category) ? (
+              <div className="grid grid-cols-2 gap-3 rounded-xl bg-[#F4FCF5] border border-[#E5E7EB] p-3">
+                <div>
+                  <label className="block text-xs font-semibold text-[#113819] mb-1">
+                    Starting Soda (Litres)
+                  </label>
+                  <input
+                    name="initialStock"
+                    type="number"
+                    min={0}
+                    step={0.25}
+                    required
+                    value={form.initialStock}
+                    onChange={handleChange}
+                    className="w-full rounded-xl bg-white border border-[#E5E7EB] px-3 py-2 text-sm font-mono text-[#113819] focus:outline-none focus:border-[#4CBB17]"
+                  />
+                  {Number.isInteger(litresToServings(form.initialStock)) && (
+                    <p className="mt-1 text-[10px] font-semibold text-[#4CBB17]">
+                      {formatVolume(litresToServings(form.initialStock))} ={' '}
+                      {litresToServings(form.initialStock)} × 250 ml servings
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-[#113819] mb-1">
+                    Low Soda Alert (Litres)
+                  </label>
+                  <input
+                    name="lowStockThreshold"
+                    type="number"
+                    min={0}
+                    step={0.25}
+                    required
+                    value={form.lowStockThreshold}
+                    onChange={handleChange}
+                    className="w-full rounded-xl bg-white border border-[#E5E7EB] px-3 py-2 text-sm font-mono text-[#113819] focus:outline-none focus:border-[#4CBB17]"
+                  />
+                  {Number.isInteger(litresToServings(form.lowStockThreshold)) && (
+                    <p className="mt-1 text-[10px] font-semibold text-[#6B7280]">
+                      {formatVolume(litresToServings(form.lowStockThreshold))} ={' '}
+                      {litresToServings(form.lowStockThreshold)} × 250 ml
+                    </p>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-3 rounded-xl bg-[#F4FCF5] border border-[#E5E7EB] p-3">
+                <div>
+                  <label className="block text-xs font-semibold text-[#113819] mb-1">
+                    Opening Stock (Units / pcs)
+                  </label>
+                  <input
+                    name="initialStock"
+                    type="number"
+                    min={0}
+                    step={1}
+                    required
+                    value={form.initialStock}
+                    onChange={handleChange}
+                    className="w-full rounded-xl bg-white border border-[#E5E7EB] px-3 py-2 text-sm font-mono text-[#113819] focus:outline-none focus:border-[#4CBB17]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#113819] mb-1">
+                    Low Stock Alert (Units)
+                  </label>
+                  <input
+                    name="lowStockThreshold"
+                    type="number"
+                    min={0}
+                    step={1}
+                    required
+                    value={form.lowStockThreshold}
+                    onChange={handleChange}
+                    className="w-full rounded-xl bg-white border border-[#E5E7EB] px-3 py-2 text-sm font-mono text-[#113819] focus:outline-none focus:border-[#4CBB17]"
+                  />
+                </div>
+              </div>
+            )
+          )}
+
           <div>
-            <label className="block text-xs font-semibold text-[#1E1B4B] mb-1">
+            <label className="block text-xs font-semibold text-[#113819] mb-1">
               Show on Counter Portal?
             </label>
             <select
               name="status"
               value={form.status}
               onChange={handleChange}
-              className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0] focus:bg-white"
+              className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#113819] focus:outline-none focus:border-[#4CBB17] focus:bg-white"
             >
               <option value="active">Yes — Show to Counter Person</option>
               <option value="inactive">No — Hide from Counter Portal</option>
@@ -471,14 +551,14 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-[#E5E7EB] text-xs font-semibold text-[#6B7280] hover:text-[#1E1B4B] cursor-pointer"
+              className="px-4 py-2 rounded-xl border border-[#E5E7EB] text-xs font-semibold text-[#6B7280] hover:text-[#113819] cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving || uploadingImage}
-              className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] text-white text-xs font-bold shadow-sm hover:brightness-95 cursor-pointer disabled:opacity-60"
+              className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#4CBB17] to-[#4CBB17] text-[#113819] text-xs font-bold shadow-sm hover:brightness-95 cursor-pointer disabled:opacity-60"
             >
               {saving ? 'Saving...' : isEditing ? 'Save Changes' : 'Add Drink'}
             </button>

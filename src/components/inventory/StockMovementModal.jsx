@@ -12,14 +12,14 @@ import {
 } from '../../utils/format';
 
 const EVENT_BADGE = {
-  INITIAL_STOCK: 'bg-[#F3EEFF] text-[#6D3FE0] border-[#6D3FE0]/25',
+  INITIAL_STOCK: 'bg-[#EAFCE2] text-[#4CBB17] border-[#4CBB17]/25',
   STOCK_IN: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   ADJUSTMENT: 'bg-blue-50 text-blue-700 border-blue-200',
   DAMAGED: 'bg-red-50 text-red-700 border-red-200',
   EXPIRED: 'bg-red-50 text-red-700 border-red-200',
   RESERVED: 'bg-amber-50 text-amber-700 border-amber-200',
   RELEASED: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  FULFILLED: 'bg-[#F3EEFF] text-[#6D3FE0] border-[#6D3FE0]/25',
+  FULFILLED: 'bg-[#EAFCE2] text-[#4CBB17] border-[#4CBB17]/25',
 };
 
 export default function StockMovementModal({ productId, productName, onClose }) {
@@ -64,15 +64,15 @@ export default function StockMovementModal({ productId, productName, onClose }) 
     .reverse();
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#1E1B4B]/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 bg-[#113819]/45 backdrop-blur-sm flex items-center justify-center p-4">
       <div className="w-full max-w-2xl rounded-2xl bg-white border border-[#E5E7EB] shadow-2xl overflow-hidden">
         <div className="flex items-center justify-between px-6 py-4 border-b border-[#E5E7EB] bg-[#FAFAFC]">
           <div className="flex items-center gap-2.5">
-            <div className="h-8 w-8 rounded-lg bg-[#F3EEFF] text-[#6D3FE0] flex items-center justify-center">
+            <div className="h-8 w-8 rounded-lg bg-[#EAFCE2] text-[#4CBB17] flex items-center justify-center">
               <History className="h-4 w-4" />
             </div>
             <div>
-              <h2 className="text-base font-extrabold text-[#1E1B4B]">
+              <h2 className="text-base font-extrabold text-[#113819]">
                 Soda History — {productName}
               </h2>
               <p className="text-xs text-[#6B7280]">
@@ -85,7 +85,7 @@ export default function StockMovementModal({ productId, productName, onClose }) 
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#6B7280] hover:text-[#1E1B4B] hover:bg-gray-100 cursor-pointer"
+            className="p-1.5 rounded-lg text-[#6B7280] hover:text-[#113819] hover:bg-gray-100 cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -107,7 +107,7 @@ export default function StockMovementModal({ productId, productName, onClose }) 
                   <span className="block text-[10px] font-semibold uppercase text-[#6B7280]">
                     In Tank
                   </span>
-                  <span className="text-base font-extrabold font-mono text-[#1E1B4B]">
+                  <span className="text-base font-extrabold font-mono text-[#113819]">
                     {formatVolume(effective.availableStock, effective.servingMl)}
                   </span>
                 </div>
@@ -123,7 +123,7 @@ export default function StockMovementModal({ productId, productName, onClose }) 
                   <span className="block text-[10px] font-semibold uppercase text-[#6B7280]">
                     Served
                   </span>
-                  <span className="text-base font-extrabold font-mono text-[#22C55E]">
+                  <span className="text-base font-extrabold font-mono text-[#4CBB17]">
                     {formatVolume(effective.soldStock, effective.servingMl)}
                   </span>
                 </div>
@@ -159,13 +159,12 @@ export default function StockMovementModal({ productId, productName, onClose }) 
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <span
-                            className={`px-2 py-0.5 rounded-md text-[10px] font-bold border ${
-                              EVENT_BADGE[entry.type] || 'bg-gray-100 text-[#1E1B4B] border-gray-200'
-                            }`}
+                            className={`px-2 py-0.5 rounded-md text-[10px] font-bold border ${EVENT_BADGE[entry.type] || 'bg-gray-100 text-[#113819] border-gray-200'
+                              }`}
                           >
                             {formatStockEventLabel(entry.type)}
                           </span>
-                          <span className="text-xs font-mono font-bold text-[#1E1B4B]">
+                          <span className="text-xs font-mono font-bold text-[#113819]">
                             {formatVolumeChange(entry.quantityChange, effective.servingMl)}{' '}
                             <span className="font-normal text-[#6B7280]">
                               ({Math.abs(entry.quantityChange)} × {effective.servingMl} ml)

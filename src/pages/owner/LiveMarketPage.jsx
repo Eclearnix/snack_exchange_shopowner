@@ -48,7 +48,7 @@ const CUSTOMER_PORTAL_URL = (
 
 const DEMAND_BADGE = {
   HIGH: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  NORMAL: 'bg-[#F3EEFF] text-[#6D3FE0] border-[#6D3FE0]/25',
+  NORMAL: 'bg-[#EAFCE2] text-[#4CBB17] border-[#4CBB17]/25',
   LOW: 'bg-red-50 text-red-700 border-red-200',
 };
 
@@ -142,12 +142,12 @@ export default function LiveMarketPage() {
         const nextProducts = (prev.products || []).map((p) =>
           String(p._id || p.productId) === String(payload.productId)
             ? {
-                ...p,
-                currentPrice: payload.newPrice,
-                delta: payload.delta,
-                direction: payload.direction,
-                demandState: payload.demandState || p.demandState,
-              }
+              ...p,
+              currentPrice: payload.newPrice,
+              delta: payload.delta,
+              direction: payload.direction,
+              demandState: payload.demandState || p.demandState,
+            }
             : p
         );
 
@@ -172,13 +172,13 @@ export default function LiveMarketPage() {
         prev.map((entry) =>
           String(entry.product?._id) === String(payload.productId)
             ? {
-                ...entry,
-                product: {
-                  ...entry.product,
-                  currentPrice: payload.newPrice,
-                  demandState: payload.demandState || entry.product?.demandState,
-                },
-              }
+              ...entry,
+              product: {
+                ...entry.product,
+                currentPrice: payload.newPrice,
+                demandState: payload.demandState || entry.product?.demandState,
+              },
+            }
             : entry
         )
       );
@@ -272,10 +272,10 @@ export default function LiveMarketPage() {
     const sourceList = pricingItems.length
       ? pricingItems
       : (overview?.products || []).map((p) => ({
-          product: p,
-          config: {},
-          inventory: {},
-        }));
+        product: p,
+        config: {},
+        inventory: {},
+      }));
 
     return sourceList
       .filter((entry) => entry.product && entry.product.status !== 'inactive')
@@ -358,16 +358,15 @@ export default function LiveMarketPage() {
   const boardContent = (
     <div className="space-y-6">
       {/* Live Scrolling / Strip Price Ticker */}
-      <div className="rounded-2xl bg-[#1E1B4B] text-white px-4 py-3 shadow-md flex flex-wrap items-center justify-between gap-3">
+      <div className="rounded-2xl bg-[#113819] text-white px-4 py-3 shadow-md flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2 shrink-0">
           <span
-            className={`h-2.5 w-2.5 rounded-full ${
-              liveAnalyticsStopped
+            className={`h-2.5 w-2.5 rounded-full ${liveAnalyticsStopped
                 ? 'bg-amber-400'
                 : socketConnected
-                  ? 'bg-[#22C55E] animate-pulse'
+                  ? 'bg-[#4CBB17] animate-pulse'
                   : 'bg-amber-400'
-            }`}
+              }`}
           />
           <span className="text-xs font-extrabold uppercase tracking-wider text-white/90">
             {liveAnalyticsStopped ? 'Live Market Paused' : 'Live Soda Market Board'}
@@ -405,7 +404,7 @@ export default function LiveMarketPage() {
           <button
             type="button"
             onClick={toggleDisplayMode}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white text-[#1E1B4B] text-xs font-bold cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white text-[#113819] text-xs font-bold cursor-pointer"
           >
             <Minimize2 className="h-3.5 w-3.5" />
             <span>Exit Full Screen</span>
@@ -435,7 +434,7 @@ export default function LiveMarketPage() {
                 await startLiveAnalytics();
                 await loadLiveMarket({ silent: true });
               }}
-              className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#22C55E] hover:brightness-95 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+              className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#4CBB17] hover:brightness-95 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
             >
               <PlayCircle className="h-3.5 w-3.5" />
               <span>{analyticsToggling ? 'Starting...' : 'Start Live Analytics'}</span>
@@ -459,13 +458,13 @@ export default function LiveMarketPage() {
           <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <BarChart3 className="h-4 w-4 text-[#6D3FE0]" />
-                <h2 className="text-sm font-extrabold text-[#1E1B4B]">Live Dashboard Analytics</h2>
+                <BarChart3 className="h-4 w-4 text-[#4CBB17]" />
+                <h2 className="text-sm font-extrabold text-[#113819]">Live Dashboard Analytics</h2>
               </div>
               {!displayMode && (
                 <Link
                   to="/owner/dashboard"
-                  className="text-xs font-bold text-[#6D3FE0] hover:underline"
+                  className="text-xs font-bold text-[#4CBB17] hover:underline"
                 >
                   Open Full Live Analytics Dashboard →
                 </Link>
@@ -476,9 +475,9 @@ export default function LiveMarketPage() {
               <div className="rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2.5">
                 <div className="flex items-center justify-between text-[11px] font-semibold text-[#6B7280]">
                   <span>Cash Collected</span>
-                  <IndianRupee className="h-3.5 w-3.5 text-[#22C55E]" />
+                  <IndianRupee className="h-3.5 w-3.5 text-[#4CBB17]" />
                 </div>
-                <p className="mt-1 text-lg font-extrabold font-mono text-[#1E1B4B]">
+                <p className="mt-1 text-lg font-extrabold font-mono text-[#113819]">
                   {formatINR(analyticsSummary.collectedRevenue || 0)}
                 </p>
                 <p className="text-[10px] text-[#6B7280]">
@@ -489,9 +488,9 @@ export default function LiveMarketPage() {
               <div className="rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2.5">
                 <div className="flex items-center justify-between text-[11px] font-semibold text-[#6B7280]">
                   <span>Waiting at Counter</span>
-                  <Clock className="h-3.5 w-3.5 text-[#6D3FE0]" />
+                  <Clock className="h-3.5 w-3.5 text-[#4CBB17]" />
                 </div>
-                <p className="mt-1 text-lg font-extrabold font-mono text-[#6D3FE0]">
+                <p className="mt-1 text-lg font-extrabold font-mono text-[#4CBB17]">
                   {formatINR(analyticsSummary.pendingRevenue || 0)}
                 </p>
                 <p className="text-[10px] text-[#6B7280]">
@@ -502,9 +501,9 @@ export default function LiveMarketPage() {
               <div className="rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2.5">
                 <div className="flex items-center justify-between text-[11px] font-semibold text-[#6B7280]">
                   <span>Soda Sold Today</span>
-                  <Package className="h-3.5 w-3.5 text-[#6D3FE0]" />
+                  <Package className="h-3.5 w-3.5 text-[#4CBB17]" />
                 </div>
-                <p className="mt-1 text-lg font-extrabold font-mono text-[#1E1B4B]">
+                <p className="mt-1 text-lg font-extrabold font-mono text-[#113819]">
                   {totalServedLabel}
                 </p>
                 <p className="text-[10px] text-[#6B7280]">
@@ -547,7 +546,7 @@ export default function LiveMarketPage() {
                           className="h-2.5 w-2.5 rounded-full shrink-0"
                           style={{ backgroundColor: card.color }}
                         />
-                        <h3 className="text-base font-extrabold text-[#1E1B4B] truncate">
+                        <h3 className="text-base font-extrabold text-[#113819] truncate">
                           {card.name}
                         </h3>
                       </div>
@@ -556,11 +555,10 @@ export default function LiveMarketPage() {
                   </div>
 
                   <span
-                    className={`inline-flex px-2.5 py-1 rounded-full text-[10px] font-bold border shrink-0 ${
-                      card.needsSetup || liveAnalyticsStopped
+                    className={`inline-flex px-2.5 py-1 rounded-full text-[10px] font-bold border shrink-0 ${card.needsSetup || liveAnalyticsStopped
                         ? 'bg-amber-50 text-amber-800 border-amber-200'
                         : DEMAND_BADGE[card.demandState] || DEMAND_BADGE.NORMAL
-                    }`}
+                      }`}
                   >
                     {card.needsSetup || liveAnalyticsStopped
                       ? 'Paused'
@@ -575,7 +573,7 @@ export default function LiveMarketPage() {
                       <span className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">
                         Customer Price ({card.servingMl} ml)
                       </span>
-                      <p className="text-3xl font-extrabold font-mono text-[#1E1B4B]">
+                      <p className="text-3xl font-extrabold font-mono text-[#113819]">
                         {formatINR(card.currentPrice)}
                       </p>
                     </div>
@@ -614,15 +612,14 @@ export default function LiveMarketPage() {
                 {/* Stock Status & Quick Link */}
                 <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 text-xs">
                   <span
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-bold border ${
-                      card.needsSetup
-                        ? 'bg-[#F3EEFF] text-[#6D3FE0] border-[#6D3FE0]/25'
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-bold border ${card.needsSetup
+                        ? 'bg-[#EAFCE2] text-[#4CBB17] border-[#4CBB17]/25'
                         : card.isOut
                           ? 'bg-red-50 text-[#EF4444] border-red-200'
                           : card.isLow
                             ? 'bg-amber-50 text-amber-700 border-amber-200'
                             : 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                    }`}
+                      }`}
                   >
                     {card.needsSetup
                       ? 'Needs Setup'
@@ -633,14 +630,14 @@ export default function LiveMarketPage() {
                           : `Available (${formatVolume(card.availableStock, card.servingMl)})`}
                   </span>
 
-                  <span className="font-mono font-bold text-[#1E1B4B]">
+                  <span className="font-mono font-bold text-[#113819]">
                     {card.effectivePiecesSold} sold • {formatINR(card.revenue)}
                   </span>
 
                   {!displayMode && (
                     <Link
                       to="/owner/price-manipulation"
-                      className="inline-flex items-center gap-1 text-xs font-bold text-[#6D3FE0] hover:underline"
+                      className="inline-flex items-center gap-1 text-xs font-bold text-[#4CBB17] hover:underline"
                     >
                       <SlidersHorizontal className="h-3.5 w-3.5" />
                       <span>Adjust</span>
@@ -656,14 +653,14 @@ export default function LiveMarketPage() {
             <div className="xl:col-span-2 rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm">
               <div className="flex items-center justify-between mb-4">
                 <div>
-                  <h2 className="text-base font-bold text-[#1E1B4B]">
+                  <h2 className="text-base font-bold text-[#113819]">
                     Live Market Price Comparison
                   </h2>
                   <p className="text-xs text-[#6B7280]">
                     Compare current soda prices across all drinks or switch to Time Graph
                   </p>
                 </div>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#F3EEFF] text-[#6D3FE0]">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#EAFCE2] text-[#4CBB17]">
                   <TrendingUp className="h-3.5 w-3.5" />
                   <span>{marketCards.length} active sodas</span>
                 </span>
@@ -682,8 +679,8 @@ export default function LiveMarketPage() {
             <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm flex flex-col">
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
-                  <Activity className="h-4 w-4 text-[#6D3FE0]" />
-                  <h2 className="text-base font-bold text-[#1E1B4B]">Recent Price Moves</h2>
+                  <Activity className="h-4 w-4 text-[#4CBB17]" />
+                  <h2 className="text-base font-bold text-[#113819]">Recent Price Moves</h2>
                 </div>
                 <span className="text-[11px] font-semibold text-[#6B7280]">
                   {liveMovesFeed.length} moves
@@ -702,15 +699,14 @@ export default function LiveMarketPage() {
                       className="rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] p-3 flex items-start gap-2.5"
                     >
                       <div
-                        className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${
-                          item.kind === 'priceBreak'
+                        className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${item.kind === 'priceBreak'
                             ? 'bg-amber-50 text-amber-600'
                             : item.direction === 'up'
-                              ? 'bg-emerald-50 text-[#22C55E]'
+                              ? 'bg-emerald-50 text-[#4CBB17]'
                               : item.direction === 'down'
                                 ? 'bg-red-50 text-[#EF4444]'
-                                : 'bg-[#F3EEFF] text-[#6D3FE0]'
-                        }`}
+                                : 'bg-[#EAFCE2] text-[#4CBB17]'
+                          }`}
                       >
                         {item.kind === 'priceBreak' ? (
                           <Zap className="h-3.5 w-3.5" />
@@ -724,7 +720,7 @@ export default function LiveMarketPage() {
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2">
-                          <p className="text-xs font-bold text-[#1E1B4B] truncate">{item.title}</p>
+                          <p className="text-xs font-bold text-[#113819] truncate">{item.title}</p>
                           <span className="text-[10px] font-mono text-[#6B7280] shrink-0">
                             {formatShortTime(item.createdAt)}
                           </span>
@@ -748,7 +744,7 @@ export default function LiveMarketPage() {
 
   if (displayMode) {
     return (
-      <div className="min-h-screen bg-[#F8F7FC] text-[#1E1B4B] p-4 sm:p-6">
+      <div className="min-h-screen bg-[#F4FCF5] text-[#113819] p-4 sm:p-6">
         {boardContent}
       </div>
     );
@@ -772,11 +768,10 @@ export default function LiveMarketPage() {
                 }
                 await loadLiveMarket({ silent: true });
               }}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border shadow-sm transition-colors cursor-pointer disabled:opacity-50 ${
-                liveAnalyticsStopped
-                  ? 'bg-[#22C55E] border-[#22C55E] text-white hover:brightness-95'
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border shadow-sm transition-colors cursor-pointer disabled:opacity-50 ${liveAnalyticsStopped
+                  ? 'bg-[#4CBB17] border-[#4CBB17] text-white hover:brightness-95'
                   : 'bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100'
-              }`}
+                }`}
             >
               {liveAnalyticsStopped ? (
                 <>
@@ -793,31 +788,31 @@ export default function LiveMarketPage() {
           )}
           <Link
             to="/owner/dashboard"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#E5E7EB] hover:border-[#6D3FE0] text-xs font-bold text-[#1E1B4B] cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#E5E7EB] hover:border-[#4CBB17] text-xs font-bold text-[#113819] cursor-pointer"
           >
-            <BarChart3 className="h-3.5 w-3.5 text-[#6D3FE0]" />
+            <BarChart3 className="h-3.5 w-3.5 text-[#4CBB17]" />
             <span>Live Analytics Dashboard</span>
           </Link>
           <Link
             to="/owner/tv"
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0B121E] hover:bg-[#1E293B] text-white text-xs font-bold cursor-pointer shadow-sm"
           >
-            <Tv className="h-3.5 w-3.5 text-[#22C55E]" />
+            <Tv className="h-3.5 w-3.5 text-[#4CBB17]" />
             <span>Live TV Display</span>
           </Link>
           <button
             type="button"
             onClick={toggleDisplayMode}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#E5E7EB] hover:border-[#6D3FE0] text-xs font-bold text-[#1E1B4B] cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#E5E7EB] hover:border-[#4CBB17] text-xs font-bold text-[#113819] cursor-pointer"
           >
-            <Maximize2 className="h-3.5 w-3.5 text-[#6D3FE0]" />
+            <Maximize2 className="h-3.5 w-3.5 text-[#4CBB17]" />
             <span>Shop Screen Mode</span>
           </button>
           <a
             href={CUSTOMER_PORTAL_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] text-white text-xs font-bold shadow-sm hover:brightness-95 transition-all"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#4CBB17] to-[#4CBB17] text-[#113819] text-xs font-bold shadow-sm hover:brightness-95 transition-all"
           >
             <ExternalLink className="h-3.5 w-3.5" />
             <span>Open Counter Portal</span>

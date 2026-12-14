@@ -86,7 +86,7 @@ function CandlestickShape(props) {
   const bodyHeight = Math.max(3, Math.abs(yClose - yOpen));
   const centerX = x + width / 2;
   const candleWidth = Math.max(5, Math.min(14, width * 0.65));
-  const color = isUp ? '#22C55E' : '#EF4444';
+  const color = isUp ? '#4CBB17' : '#EF4444';
 
   return (
     <g>
@@ -113,18 +113,18 @@ function CandleTooltip({ active, payload, isDay }) {
     <div
       className={`rounded-lg border px-3 py-2 text-[11px] shadow-2xl ${
         isDay
-          ? 'bg-white border-[#E5E7EB] text-[#1E1B4B]'
+          ? 'bg-white border-[#E5E7EB] text-[#113819]'
           : 'bg-[#0B121E]/95 border-slate-700 text-slate-100'
       }`}
     >
       <p className={`mb-1 ${isDay ? 'text-[#6B7280]' : 'text-slate-400'}`}>{d.fullTime}</p>
       <div className="flex items-center justify-between gap-4 font-mono">
         <span>Before: {formatINR(d.open)}</span>
-        <span className={d.isUp ? 'text-[#22C55E] font-bold' : 'text-[#EF4444] font-bold'}>
+        <span className={d.isUp ? 'text-[#4CBB17] font-bold' : 'text-[#EF4444] font-bold'}>
           After: {formatINR(d.close)}
         </span>
       </div>
-      <p className={`mt-0.5 font-semibold ${d.isUp ? 'text-[#22C55E]' : 'text-[#EF4444]'}`}>
+      <p className={`mt-0.5 font-semibold ${d.isUp ? 'text-[#4CBB17]' : 'text-[#EF4444]'}`}>
         {diff > 0
           ? `▲ Went Up +${formatINR(diff)}`
           : diff < 0
@@ -132,7 +132,7 @@ function CandleTooltip({ active, payload, isDay }) {
             : 'No Change'}
       </p>
       {d.reason && (
-        <p className={`mt-1 max-w-[200px] ${isDay ? 'text-[#6D3FE0]' : 'text-sky-300'}`}>
+        <p className={`mt-1 max-w-[200px] ${isDay ? 'text-[#4CBB17]' : 'text-sky-300'}`}>
           {d.reason}
         </p>
       )}
@@ -177,7 +177,7 @@ export default function StockCandlestickChart({
         <div className="flex flex-wrap items-center gap-3">
           <span
             className={`inline-flex items-center gap-1.5 font-bold text-xs ${
-              isDay ? 'text-[#1E1B4B]' : 'text-slate-100'
+              isDay ? 'text-[#113819]' : 'text-slate-100'
             }`}
           >
             <span
@@ -188,13 +188,13 @@ export default function StockCandlestickChart({
           </span>
           <span className={`font-mono ${isDay ? 'text-[#6B7280]' : 'text-slate-400'}`}>
             Start{' '}
-            <strong className={isDay ? 'text-[#1E1B4B]' : 'text-slate-200'}>
+            <strong className={isDay ? 'text-[#113819]' : 'text-slate-200'}>
               {formatINR(first.open)}
             </strong>
           </span>
           <span className={`font-mono ${isDay ? 'text-[#6B7280]' : 'text-slate-400'}`}>
             Low{' '}
-            <strong className={isDay ? 'text-emerald-700' : 'text-[#22C55E]'}>
+            <strong className={isDay ? 'text-emerald-700' : 'text-[#4CBB17]'}>
               {formatINR(Math.min(...data.map((d) => d.close)))}
             </strong>
           </span>
@@ -207,7 +207,7 @@ export default function StockCandlestickChart({
         </div>
 
         <div className="flex items-center gap-2 font-mono">
-          <span className={`text-xs font-extrabold ${isDay ? 'text-[#1E1B4B]' : 'text-white'}`}>
+          <span className={`text-xs font-extrabold ${isDay ? 'text-[#113819]' : 'text-white'}`}>
             Now: {formatINR(latest.close)}
           </span>
           <span
@@ -215,7 +215,7 @@ export default function StockCandlestickChart({
               netDelta > 0
                 ? isDay
                   ? 'bg-emerald-100 text-emerald-800'
-                  : 'bg-[#22C55E]/15 text-[#22C55E]'
+                  : 'bg-[#4CBB17]/15 text-[#4CBB17]'
                 : netDelta < 0
                   ? isDay
                     ? 'bg-red-100 text-red-700'
@@ -257,7 +257,7 @@ export default function StockCandlestickChart({
             <Tooltip content={<CandleTooltip isDay={isDay} />} />
             <ReferenceLine
               y={latest.close}
-              stroke={isPositive ? '#22C55E' : '#EF4444'}
+              stroke={isPositive ? '#4CBB17' : '#EF4444'}
               strokeDasharray="3 3"
             />
             <Bar
@@ -309,7 +309,7 @@ export default function StockCandlestickChart({
                 {data.map((entry, idx) => (
                   <Cell
                     key={`vol-${idx}`}
-                    fill={entry.isUp ? '#22C55E' : '#EF4444'}
+                    fill={entry.isUp ? '#4CBB17' : '#EF4444'}
                     fillOpacity={0.65}
                   />
                 ))}
