@@ -92,8 +92,10 @@ export function AuthProvider({ children }) {
         }
         setUser(fetchedUser);
         setToken(storedToken);
-      } catch {
-        logout();
+      } catch (err) {
+        if (err?.status === 401 || err?.status === 403) {
+          logout();
+        }
       } finally {
         if (!silent) {
           setLoading(false);
