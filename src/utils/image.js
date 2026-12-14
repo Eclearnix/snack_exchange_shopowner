@@ -7,6 +7,7 @@ const PRODUCT_IMAGE_RULES = [
   { pattern: /mojito|mocktail/i, image: '/images/products/mojito.jpg' },
   { pattern: /pizza/i, image: '/images/products/pizza.jpg' },
   { pattern: /chicken.*burger/i, image: '/images/products/chicken-burger.jpg' },
+  { pattern: /egg.*burger/i, image: '/images/products/egg-burger.jpg' },
   { pattern: /burger/i, image: '/images/products/burger.jpg' },
   { pattern: /sandwich/i, image: '/images/products/sandwich.jpg' },
   { pattern: /fries/i, image: '/images/products/fries.jpg' },
