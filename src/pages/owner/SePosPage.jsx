@@ -37,6 +37,7 @@ import {
   voidSePosBill,
 } from '../../services/sePos.service';
 import { formatDateTime, formatINR, formatVolume } from '../../utils/format';
+import { getPageCache, setPageCache } from '../../utils/pageCache';
 
 const UNITS = ['g', 'kg', 'ml', 'l', 'pcs'];
 
@@ -61,14 +62,15 @@ const PAYMENT_OPTIONS = [
 ];
 
 export default function SePosPage() {
+  const cachedPos = useMemo(() => getPageCache('owner_se_pos'), []);
   const { isPrimaryOwner } = useAuth();
   const { socket } = useSocket();
   const toast = useToast();
 
-  const [catalogData, setCatalogData] = useState(null);
-  const [ingData, setIngData] = useState(null);
+  const [catalogData, setCatalogData] = useState(() => cachedPos?.catalogData ?? null);
+  const [ingData, setIngData] = useState(() => cachedPos?.ingData ?? null);
   const [posTab, setPosTab] = useState('billing'); // 'billing' | 'ingredients'
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => !cachedPos);
   const [refreshing, setRefreshing] = useState(false);
   const [busyAction, setBusyAction] = useState('');
 
@@ -110,8 +112,14 @@ export default function SePosPage() {
           getSePosCatalog(),
           getPosIngredientsOverview().catch(() => null),
         ]);
-        setCatalogData(posRes.data || null);
-        if (ingRes?.data) setIngData(ingRes.data);
+        const nextCatalog = posRes.data || null;
+        const nextIng = ingRes?.data || null;
+        setCatalogData(nextCatalog);
+        if (nextIng) setIngData(nextIng);
+        setPageCache('owner_se_pos', {
+          catalogData: nextCatalog,
+          ingData: nextIng ?? cachedPos?.ingData ?? null,
+        });
       } catch (err) {
         if (!silent || showRefreshing) {
           toast.error(err.message);
@@ -125,8 +133,8 @@ export default function SePosPage() {
   );
 
   useEffect(() => {
-    loadCatalog();
-  }, [loadCatalog]);
+    loadCatalog({ silent: Boolean(cachedPos) });
+  }, [loadCatalog, cachedPos]);
 
   useEffect(() => {
     if (!socket) return undefined;

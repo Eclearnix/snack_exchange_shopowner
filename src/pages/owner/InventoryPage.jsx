@@ -43,8 +43,10 @@ import {
   servingsToLitres,
 } from '../../utils/format';
 import { FIXED_MIN_PRICE, clampWholeMarketPrice, isPlanetSodaCategory } from '../../utils/wholeRupees';
+import { getPageCache, setPageCache } from '../../utils/pageCache';
 
 export default function InventoryPage() {
+  const cachedInv = useMemo(() => getPageCache('owner_inventory'), []);
   const { isPrimaryOwner, refreshUser } = useAuth();
   const {
     socket,
@@ -53,11 +55,13 @@ export default function InventoryPage() {
     stopLiveAnalytics,
     startLiveAnalytics,
   } = useSocket();
-  const [summary, setSummary] = useState(null);
-  const [items, setItems] = useState([]);
-  const [recipeByProductId, setRecipeByProductId] = useState(new Map());
+  const [summary, setSummary] = useState(() => cachedInv?.summary ?? null);
+  const [items, setItems] = useState(() => cachedInv?.items ?? []);
+  const [recipeByProductId, setRecipeByProductId] = useState(
+    () => new Map(cachedInv?.recipeEntries ?? [])
+  );
   const [selectedCategory, setSelectedCategory] = useState('All');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => !cachedInv);
   const [refreshing, setRefreshing] = useState(false);
   const toast = useToast();
 
@@ -91,13 +95,19 @@ export default function InventoryPage() {
       ]);
       const fetchedItems = res.data.items || [];
       reconcileDroppedItemsWithStock(fetchedItems);
-      setSummary(res.data.summary || null);
+      const nextSummary = res.data.summary || null;
+      setSummary(nextSummary);
       setItems(fetchedItems);
+      let recipeEntries = cachedInv?.recipeEntries ?? [];
       if (ingRes?.data?.products) {
-        setRecipeByProductId(
-          new Map(ingRes.data.products.map((p) => [String(p._id || p.productId), p]))
-        );
+        recipeEntries = ingRes.data.products.map((p) => [String(p._id || p.productId), p]);
+        setRecipeByProductId(new Map(recipeEntries));
       }
+      setPageCache('owner_inventory', {
+        summary: nextSummary,
+        items: fetchedItems,
+        recipeEntries,
+      });
     } catch (err) {
       if (!silent || showRefreshing) {
         toast.error(formatPlainReason(err.message));
@@ -109,8 +119,8 @@ export default function InventoryPage() {
   }, []);
 
   useEffect(() => {
-    loadInventory();
-  }, [loadInventory]);
+    loadInventory({ silent: Boolean(cachedInv) });
+  }, [loadInventory, cachedInv]);
 
   const pollInventory = useCallback(() => {
     loadInventory({ silent: true });

@@ -27,8 +27,10 @@ import {
 import { stockInProduct, updateProductInventory } from '../../services/inventory.service';
 import { applyDropBaseline, formatINR, formatVolume } from '../../utils/format';
 import { isPlanetSodaCategory } from '../../utils/wholeRupees';
+import { getPageCache, setPageCache } from '../../utils/pageCache';
 
 export default function ProductsManagerPage() {
+  const cachedProducts = useMemo(() => getPageCache('owner_products'), []);
   const { isPrimaryOwner, refreshUser } = useAuth();
   const {
     socket,
@@ -36,8 +38,8 @@ export default function ProductsManagerPage() {
     counterAccessToggling,
     toggleCounterProductManipulation,
   } = useSocket();
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [products, setProducts] = useState(() => cachedProducts ?? []);
+  const [loading, setLoading] = useState(() => !cachedProducts);
   const [refreshing, setRefreshing] = useState(false);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -52,7 +54,9 @@ export default function ProductsManagerPage() {
     else if (showRefreshing) setRefreshing(true);
     try {
       const res = await getOwnerProducts();
-      setProducts(res.data.products || []);
+      const nextProducts = res.data.products || [];
+      setProducts(nextProducts);
+      setPageCache('owner_products', nextProducts);
     } catch (err) {
       if (!silent || showRefreshing) {
         toast.error(err.message);
@@ -64,8 +68,8 @@ export default function ProductsManagerPage() {
   }, []);
 
   useEffect(() => {
-    loadProducts();
-  }, [loadProducts]);
+    loadProducts({ silent: Boolean(cachedProducts) });
+  }, [loadProducts, cachedProducts]);
 
   const pollProducts = useCallback(() => {
     loadProducts({ silent: true });

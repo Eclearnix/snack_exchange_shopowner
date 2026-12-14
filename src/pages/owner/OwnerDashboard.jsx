@@ -31,6 +31,7 @@ import { useToast } from '../../hooks/useToast';
 import { getOwnerAnalytics, resetDayAnalytics } from '../../services/analytics.service';
 import { getMarketOverview } from '../../services/pricing.service';
 import { getBeverageColor } from '../../utils/beverageColors';
+import { getPageCache, setPageCache } from '../../utils/pageCache';
 import {
   applyDropBaseline,
   clearAllDropBaselines,
@@ -51,6 +52,7 @@ const DEMAND_BADGE = {
 };
 
 export default function OwnerDashboard() {
+  const cachedDash = useMemo(() => getPageCache('owner_dashboard'), []);
   const { isPrimaryOwner, refreshUser } = useAuth();
   const {
     socket,
@@ -62,9 +64,9 @@ export default function OwnerDashboard() {
     stopLiveAnalytics,
     startLiveAnalytics,
   } = useSocket();
-  const [analytics, setAnalytics] = useState(null);
-  const [overview, setOverview] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [analytics, setAnalytics] = useState(() => cachedDash?.analytics ?? null);
+  const [overview, setOverview] = useState(() => cachedDash?.overview ?? null);
+  const [loading, setLoading] = useState(() => !cachedDash);
   const [refreshing, setRefreshing] = useState(false);
   const [resetModalOpen, setResetModalOpen] = useState(false);
   const [resetTanksToZero, setResetTanksToZero] = useState(false);
@@ -80,8 +82,14 @@ export default function OwnerDashboard() {
         getMarketOverview(40),
       ]);
       reconcileDroppedItemsWithStock(analyticsRes.data?.productPerformance || []);
-      setAnalytics(analyticsRes.data || null);
-      setOverview(overviewRes.data || null);
+      const nextAnalytics = analyticsRes.data || null;
+      const nextOverview = overviewRes.data || null;
+      setAnalytics(nextAnalytics);
+      setOverview(nextOverview);
+      setPageCache('owner_dashboard', {
+        analytics: nextAnalytics,
+        overview: nextOverview,
+      });
     } catch (err) {
       if (!silent || showRefreshing) {
         toast.error(err.message);
@@ -93,8 +101,8 @@ export default function OwnerDashboard() {
   }, []);
 
   useEffect(() => {
-    loadDashboard();
-  }, [loadDashboard]);
+    loadDashboard({ silent: Boolean(cachedDash) });
+  }, [loadDashboard, cachedDash]);
 
   const pollDashboard = useCallback(() => {
     loadDashboard({ silent: true });
