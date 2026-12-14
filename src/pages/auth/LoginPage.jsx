@@ -107,7 +107,7 @@ export default function LoginPage() {
     <div className="min-h-screen w-full bg-white grid grid-cols-1 md:grid-cols-2 overflow-x-hidden">
       {/* Left Branded Violet Showcase Panel */}
       <section
-        className="relative bg-gradient-to-br from-[#4CBB17] via-[#4CBB17] to-[#7C4DFF] text-white px-8 py-12 lg:px-14 lg:py-14 flex flex-col justify-between overflow-hidden"
+        className="relative bg-gradient-to-br from-[#4CBB17] via-[#4CBB17] to-[#3E9E12] text-white px-8 py-12 lg:px-14 lg:py-14 flex flex-col justify-between overflow-hidden"
         aria-label="Snack Exchange Shop Owner Control"
       >
         <div
