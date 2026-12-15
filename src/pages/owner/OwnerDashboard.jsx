@@ -327,13 +327,6 @@ export default function OwnerDashboard() {
       actions={
         <>
           <Link
-            to="/owner/live-market"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#E5E7EB] hover:border-[#4CBB17] text-xs font-bold text-[#113819] shadow-sm transition-all"
-          >
-            <Store className="h-3.5 w-3.5 text-[#4CBB17]" />
-            <span>Live Market</span>
-          </Link>
-          <Link
             to="/owner/tv"
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0B121E] hover:bg-[#1E293B] text-white text-xs font-bold shadow-sm transition-all"
           >
