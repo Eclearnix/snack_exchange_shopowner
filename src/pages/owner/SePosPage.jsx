@@ -69,7 +69,7 @@ export default function SePosPage() {
 
   const [catalogData, setCatalogData] = useState(() => cachedPos?.catalogData ?? null);
   const [ingData, setIngData] = useState(() => cachedPos?.ingData ?? null);
-  const [posTab, setPosTab] = useState('billing'); // 'billing' | 'ingredients'
+  const [posTab, setPosTab] = useState('inventory'); // 'inventory' only
   const [loading, setLoading] = useState(() => !cachedPos);
   const [refreshing, setRefreshing] = useState(false);
   const [busyAction, setBusyAction] = useState('');
@@ -511,27 +511,8 @@ export default function SePosPage() {
         <div className="inline-flex rounded-2xl bg-white border border-[#E5E7EB] p-1 shadow-sm">
           <button
             type="button"
-            onClick={() => setPosTab('billing')}
-            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer ${posTab === 'billing' ? 'bg-[#4CBB17] text-white' : 'text-[#113819]'
-              }`}
-          >
-            <ShoppingBag className="h-3.5 w-3.5" />
-            <span>POS Billing &amp; Catalog</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setPosTab('recipes')}
-            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer ${posTab === 'recipes' ? 'bg-[#4CBB17] text-white' : 'text-[#113819]'
-              }`}
-          >
-            <ChefHat className="h-3.5 w-3.5" />
-            <span>Set Recipes</span>
-          </button>
-          <button
-            type="button"
             onClick={() => setPosTab('inventory')}
-            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer ${posTab === 'inventory' ? 'bg-[#4CBB17] text-white' : 'text-[#113819]'
-              }`}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer bg-[#4CBB17] text-white"
           >
             <Layers className="h-3.5 w-3.5" />
             <span>Inventory ({ingredients.length})</span>
