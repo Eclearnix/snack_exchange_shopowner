@@ -118,57 +118,6 @@ export default function DashboardShell({ title, description, actions = null, chi
 
   const ownerControls = (
     <>
-      {isPrimaryOwner ? (
-        <button
-          type="button"
-          disabled={analyticsToggling}
-          onClick={() =>
-            liveAnalyticsStopped
-              ? startLiveAnalytics()
-              : stopLiveAnalytics({ resetPricesToInitial: true })
-          }
-          title={
-            liveAnalyticsStopped
-              ? 'Live auto-pricing is stopped. Click to start live analytics again.'
-              : 'Click to stop live analytics and keep prices steady while setting new-day Litres'
-          }
-          className={`w-full inline-flex items-center justify-start gap-2 px-3 py-2 rounded-xl text-xs font-bold border whitespace-nowrap transition-colors cursor-pointer disabled:opacity-60 ${liveAnalyticsStopped
-              ? 'bg-emerald-50 text-emerald-700 border-emerald-300 hover:bg-emerald-100'
-              : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
-            }`}
-        >
-          {liveAnalyticsStopped ? (
-            <>
-              <PlayCircle className="h-3.5 w-3.5 shrink-0" />
-              <span>{analyticsToggling ? 'Starting...' : 'Start Live Analytics'}</span>
-            </>
-          ) : (
-            <>
-              <PauseCircle className="h-3.5 w-3.5 shrink-0" />
-              <span>{analyticsToggling ? 'Stopping...' : 'Stop Live Analytics'}</span>
-            </>
-          )}
-        </button>
-      ) : (
-        <span
-          className={`w-full inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold border whitespace-nowrap ${liveAnalyticsStopped
-              ? 'bg-amber-50 text-amber-700 border-amber-200'
-              : socketConnected
-                ? 'bg-[#EAFCE2] text-[#4CBB17] border-[#4CBB17]/35'
-                : 'bg-amber-50 text-amber-700 border-amber-200'
-            }`}
-        >
-          <Activity className="h-3.5 w-3.5 shrink-0" />
-          <span>
-            {liveAnalyticsStopped
-              ? 'Analytics Stopped'
-              : socketConnected
-                ? 'Live Updates'
-                : 'Auto Refresh'}
-          </span>
-        </span>
-      )}
-
       {isPrimaryOwner && (
         <button
           type="button"
@@ -192,34 +141,6 @@ export default function DashboardShell({ title, description, actions = null, chi
           )}
         </button>
       )}
-
-      <button
-        type="button"
-        onClick={() => {
-          const next = toggleTvMode();
-          toast.info(
-            next === 'day'
-              ? 'Live TV switched to Day Mode.'
-              : 'Live TV switched to Night Mode.'
-          );
-        }}
-        className={`w-full inline-flex items-center justify-start gap-2 px-3 py-2 rounded-xl text-xs font-bold border whitespace-nowrap transition-colors cursor-pointer ${isDayMode
-            ? 'bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100'
-            : 'bg-[#0B121E] text-white border-[#1E293B] hover:bg-[#1E293B]'
-          }`}
-      >
-        {isDayMode ? (
-          <>
-            <Sun className="h-3.5 w-3.5 shrink-0 text-amber-600" />
-            <span>TV: Day Mode</span>
-          </>
-        ) : (
-          <>
-            <Moon className="h-3.5 w-3.5 shrink-0 text-amber-300" />
-            <span>TV: Night Mode</span>
-          </>
-        )}
-      </button>
     </>
   );
 

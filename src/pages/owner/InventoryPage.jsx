@@ -653,36 +653,6 @@ export default function InventoryPage() {
       description="Manage soda Litres and customer serving size (ml). Use Drop anytime to clear all readings and start entering volume and Litres fresh."
       actions={
         <>
-          {isPrimaryOwner && (
-            <button
-              type="button"
-              disabled={submitting || analyticsToggling}
-              onClick={async () => {
-                if (liveAnalyticsStopped) {
-                  await startLiveAnalytics();
-                } else {
-                  await stopLiveAnalytics({ resetPricesToInitial: true });
-                }
-                await loadInventory({ silent: true });
-              }}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border shadow-sm transition-colors cursor-pointer disabled:opacity-50 ${liveAnalyticsStopped
-                  ? 'bg-[#4CBB17] border-[#4CBB17] text-white hover:brightness-95'
-                  : 'bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100'
-                }`}
-            >
-              {liveAnalyticsStopped ? (
-                <>
-                  <PlayCircle className="h-3.5 w-3.5" />
-                  <span>{analyticsToggling ? 'Starting...' : 'Start Live Analytics'}</span>
-                </>
-              ) : (
-                <>
-                  <PauseCircle className="h-3.5 w-3.5" />
-                  <span>{analyticsToggling ? 'Stopping...' : 'Stop Live Analytics'}</span>
-                </>
-              )}
-            </button>
-          )}
           {isPrimaryOwner && viewItems.length > 0 && (
             <>
               <button
