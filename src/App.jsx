@@ -15,6 +15,7 @@ import PricingConsolePage from './pages/owner/PricingConsolePage';
 import InventoryPage from './pages/owner/InventoryPage';
 import TeamAccessPage from './pages/owner/TeamAccessPage';
 import OwnerProfilePage from './pages/owner/OwnerProfilePage';
+import OwnerSettingsPage from './pages/owner/OwnerSettingsPage';
 import SePosPage from './pages/owner/SePosPage';
 
 function RootRedirect() {
@@ -137,6 +138,14 @@ export default function App() {
                 element={
                   <ProtectedRoute>
                     <SePosPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/owner/settings"
+                element={
+                  <ProtectedRoute>
+                    <OwnerSettingsPage />
                   </ProtectedRoute>
                 }
               />

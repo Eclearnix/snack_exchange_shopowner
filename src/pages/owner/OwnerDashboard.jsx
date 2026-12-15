@@ -327,13 +327,6 @@ export default function OwnerDashboard() {
       actions={
         <>
           <Link
-            to="/owner/tv"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0B121E] hover:bg-[#1E293B] text-white text-xs font-bold shadow-sm transition-all"
-          >
-            <Tv className="h-3.5 w-3.5 text-[#4CBB17]" />
-            <span>Live TV Display</span>
-          </Link>
-          <Link
             to="/owner/price-manipulation"
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#4CBB17] to-[#4CBB17] text-[#113819] text-xs font-bold shadow-sm hover:brightness-95 transition-all"
           >
