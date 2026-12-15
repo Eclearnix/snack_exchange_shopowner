@@ -8,6 +8,22 @@
     color: #113819;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
   }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  .font-bold:not(.font-mono),
+  .font-extrabold:not(.font-mono) {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+    letter-spacing: -0.01em;
+  }
+
+  .font-mono {
+    font-variant-numeric: tabular-nums;
+  }
 }
 
 .no-scrollbar::-webkit-scrollbar {
