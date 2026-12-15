@@ -31,7 +31,6 @@ import { useTvDisplayMode } from '../hooks/useTvDisplayMode';
 
 const OWNER_NAV_LINKS = [
   { label: 'Live Analytics', to: '/owner/dashboard', icon: LayoutDashboard },
-  { label: 'Live Market', to: '/owner/live-market', icon: Store },
   { label: 'Live TV', to: '/owner/tv', icon: Tv },
   { label: 'Products', to: '/owner/products', icon: Package },
   { label: 'Price & Trigger Manipulation', to: '/owner/price-manipulation', icon: SlidersHorizontal },
