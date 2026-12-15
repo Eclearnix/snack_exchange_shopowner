@@ -453,22 +453,6 @@ export default function SePosPage() {
       description="In-house POS terminal with category billing, 16 L tank controls for planet Sodas, whole-unit stock deduction, and automatic Local Inventory ingredient deduction."
       actions={
         <div className="flex flex-wrap items-center gap-2">
-          {isPrimaryOwner && (
-            <button
-              type="button"
-              disabled={Boolean(busyAction)}
-              onClick={handleRemoveLegacySodas}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-[#EF4444] border border-red-200 text-xs font-bold cursor-pointer disabled:opacity-50"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-              <span>
-                {busyAction === 'remove_legacy_sodas'
-                  ? 'Removing...'
-                  : 'Remove Old Sodas'}
-              </span>
-            </button>
-          )}
-
           <RefreshButton
             refreshing={refreshing}
             onClick={() => loadCatalog({ silent: true, showRefreshing: true })}
