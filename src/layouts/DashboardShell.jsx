@@ -180,7 +180,7 @@ export default function DashboardShell({ title, description, actions = null, chi
                 <LayoutDashboard className="h-4 w-4 text-[#113819]" />
               </div>
               <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-150 whitespace-nowrap">
-                <SnackExchangeLogo />
+                <SnackExchangeLogo badge="" />
               </div>
             </NavLink>
           </div>

@@ -39,7 +39,7 @@ import {
 import { formatDateTime, formatINR, formatVolume } from '../../utils/format';
 import { getPageCache, setPageCache } from '../../utils/pageCache';
 
-const UNITS = ['g', 'kg', 'ml', 'l', 'pcs'];
+const UNITS = ['g', 'ml', 'l', 'pcs'];
 
 const COMPATIBLE_UNITS = {
   g: ['g', 'kg'],
