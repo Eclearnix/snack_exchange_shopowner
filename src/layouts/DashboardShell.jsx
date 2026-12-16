@@ -236,8 +236,13 @@ export default function DashboardShell({ title, description, actions = null, chi
           </NavLink>
 
           <div className="flex items-center gap-2 shrink-0">
-            <span className="text-xs font-semibold text-[#113819] max-w-[110px] truncate">
-              {user?.name}
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FAFAFC] border border-[#E5E7EB] text-xs font-semibold text-[#113819] max-w-[130px]">
+              {isPrimaryOwner ? (
+                <Crown className="h-3.5 w-3.5 text-[#4CBB17] shrink-0" />
+              ) : (
+                <Eye className="h-3.5 w-3.5 text-amber-600 shrink-0" />
+              )}
+              <span className="truncate">{user?.name}</span>
             </span>
             <button
               type="button"
