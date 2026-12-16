@@ -16,6 +16,7 @@ import {
 import DashboardShell from '../../layouts/DashboardShell';
 import ProductImage from '../../components/common/ProductImage';
 import ProductCardBackground from '../../components/common/ProductCardBackground';
+import CategoryDietBrowser from '../../components/common/CategoryDietBrowser';
 import RefreshButton from '../../components/common/RefreshButton';
 import ViewOnlyBanner from '../../components/common/ViewOnlyBanner';
 import StockMovementModal from '../../components/inventory/StockMovementModal';
@@ -43,6 +44,7 @@ import {
   servingsToLitres,
 } from '../../utils/format';
 import { FIXED_MIN_PRICE, clampWholeMarketPrice, isPlanetSodaCategory } from '../../utils/wholeRupees';
+import { isNonVegProduct } from '../../utils/diet';
 import { getPageCache, setPageCache } from '../../utils/pageCache';
 
 export default function InventoryPage() {
@@ -61,6 +63,8 @@ export default function InventoryPage() {
     () => new Map(cachedInv?.recipeEntries ?? [])
   );
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [viewStep, setViewStep] = useState('categories'); // 'categories' | 'diet' | 'products'
+  const [dietFilter, setDietFilter] = useState('all'); // 'all' | 'veg' | 'non_veg'
   const [loading, setLoading] = useState(() => !cachedInv);
   const [refreshing, setRefreshing] = useState(false);
   const toast = useToast();
@@ -767,52 +771,33 @@ export default function InventoryPage() {
         </div>
       )}
 
-      {/* Category Filter Tabs */}
-      {items.length > 0 && (
-        <div className="mb-5 flex flex-wrap items-center gap-2">
-          {['All', ...Array.from(new Set(items.map((i) => i.productId?.category).filter(Boolean))).sort((a, b) => {
-            const aSoda = isPlanetSodaCategory(a);
-            const bSoda = isPlanetSodaCategory(b);
-            if (aSoda && !bSoda) return -1;
-            if (!aSoda && bSoda) return 1;
-            return a.localeCompare(b);
-          })].map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setSelectedCategory(cat)}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border cursor-pointer transition-colors ${selectedCategory === cat
-                  ? 'bg-[#4CBB17] text-[#113819] border-[#4CBB17] shadow-sm'
-                  : 'bg-white text-[#113819] border-[#E5E7EB]'
-                }`}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {/* Per-Drink Cards */}
-      {loading ? (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          {[1, 2].map((i) => (
-            <div
-              key={i}
-              className="h-64 rounded-2xl bg-white border border-[#E5E7EB] animate-pulse"
-            />
-          ))}
-        </div>
-      ) : (
+      {/* Category -> Veg/Non-Veg -> Per-Product Stock Cards */}
+      <CategoryDietBrowser
+        items={viewItems}
+        getProduct={(row) => row.product}
+        viewStep={viewStep}
+        setViewStep={setViewStep}
+        selectedCategory={selectedCategory}
+        setSelectedCategory={setSelectedCategory}
+        dietFilter={dietFilter}
+        setDietFilter={setDietFilter}
+        loading={loading}
+        subtitle="Select a category first, then Veg or Non-Veg to view & refill stock."
+      >
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
           {viewItems
-            .filter(
-              (row) =>
+            .filter((row) => {
+              const catMatch =
                 selectedCategory === 'All' ||
                 String(row.product?.category || '').toLowerCase() ===
-                selectedCategory.toLowerCase() ||
+                  selectedCategory.toLowerCase() ||
                 (selectedCategory.toLowerCase() === 'mrp items' &&
-                  String(row.product?.parentCategory || '').toLowerCase() === 'mrp items')
-            )
+                  String(row.product?.parentCategory || '').toLowerCase() === 'mrp items');
+              if (!catMatch) return false;
+              if (dietFilter === 'veg') return !isNonVegProduct(row.product);
+              if (dietFilter === 'non_veg') return isNonVegProduct(row.product);
+              return true;
+            })
             .map((row) => {
               const { inv, product, pid, effective, fullTankServings } = row;
               const isSodaTank =
@@ -1173,7 +1158,7 @@ export default function InventoryPage() {
               );
             })}
         </div>
-      )}
+      </CategoryDietBrowser>
 
       {/* Stock Action Modal (Litres for planet Sodas, Units/pcs for all other products) */}
       {actionModal && (

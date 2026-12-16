@@ -11,6 +11,7 @@ import {
 import DashboardShell from '../../layouts/DashboardShell';
 import ProductImage from '../../components/common/ProductImage';
 import ProductCardBackground from '../../components/common/ProductCardBackground';
+import CategoryDietBrowser from '../../components/common/CategoryDietBrowser';
 import RefreshButton from '../../components/common/RefreshButton';
 import ViewOnlyBanner from '../../components/common/ViewOnlyBanner';
 import ProductFormModal from '../../components/products/ProductFormModal';
@@ -27,6 +28,7 @@ import {
 import { stockInProduct, updateProductInventory } from '../../services/inventory.service';
 import { applyDropBaseline, formatINR, formatVolume } from '../../utils/format';
 import { isPlanetSodaCategory } from '../../utils/wholeRupees';
+import { isNonVegProduct } from '../../utils/diet';
 import { getPageCache, setPageCache } from '../../utils/pageCache';
 
 export default function ProductsManagerPage() {
@@ -44,6 +46,8 @@ export default function ProductsManagerPage() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [categoryFilter, setCategoryFilter] = useState('All');
+  const [viewStep, setViewStep] = useState('categories'); // 'categories' | 'diet' | 'products'
+  const [dietFilter, setDietFilter] = useState('all'); // 'all' | 'veg' | 'non_veg'
   const [modalOpen, setModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
   const [busyId, setBusyId] = useState('');
@@ -154,13 +158,15 @@ export default function ProductsManagerPage() {
           String(p.parentCategory || '').toLowerCase() === 'mrp items';
         if (!directMatch && !parentMatch) return false;
       }
+      if (dietFilter === 'veg' && isNonVegProduct(p)) return false;
+      if (dietFilter === 'non_veg' && !isNonVegProduct(p)) return false;
       if (q) {
         const hay = `${p.name} ${p.description} ${p.category} ${p.sku || ''} ${p.zohoItemId || ''}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [products, search, statusFilter, categoryFilter]);
+  }, [products, search, statusFilter, categoryFilter, dietFilter]);
 
   const notify = (msg) => {
     toast.success(msg);
@@ -359,39 +365,23 @@ export default function ProductsManagerPage() {
         </div>
       </div>
 
-      {/* Category Tabs */}
-      {categories.length > 1 && (
-        <div className="mb-5 flex flex-wrap items-center gap-2">
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setCategoryFilter(cat)}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border cursor-pointer transition-colors ${categoryFilter === cat
-                  ? 'bg-[#4CBB17] text-[#113819] border-[#4CBB17] shadow-sm'
-                  : 'bg-white text-[#113819] border-[#E5E7EB] hover:border-[#4CBB17]/40'
-                }`}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-          {[1, 2, 3].map((i) => (
-            <div
-              key={i}
-              className="h-52 rounded-2xl bg-white border border-[#E5E7EB] animate-pulse"
-            />
-          ))}
-        </div>
-      ) : filteredProducts.length === 0 ? (
+      <CategoryDietBrowser
+        items={products}
+        getProduct={(p) => p}
+        viewStep={search.trim() ? 'products' : viewStep}
+        setViewStep={setViewStep}
+        selectedCategory={categoryFilter}
+        setSelectedCategory={setCategoryFilter}
+        dietFilter={dietFilter}
+        setDietFilter={setDietFilter}
+        loading={loading}
+        subtitle="Select a category first, then Veg or Non-Veg to manage products."
+      >
+      {filteredProducts.length === 0 ? (
         <div className="rounded-2xl bg-white border border-[#E5E7EB] p-12 text-center">
-          <p className="text-sm font-bold text-[#113819]">No matching beverages</p>
+          <p className="text-sm font-bold text-[#113819]">No matching products</p>
           <p className="text-xs text-[#6B7280] mt-1">
-            Adjust your filters or add a new beverage to the market catalogue.
+            Adjust your filters or add a new product to the market catalogue.
           </p>
         </div>
       ) : (
@@ -553,6 +543,7 @@ export default function ProductsManagerPage() {
           })}
         </div>
       )}
+      </CategoryDietBrowser>
 
       <ProductFormModal
         open={modalOpen}
