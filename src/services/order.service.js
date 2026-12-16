@@ -7,3 +7,7 @@ export const getOwnerOrders = (status = '') => {
 
 export const updateOwnerOrderStatus = (id, payload) =>
   api.patch(`/owner/orders/${id}/status`, payload);
+
+export const deleteOwnerOrder = (id) => api.delete(`/owner/orders/${id}`);
+
+export const deleteAllOwnerOrders = () => api.delete('/owner/orders');

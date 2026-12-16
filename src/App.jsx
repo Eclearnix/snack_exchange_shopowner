@@ -17,6 +17,7 @@ import TeamAccessPage from './pages/owner/TeamAccessPage';
 import OwnerProfilePage from './pages/owner/OwnerProfilePage';
 import OwnerSettingsPage from './pages/owner/OwnerSettingsPage';
 import OwnerPrinterSettingsPage from './pages/owner/OwnerPrinterSettingsPage';
+import OwnerBillsPage from './pages/owner/OwnerBillsPage';
 import SePosPage from './pages/owner/SePosPage';
 
 function RootRedirect() {
@@ -139,6 +140,14 @@ export default function App() {
                 element={
                   <ProtectedRoute>
                     <SePosPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/owner/bills"
+                element={
+                  <ProtectedRoute>
+                    <OwnerBillsPage />
                   </ProtectedRoute>
                 }
               />
