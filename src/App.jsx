@@ -16,6 +16,7 @@ import InventoryPage from './pages/owner/InventoryPage';
 import TeamAccessPage from './pages/owner/TeamAccessPage';
 import OwnerProfilePage from './pages/owner/OwnerProfilePage';
 import OwnerSettingsPage from './pages/owner/OwnerSettingsPage';
+import OwnerPrinterSettingsPage from './pages/owner/OwnerPrinterSettingsPage';
 import SePosPage from './pages/owner/SePosPage';
 
 function RootRedirect() {
@@ -146,6 +147,14 @@ export default function App() {
                 element={
                   <ProtectedRoute>
                     <OwnerSettingsPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/owner/printer-settings"
+                element={
+                  <ProtectedRoute>
+                    <OwnerPrinterSettingsPage />
                   </ProtectedRoute>
                 }
               />
