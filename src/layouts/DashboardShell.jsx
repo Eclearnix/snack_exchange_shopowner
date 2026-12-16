@@ -110,6 +110,27 @@ export default function DashboardShell({ title, description, actions = null, chi
     navigate(nextRoute);
   };
 
+  const userInitial = (user?.name || 'S').trim().slice(0, 1).toUpperCase();
+  const [avatarErr, setAvatarErr] = useState(false);
+
+  const renderOwnerAvatar = (sizeClass = 'h-6 w-6 text-[11px]') => (
+    <span
+      className={`inline-flex items-center justify-center rounded-lg bg-[#4CBB17] text-[#113819] font-extrabold overflow-hidden shrink-0 shadow-xs ${sizeClass}`}
+    >
+      {user?.avatar && !avatarErr ? (
+        <img
+          src={user.avatar}
+          alt={user?.name || 'Profile'}
+          referrerPolicy="no-referrer"
+          onError={() => setAvatarErr(true)}
+          className="h-full w-full object-cover"
+        />
+      ) : (
+        <span>{userInitial}</span>
+      )}
+    </span>
+  );
+
   const handleLogout = () => {
     logout();
     navigate('/login', { replace: true });
@@ -193,12 +214,8 @@ export default function DashboardShell({ title, description, actions = null, chi
 
         {/* Bottom User Role + Logout */}
         <div className="p-2.5 border-t border-[#E5E7EB] space-y-2 shrink-0 bg-white">
-          <div className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] whitespace-nowrap">
-            {isPrimaryOwner ? (
-              <Crown className="h-4 w-4 text-[#4CBB17] shrink-0" />
-            ) : (
-              <Eye className="h-4 w-4 text-amber-600 shrink-0" />
-            )}
+          <div className="flex items-center gap-2.5 px-2 py-2 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] whitespace-nowrap">
+            {renderOwnerAvatar('h-6 w-6 text-[11px]')}
             <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-150 min-w-0 flex-1 flex items-center justify-between gap-2">
               <span className="text-xs font-semibold text-[#113819] truncate">
                 {user?.name}
@@ -236,12 +253,8 @@ export default function DashboardShell({ title, description, actions = null, chi
           </NavLink>
 
           <div className="flex items-center gap-2 shrink-0">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FAFAFC] border border-[#E5E7EB] text-xs font-semibold text-[#113819] max-w-[130px]">
-              {isPrimaryOwner ? (
-                <Crown className="h-3.5 w-3.5 text-[#4CBB17] shrink-0" />
-              ) : (
-                <Eye className="h-3.5 w-3.5 text-amber-600 shrink-0" />
-              )}
+            <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-[#FAFAFC] border border-[#E5E7EB] text-xs font-semibold text-[#113819] max-w-[140px]">
+              {renderOwnerAvatar('h-5 w-5 text-[10px]')}
               <span className="truncate">{user?.name}</span>
             </span>
             <button
