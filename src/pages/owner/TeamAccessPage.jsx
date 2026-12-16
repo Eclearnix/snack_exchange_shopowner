@@ -383,7 +383,7 @@ export default function TeamAccessPage() {
                 </h2>
               </div>
               <span className="text-[11px] text-[#6B7280]">
-                Switch who has Main Owner control
+                First 3 owners have full product access • 4th+ member is View-Only
               </span>
             </div>
 
@@ -420,33 +420,46 @@ export default function TeamAccessPage() {
                           {ownerIsPrimary ? (
                             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#4CBB17] text-[#113819]">
                               <Crown className="h-3 w-3" />
-                              Main Owner (Full Control)
+                              Full Access (Owner)
                             </span>
                           ) : (
                             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
                               <Eye className="h-3 w-3" />
-                              Partner (View Only)
+                              View Only
                             </span>
                           )}
                         </div>
                         <p className="text-xs font-mono text-[#6B7280]">{owner.email}</p>
                       </div>
 
-                      {!ownerIsPrimary && isPrimaryOwner && !isSelf && (
-                        <div className="flex flex-wrap items-center gap-2 shrink-0">
-                          <button
-                            type="button"
-                            disabled={busyId === owner._id}
-                            onClick={() => handleAssignPrimary(owner)}
-                            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#4CBB17] to-[#4CBB17] hover:brightness-95 text-[#113819] text-xs font-bold shadow-sm cursor-pointer disabled:opacity-50"
-                          >
-                            <Crown className="h-3.5 w-3.5" />
-                            <span>
-                              {busyId === owner._id ? 'Switching...' : 'Make Main Owner'}
-                            </span>
-                          </button>
+                      {isPrimaryOwner &&
+                        !isSelf &&
+                        owner.email?.toLowerCase() !== primaryOwnerEmail?.toLowerCase() && (
+                          <div className="flex flex-wrap items-center gap-2 shrink-0">
+                            <button
+                              type="button"
+                              disabled={busyId === owner._id}
+                              onClick={() => handleAssignPrimary(owner)}
+                              className={`inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold shadow-sm cursor-pointer disabled:opacity-50 ${
+                                ownerIsPrimary
+                                  ? 'bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800'
+                                  : 'bg-gradient-to-r from-[#4CBB17] to-[#4CBB17] hover:brightness-95 text-[#113819]'
+                              }`}
+                            >
+                              {ownerIsPrimary ? (
+                                <Eye className="h-3.5 w-3.5" />
+                              ) : (
+                                <Crown className="h-3.5 w-3.5" />
+                              )}
+                              <span>
+                                {busyId === owner._id
+                                  ? 'Updating...'
+                                  : ownerIsPrimary
+                                    ? 'Set View-Only'
+                                    : 'Grant Full Access'}
+                              </span>
+                            </button>
 
-                          {owner.email?.toLowerCase() !== primaryOwnerEmail?.toLowerCase() && (
                             <button
                               type="button"
                               disabled={busyId === owner._id}
@@ -457,9 +470,8 @@ export default function TeamAccessPage() {
                               <Trash2 className="h-3.5 w-3.5" />
                               <span>Delete</span>
                             </button>
-                          )}
-                        </div>
-                      )}
+                          </div>
+                        )}
                     </div>
                   );
                 })}
