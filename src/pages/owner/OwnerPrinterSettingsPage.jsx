@@ -625,20 +625,20 @@ export default function OwnerPrinterSettingsPage() {
               {isPrimaryOwner && (
                 <div className="flex flex-wrap items-center gap-3 pt-1">
                   <button
-                    type="submit"
+                    type="button"
                     disabled={savingTemplate}
+                    onClick={() => handleSetActiveTemplate(editingId)}
                     className="rounded-xl bg-[#4CBB17] hover:brightness-95 px-5 py-2.5 text-xs font-bold text-white shadow-sm cursor-pointer disabled:opacity-50"
                   >
-                    {savingTemplate ? 'Saving...' : 'Save Template'}
+                    {savingTemplate ? 'Saving...' : 'Save & Use for Counter'}
                   </button>
                   {editingId !== activeId && (
                     <button
-                      type="button"
+                      type="submit"
                       disabled={savingTemplate}
-                      onClick={() => handleSetActiveTemplate(editingId)}
-                      className="rounded-xl bg-[#113819] hover:bg-[#4CBB17] px-5 py-2.5 text-xs font-bold text-white shadow-sm cursor-pointer disabled:opacity-50"
+                      className="rounded-xl bg-white hover:bg-gray-50 border border-[#E5E7EB] px-4 py-2.5 text-xs font-bold text-[#113819] cursor-pointer disabled:opacity-50"
                     >
-                      Save &amp; Use for Counter
+                      Save Draft Only
                     </button>
                   )}
                 </div>
