@@ -9,7 +9,7 @@ import {
   deletePurchaseCost,
   getPurchaseCosts,
 } from '../../services/sePos.service';
-import { formatINR } from '../../utils/wholeRupees';
+import { formatINR } from '../../utils/format';
 
 export default function OwnerPurchaseCostPage() {
   const { isPrimaryOwner } = useAuth();

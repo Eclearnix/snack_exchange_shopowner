@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import {
   AlertCircle,
   AlertTriangle,
@@ -8,7 +8,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { useToast } from '../../hooks/useToast';
+import { ToastContext } from '../../context/ToastContext';
 
 const ICON_CONFIG = {
   error: { Icon: AlertCircle, wrap: 'bg-red-50 text-red-600 border-red-200' },
@@ -24,7 +24,7 @@ export default function NotificationBell({ className = '' }) {
     markAllNotificationsRead,
     deleteNotification,
     dropAllNotifications,
-  } = useToast();
+  } = useContext(ToastContext) || {};
   const [open, setOpen] = useState(false);
 
   const handleOpen = () => {
