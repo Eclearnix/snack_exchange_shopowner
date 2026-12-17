@@ -11,10 +11,20 @@ import {
 } from '../../services/sePos.service';
 import { formatINR } from '../../utils/format';
 
+const STATS_RESET_STORAGE_KEY = 'se_owner_purchase_stats_reset_at';
+
 export default function OwnerPurchaseCostPage() {
   const { isPrimaryOwner } = useAuth();
   const { socket } = useSocket();
   const { toast } = useToast();
+
+  const [statsResetAt, setStatsResetAt] = useState(() => {
+    try {
+      return localStorage.getItem(STATS_RESET_STORAGE_KEY) || '';
+    } catch {
+      return '';
+    }
+  });
 
   const [data, setData] = useState({
     entries: [],
@@ -87,14 +97,63 @@ export default function OwnerPurchaseCostPage() {
     }
   };
 
+  const statsTotals = useMemo(() => {
+    if (!statsResetAt) {
+      return {
+        totalSpend: data.totalSpend || 0,
+        ingredientSpend: data.ingredientSpend || 0,
+        productSpend: data.productSpend || 0,
+        count: data.count || 0,
+      };
+    }
+    const cutoff = new Date(statsResetAt).getTime();
+    let totalSpend = 0;
+    let ingredientSpend = 0;
+    let productSpend = 0;
+    let count = 0;
+    for (const entry of data.entries || []) {
+      const ts = entry.createdAt ? new Date(entry.createdAt).getTime() : 0;
+      if (ts > cutoff) {
+        const cost = Number(entry.purchaseCost || 0);
+        totalSpend += cost;
+        if (entry.itemType === 'ingredient') ingredientSpend += cost;
+        if (entry.itemType === 'product') productSpend += cost;
+        count += 1;
+      }
+    }
+    return {
+      totalSpend: Math.round(totalSpend * 100) / 100,
+      ingredientSpend: Math.round(ingredientSpend * 100) / 100,
+      productSpend: Math.round(productSpend * 100) / 100,
+      count,
+    };
+  }, [data, statsResetAt]);
+
+  const handleDeleteStats = () => {
+    const nowIso = new Date().toISOString();
+    setStatsResetAt(nowIso);
+    try {
+      localStorage.setItem(STATS_RESET_STORAGE_KEY, nowIso);
+    } catch {
+      // ignore storage errors
+    }
+    toast.success('Purchase cost stats reset to ₹0.');
+  };
+
   const handleClearAll = async () => {
     setBusyId('clear_all');
     try {
       const res = await clearPurchaseCosts();
       if (res?.data) setData(res.data);
-      toast.success('Cleared all purchase cost entries.');
+      setStatsResetAt('');
+      try {
+        localStorage.removeItem(STATS_RESET_STORAGE_KEY);
+      } catch {
+        // ignore
+      }
+      toast.success('Deleted all purchase history entries.');
     } catch (err) {
-      toast.error(err?.message || 'Could not clear purchase entries.');
+      toast.error(err?.message || 'Could not delete purchase history.');
     } finally {
       setBusyId('');
     }
@@ -114,15 +173,23 @@ export default function OwnerPurchaseCostPage() {
             <RefreshCw className="h-3.5 w-3.5 text-[#047857]" />
             <span>Refresh</span>
           </button>
-          {isPrimaryOwner && data.entries?.length > 0 && (
+          <button
+            type="button"
+            onClick={handleDeleteStats}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-xs font-bold text-white shadow-sm cursor-pointer"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+            <span>Delete Stats</span>
+          </button>
+          {isPrimaryOwner && (
             <button
               type="button"
-              disabled={busyId === 'clear_all'}
+              disabled={busyId === 'clear_all' || !(data.entries?.length > 0)}
               onClick={handleClearAll}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FEF2F2] border border-[#FECACA] hover:bg-red-100 text-xs font-bold text-[#DC2626] cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-xs font-bold text-white shadow-sm cursor-pointer disabled:opacity-50"
             >
               <Trash2 className="h-3.5 w-3.5" />
-              <span>Clear All</span>
+              <span>Delete History</span>
             </button>
           )}
         </div>
@@ -139,9 +206,9 @@ export default function OwnerPurchaseCostPage() {
               <Wallet className="h-4 w-4 text-[#047857]" />
             </div>
             <p className="mt-2 text-2xl font-extrabold text-[#047857] font-mono">
-              {formatINR(data.totalSpend || 0)}
+              {formatINR(statsTotals.totalSpend)}
             </p>
-            <p className="text-[11px] text-[#475569] mt-0.5">{data.count || 0} recorded purchase(s)</p>
+            <p className="text-[11px] text-[#475569] mt-0.5">{statsTotals.count} recorded purchase(s)</p>
           </div>
 
           <div className="rounded-2xl bg-white border border-[#E2E8F0] p-4 shadow-sm">
@@ -152,7 +219,7 @@ export default function OwnerPurchaseCostPage() {
               <IndianRupee className="h-4 w-4 text-[#0F172A]" />
             </div>
             <p className="mt-2 text-2xl font-extrabold text-[#0F172A] font-mono">
-              {formatINR(data.ingredientSpend || 0)}
+              {formatINR(statsTotals.ingredientSpend)}
             </p>
           </div>
 
@@ -164,7 +231,7 @@ export default function OwnerPurchaseCostPage() {
               <IndianRupee className="h-4 w-4 text-[#0F172A]" />
             </div>
             <p className="mt-2 text-2xl font-extrabold text-[#0F172A] font-mono">
-              {formatINR(data.productSpend || 0)}
+              {formatINR(statsTotals.productSpend)}
             </p>
           </div>
         </div>
