@@ -9,6 +9,7 @@ import {
   PauseCircle,
   PlayCircle,
   RotateCcw,
+  Search,
   Sliders,
   Sparkles,
   Trash2,
@@ -84,6 +85,7 @@ export default function InventoryPage() {
   const [submitting, setSubmitting] = useState(false);
 
   const [ledgerTarget, setLedgerTarget] = useState(null); // { productId, productName }
+  const [stockSearch, setStockSearch] = useState('');
 
   const notify = (msg) => {
     toast.success(formatPlainReason(msg));
@@ -771,6 +773,22 @@ export default function InventoryPage() {
         </div>
       )}
 
+      {/* Search Bar */}
+      <div className="mb-4 relative">
+        <Search className="h-4 w-4 text-[#9CA3AF] absolute left-3.5 top-1/2 -translate-y-1/2" />
+        <input
+          type="text"
+          value={stockSearch}
+          onChange={(e) => {
+            const val = e.target.value;
+            setStockSearch(val);
+            if (val.trim()) setViewStep('products');
+          }}
+          placeholder="Search product in inventory..."
+          className="w-full h-10 rounded-2xl bg-white border border-[#E2E8F0] focus:border-[#047857] focus:outline-none pl-10 pr-4 text-xs text-[#0F172A] shadow-sm"
+        />
+      </div>
+
       {/* Category -> Veg/Non-Veg -> Per-Product Stock Cards */}
       <CategoryDietBrowser
         items={viewItems}
@@ -787,6 +805,12 @@ export default function InventoryPage() {
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
           {viewItems
             .filter((row) => {
+              const q = stockSearch.trim().toLowerCase();
+              if (q) {
+                return `${row.product?.name || ''} ${row.product?.category || ''} ${row.product?.sku || ''}`
+                  .toLowerCase()
+                  .includes(q);
+              }
               const catMatch =
                 selectedCategory === 'All' ||
                 String(row.product?.category || '').toLowerCase() ===

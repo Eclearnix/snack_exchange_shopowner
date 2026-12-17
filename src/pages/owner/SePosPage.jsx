@@ -78,6 +78,7 @@ export default function SePosPage() {
   const [search, setSearch] = useState('');
   const [recipeCategory, setRecipeCategory] = useState('All');
   const [recipeSearch, setRecipeSearch] = useState('');
+  const [ingSearch, setIngSearch] = useState('');
   const [cart, setCart] = useState([]); // [{ product, quantity }]
   const [customerName, setCustomerName] = useState('Walk-in Customer');
   const [customerPhone, setCustomerPhone] = useState('');
@@ -724,9 +725,21 @@ export default function SePosPage() {
 
           {/* Raw Ingredients Stockroom */}
           <div className="rounded-2xl bg-white border border-[#E2E8F0] p-5 shadow-sm overflow-x-auto">
-            <div className="flex items-center gap-2 border-b border-[#E2E8F0] pb-3 mb-3">
-              <Layers className="h-4 w-4 text-[#047857]" />
-              <h2 className="text-base font-bold text-[#0F172A]">Raw Ingredients Stockroom</h2>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] pb-3 mb-3">
+              <div className="flex items-center gap-2">
+                <Layers className="h-4 w-4 text-[#047857]" />
+                <h2 className="text-base font-bold text-[#0F172A]">Raw Ingredients Stockroom</h2>
+              </div>
+              <div className="relative w-full sm:w-64">
+                <Search className="h-3.5 w-3.5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={ingSearch}
+                  onChange={(e) => setIngSearch(e.target.value)}
+                  placeholder="Search ingredient..."
+                  className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] focus:border-[#047857] focus:outline-none pl-8 pr-3 text-xs text-[#0F172A]"
+                />
+              </div>
             </div>
             {ingredients.length === 0 ? (
               <p className="py-6 text-center text-xs text-[#475569]">No ingredients added yet.</p>
@@ -742,7 +755,13 @@ export default function SePosPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#E2E8F0]/70">
-                  {ingredients.map((ing) => (
+                  {ingredients
+                    .filter((ing) => {
+                      const q = ingSearch.trim().toLowerCase();
+                      if (!q) return true;
+                      return `${ing.name || ''} ${ing.unit || ''}`.toLowerCase().includes(q);
+                    })
+                    .map((ing) => (
                     <tr key={ing._id}>
                       <td className="py-2.5 pr-3 font-bold text-[#0F172A]">{ing.name}</td>
                       <td className="py-2.5 px-3 font-mono font-bold">
