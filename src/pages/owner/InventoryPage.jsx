@@ -808,12 +808,16 @@ export default function InventoryPage() {
               const hasRecipe = Boolean(recipeInfo?.hasRecipe);
               const calcMakeable = hasRecipe ? Number(recipeInfo?.maxMakeableUnits ?? 0) : null;
               const solidAvailable = calcMakeable ?? 0;
-              const isOut = isSodaTank
-                ? effective.availableStock === 0
-                : hasRecipe && solidAvailable === 0;
-              const isLow = isSodaTank
-                ? !effective.needsSetup && effective.availableStock <= effective.lowStockThreshold
-                : hasRecipe && solidAvailable <= effective.lowStockThreshold;
+              const isOut = hasRecipe
+                ? solidAvailable === 0
+                : isSodaTank
+                  ? effective.availableStock === 0
+                  : false;
+              const isLow = hasRecipe
+                ? solidAvailable <= effective.lowStockThreshold
+                : isSodaTank
+                  ? !effective.needsSetup && effective.availableStock <= effective.lowStockThreshold
+                  : false;
               const tankPct =
                 fullTankServings > 0
                   ? Math.min(
