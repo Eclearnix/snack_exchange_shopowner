@@ -197,9 +197,16 @@ export default function OrderTrendsHeatmap({ orders = [] }) {
                   <button
                     key={hour}
                     type="button"
-                    onMouseEnter={() => setHovered({ dayIdx, hour })}
+                    onMouseEnter={(e) =>
+                      setHovered({ dayIdx, hour, x: e.clientX, y: e.clientY })
+                    }
+                    onMouseMove={(e) =>
+                      setHovered({ dayIdx, hour, x: e.clientX, y: e.clientY })
+                    }
                     onMouseLeave={() => setHovered(null)}
-                    onClick={() => setHovered({ dayIdx, hour })}
+                    onClick={(e) =>
+                      setHovered({ dayIdx, hour, x: e.clientX, y: e.clientY })
+                    }
                     aria-label={`${day.full} ${formatHourWindow(hour)}: ${cell.count} orders`}
                     style={{ backgroundColor: bg }}
                     className={`h-7 rounded-[4px] transition-all cursor-pointer ${
@@ -227,9 +234,18 @@ export default function OrderTrendsHeatmap({ orders = [] }) {
           <p className="text-center text-[11px] text-[#475569] pt-1">Time (24 Hours)</p>
         </div>
 
-        {/* Floating Tooltip / Selected Slot Readout */}
+        {/* Floating Tooltip Near Mouse Pointer */}
         {hovered && hoveredCell && (
-          <div className="mt-2 inline-flex flex-col rounded-xl bg-[#0F172A] text-white px-3.5 py-2.5 shadow-lg text-xs">
+          <div
+            style={{
+              left:
+                typeof window !== 'undefined'
+                  ? Math.min(window.innerWidth - 190, Math.max(12, hovered.x + 14))
+                  : hovered.x + 14,
+              top: Math.max(12, hovered.y - 84),
+            }}
+            className="fixed z-50 pointer-events-none inline-flex flex-col rounded-xl bg-[#0F172A] text-white px-3.5 py-2.5 shadow-xl text-xs"
+          >
             <span className="font-bold">{formatHourWindow(hovered.hour)}</span>
             <span className="text-slate-300 text-[11px]">{DAYS[hovered.dayIdx].full}</span>
             <span className="mt-1 font-mono font-bold text-[#6EE7B7]">
