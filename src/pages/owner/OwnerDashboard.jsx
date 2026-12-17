@@ -21,6 +21,7 @@ import {
   Zap,
 } from 'lucide-react';
 import DashboardShell from '../../layouts/DashboardShell';
+import OrderTrendsHeatmap from '../../components/charts/OrderTrendsHeatmap';
 import ProductImage from '../../components/common/ProductImage';
 import RefreshButton from '../../components/common/RefreshButton';
 import ViewOnlyBanner from '../../components/common/ViewOnlyBanner';
@@ -29,6 +30,7 @@ import { useFallbackPoll } from '../../hooks/useFallbackPoll';
 import { useSocket } from '../../hooks/useSocket';
 import { useToast } from '../../hooks/useToast';
 import { getOwnerAnalytics, resetDayAnalytics } from '../../services/analytics.service';
+import { getOwnerOrders } from '../../services/order.service';
 import { getMarketOverview } from '../../services/pricing.service';
 import { getBeverageColor } from '../../utils/beverageColors';
 import { getPageCache, setPageCache } from '../../utils/pageCache';
@@ -66,6 +68,7 @@ export default function OwnerDashboard() {
   } = useSocket();
   const [analytics, setAnalytics] = useState(() => cachedDash?.analytics ?? null);
   const [overview, setOverview] = useState(() => cachedDash?.overview ?? null);
+  const [orders, setOrders] = useState(() => cachedDash?.orders ?? []);
   const [loading, setLoading] = useState(() => !cachedDash);
   const [refreshing, setRefreshing] = useState(false);
   const [resetModalOpen, setResetModalOpen] = useState(false);
@@ -77,18 +80,22 @@ export default function OwnerDashboard() {
     if (!silent) setLoading(true);
     else if (showRefreshing) setRefreshing(true);
     try {
-      const [analyticsRes, overviewRes] = await Promise.all([
+      const [analyticsRes, overviewRes, ordersRes] = await Promise.all([
         getOwnerAnalytics(),
         getMarketOverview(40),
+        getOwnerOrders().catch(() => ({ data: { orders: [] } })),
       ]);
       reconcileDroppedItemsWithStock(analyticsRes.data?.productPerformance || []);
       const nextAnalytics = analyticsRes.data || null;
       const nextOverview = overviewRes.data || null;
+      const nextOrders = ordersRes.data?.orders || [];
       setAnalytics(nextAnalytics);
       setOverview(nextOverview);
+      setOrders(nextOrders);
       setPageCache('owner_dashboard', {
         analytics: nextAnalytics,
         overview: nextOverview,
+        orders: nextOrders,
       });
     } catch (err) {
       if (!silent || showRefreshing) {
@@ -557,6 +564,9 @@ export default function OwnerDashboard() {
               )}
             </div>
           </div>
+
+          {/* Zoho POS-Style Realtime Order Trends Heatmap */}
+          <OrderTrendsHeatmap orders={orders} />
 
           {/* Visual Drink-by-Drink Shop Board */}
           <div className="rounded-2xl bg-white border border-[#E2E8F0] p-5 shadow-sm">
