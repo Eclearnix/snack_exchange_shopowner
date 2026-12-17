@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import DashboardShell from '../../layouts/DashboardShell';
 import CategoryDietBrowser from '../../components/common/CategoryDietBrowser';
+import ItemTrendsCard from '../../components/charts/ItemTrendsCard';
 import OrderTrendsHeatmap from '../../components/charts/OrderTrendsHeatmap';
 import ProductImage from '../../components/common/ProductImage';
 import RefreshButton from '../../components/common/RefreshButton';
@@ -491,6 +492,9 @@ export default function OwnerDashboard() {
 
           {/* Zoho POS-Style Realtime Order Trends Heatmap */}
           <OrderTrendsHeatmap orders={orders} />
+
+          {/* Zoho POS-Style Item Trends (Most / Least Ordered Items) */}
+          <ItemTrendsCard orders={orders} products={productPerformance} />
 
           {/* Visual Drink-by-Drink Shop Board */}
           <div className="rounded-2xl bg-white border border-[#E2E8F0] p-5 shadow-sm">
