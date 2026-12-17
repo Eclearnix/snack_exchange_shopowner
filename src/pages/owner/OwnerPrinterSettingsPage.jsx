@@ -32,7 +32,7 @@ const makeDefaultTemplate = (overrides = {}) => ({
   gstin: '',
   headerNote: '',
   footerNote: 'Thank you for buying from Snack Exchange!',
-  paperWidth: '80mm',
+  paperWidth: '2 inch',
   align: 'center',
   fontSize: 'md',
   itemLabel: 'Item',
@@ -255,7 +255,7 @@ export default function OwnerPrinterSettingsPage() {
               </p>
               <p className="text-xs text-[#475569]">
                 {isBluetoothSupported()
-                  ? 'Pair any 58mm / 80mm BLE thermal ESC/POS printer in Chrome or Edge.'
+                  ? 'Pair any 2 inch / 3 inch BLE thermal ESC/POS printer in Chrome or Edge.'
                   : 'Use Chrome or Edge for direct Bluetooth printing, or Print / Save PDF.'}
               </p>
             </div>
@@ -333,7 +333,7 @@ export default function OwnerPrinterSettingsPage() {
                     <div className="min-w-0">
                       <p className="text-xs font-extrabold text-[#0F172A] truncate">{tpl.name}</p>
                       <p className="text-[11px] text-[#475569]">
-                        {tpl.paperWidth} • {tpl.align === 'left' ? 'Left aligned' : 'Centered'}
+                        {tpl.paperWidth === '58mm' ? '2 inch' : tpl.paperWidth === '80mm' ? '3 inch' : tpl.paperWidth} • {tpl.align === 'left' ? 'Left aligned' : 'Centered'}
                       </p>
                     </div>
                     {isActive && (
@@ -409,21 +409,29 @@ export default function OwnerPrinterSettingsPage() {
                     Paper Width
                   </label>
                   <div className="flex gap-2">
-                    {['58mm', '80mm'].map((w) => (
-                      <button
-                        key={w}
-                        type="button"
-                        disabled={!isPrimaryOwner}
-                        onClick={() => setDraft((p) => ({ ...p, paperWidth: w }))}
-                        className={`flex-1 py-2 rounded-xl border text-xs font-bold cursor-pointer ${
-                          draft.paperWidth === w
-                            ? 'bg-[#ECFDF5] border-[#047857] text-[#0F172A]'
-                            : 'bg-[#FAFAFC] border-[#E2E8F0] text-[#475569]'
-                        }`}
-                      >
-                        {w}
-                      </button>
-                    ))}
+                    {['2 inch', '3 inch'].map((w) => {
+                      const normalized =
+                        draft.paperWidth === '58mm'
+                          ? '2 inch'
+                          : draft.paperWidth === '80mm'
+                            ? '3 inch'
+                            : draft.paperWidth;
+                      return (
+                        <button
+                          key={w}
+                          type="button"
+                          disabled={!isPrimaryOwner}
+                          onClick={() => setDraft((p) => ({ ...p, paperWidth: w }))}
+                          className={`flex-1 py-2 rounded-xl border text-xs font-bold cursor-pointer ${
+                            normalized === w
+                              ? 'bg-[#ECFDF5] border-[#047857] text-[#0F172A]'
+                              : 'bg-[#FAFAFC] border-[#E2E8F0] text-[#475569]'
+                          }`}
+                        >
+                          {w}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               </div>
@@ -648,11 +656,13 @@ export default function OwnerPrinterSettingsPage() {
             {/* Live Receipt Preview */}
             <div className="lg:col-span-5 rounded-2xl bg-[#F1F5F9] border border-[#E2E8F0] p-4">
               <p className="text-[11px] font-bold uppercase tracking-wider text-[#475569] mb-3 text-center">
-                Live Preview ({draft.name} • {draft.paperWidth})
+                Live Preview ({draft.name} • {draft.paperWidth === '58mm' ? '2 inch' : draft.paperWidth === '80mm' ? '3 inch' : draft.paperWidth})
               </p>
               <div
                 className={`mx-auto rounded-xl bg-white border border-[#E2E8F0] p-4 font-mono ${previewFontClass} space-y-3 shadow-sm ${
-                  draft.paperWidth === '58mm' ? 'max-w-[240px]' : 'max-w-[320px]'
+                  draft.paperWidth === '2 inch' || draft.paperWidth === '58mm'
+                    ? 'max-w-[240px]'
+                    : 'max-w-[320px]'
                 }`}
               >
                 <div
