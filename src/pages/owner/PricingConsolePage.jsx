@@ -61,6 +61,17 @@ function formatWaitTime(seconds) {
   return m > 0 ? `${m}m ${s}s` : `${s}s`;
 }
 
+const isSodaAddonOrReorderVariant = (product) =>
+  /\b(add[\s-]*on|re[\s-]*order|reorder)\b/i.test(String(product?.name || ''));
+
+const filterRegularPlanetSodas = (entries = []) =>
+  entries.filter(
+    (entry) =>
+      entry.product?.pricingMode !== 'fixed_pos' &&
+      isPlanetSodaCategory(entry.product?.category) &&
+      !isSodaAddonOrReorderVariant(entry.product)
+  );
+
 export default function PricingConsolePage() {
   const { isPrimaryOwner, refreshUser } = useAuth();
   const {
@@ -109,11 +120,7 @@ export default function PricingConsolePage() {
       else if (showRefreshing) setRefreshing(true);
       try {
         const res = await getOwnerPricing();
-        let list = (res.data.items || []).filter(
-          (entry) =>
-            entry.product?.pricingMode !== 'fixed_pos' &&
-            isPlanetSodaCategory(entry.product?.category)
-        );
+        let list = filterRegularPlanetSodas(res.data.items || []);
         if (isPrimaryOwner) {
           const healed = await healDecimalPricesAndConfigs(list, {
             updateOwnerPricingConfig,
@@ -121,7 +128,7 @@ export default function PricingConsolePage() {
           });
           if (healed) {
             const freshRes = await getOwnerPricing();
-            list = freshRes.data.items || list;
+            list = filterRegularPlanetSodas(freshRes.data.items || list);
           }
         }
         setItems(list);
