@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import JellyRadio from '../components/common/JellyRadio';
+import NotificationBell from '../components/common/NotificationBell';
 import SnackExchangeLogo from '../components/common/SnackExchangeLogo';
 import { useAuth } from '../hooks/useAuth';
 import { useSocket } from '../hooks/useSocket';
@@ -259,6 +260,7 @@ export default function DashboardShell({ title, description, actions = null, chi
               {renderOwnerAvatar('h-5 w-5 text-[10px]')}
               <span className="truncate">{user?.name}</span>
             </span>
+            <NotificationBell />
             <button
               type="button"
               onClick={handleLogout}
@@ -306,9 +308,10 @@ export default function DashboardShell({ title, description, actions = null, chi
             </h1>
             {description && <p className="text-xs sm:text-sm text-[#475569] mt-0.5">{description}</p>}
           </div>
-          {actions && (
-            <div className="shrink-0 flex flex-wrap items-center gap-2">{actions}</div>
-          )}
+          <div className="shrink-0 flex flex-wrap items-center gap-2">
+            {actions}
+            <NotificationBell className="hidden lg:inline-flex" />
+          </div>
         </div>
 
         {children}

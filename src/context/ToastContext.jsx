@@ -5,6 +5,18 @@ export const ToastContext = createContext(null);
 
 const TOAST_DURATION_MS = 4000;
 const MAX_TOASTS = 5;
+const NOTIF_STORAGE_KEY = 'se_owner_notifications_v1';
+const MAX_NOTIFICATIONS = 60;
+
+const readStoredNotifications = () => {
+  try {
+    const raw = localStorage.getItem(NOTIF_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+};
 
 const VARIANT_STYLES = {
   success: {
@@ -43,8 +55,29 @@ const VARIANT_STYLES = {
 
 export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([]);
+  const [notifications, setNotifications] = useState(() => readStoredNotifications());
   const timersRef = useRef(new Map());
   const counterRef = useRef(0);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(NOTIF_STORAGE_KEY, JSON.stringify(notifications.slice(0, MAX_NOTIFICATIONS)));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [notifications]);
+
+  const markAllNotificationsRead = useCallback(() => {
+    setNotifications((prev) => prev.map((n) => (n.read ? n : { ...n, read: true })));
+  }, []);
+
+  const deleteNotification = useCallback((id) => {
+    setNotifications((prev) => prev.filter((n) => n.id !== id));
+  }, []);
+
+  const dropAllNotifications = useCallback(() => {
+    setNotifications([]);
+  }, []);
 
   const dismissToast = useCallback((id) => {
     const timer = timersRef.current.get(id);
@@ -66,6 +99,29 @@ export function ToastProvider({ children }) {
 
       counterRef.current += 1;
       const id = `toast-${Date.now()}-${counterRef.current}`;
+
+      setNotifications((prev) => {
+        const latest = prev[0];
+        if (
+          latest &&
+          latest.message === text &&
+          latest.type === variant &&
+          Date.now() - new Date(latest.createdAt).getTime() < 3000
+        ) {
+          return prev;
+        }
+        return [
+          {
+            id: `notif-${Date.now()}-${counterRef.current}`,
+            type: variant,
+            title,
+            message: text,
+            createdAt: new Date().toISOString(),
+            read: false,
+          },
+          ...prev,
+        ].slice(0, MAX_NOTIFICATIONS);
+      });
 
       setToasts((prev) => {
         const duplicate = prev.find((item) => item.type === variant && item.message === text);
@@ -123,13 +179,32 @@ export function ToastProvider({ children }) {
     [showToast, dismissToast]
   );
 
+  const unreadCount = useMemo(
+    () => notifications.filter((n) => !n.read).length,
+    [notifications]
+  );
+
   const value = useMemo(
     () => ({
       toast,
       showToast,
       dismissToast,
+      notifications,
+      unreadCount,
+      markAllNotificationsRead,
+      deleteNotification,
+      dropAllNotifications,
     }),
-    [toast, showToast, dismissToast]
+    [
+      toast,
+      showToast,
+      dismissToast,
+      notifications,
+      unreadCount,
+      markAllNotificationsRead,
+      deleteNotification,
+      dropAllNotifications,
+    ]
   );
 
   return (
