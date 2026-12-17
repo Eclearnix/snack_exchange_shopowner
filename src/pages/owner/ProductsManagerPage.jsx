@@ -548,6 +548,8 @@ export default function ProductsManagerPage() {
       <ProductFormModal
         open={modalOpen}
         product={editingProduct}
+        categories={categories}
+        defaultCategory={categoryFilter}
         onClose={() => setModalOpen(false)}
         onSave={handleSaveModal}
       />

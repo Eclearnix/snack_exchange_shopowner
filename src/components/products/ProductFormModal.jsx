@@ -9,6 +9,7 @@ import {
   servingsToLitres,
 } from '../../utils/format';
 import { resolveProductImageUrl } from '../../utils/image';
+import { isNonVegProduct } from '../../utils/diet';
 import {
   FIXED_MAX_PRICE,
   FIXED_MIN_PRICE,
@@ -21,6 +22,8 @@ const DEFAULT_FORM = {
   name: '',
   sku: '',
   category: 'planet Sodas',
+  customCategory: '',
+  isVeg: true,
   description: '',
   image: '',
   minPrice: FIXED_MIN_PRICE,
@@ -68,23 +71,38 @@ const compressRasterDataUrl = (rawDataUrl, mimeType) =>
     img.src = rawDataUrl;
   });
 
-export default function ProductFormModal({ open, product, onClose, onSave }) {
+export default function ProductFormModal({
+  open,
+  product,
+  categories = [],
+  defaultCategory = '',
+  onClose,
+  onSave,
+}) {
   const isEditing = Boolean(product?._id);
   const fileInputRef = useRef(null);
   const [form, setForm] = useState(DEFAULT_FORM);
+  const [creatingNewCategory, setCreatingNewCategory] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [saving, setSaving] = useState(false);
   const toast = useToast();
 
+  const allCategoryOptions = Array.from(
+    new Set([...CATEGORY_PRESETS, ...categories.filter((c) => c && c !== 'All')])
+  );
+
   useEffect(() => {
     if (!open) return;
     setUploadingImage(false);
+    setCreatingNewCategory(false);
     if (product) {
       const soda = isPlanetSodaCategory(product.category);
       setForm({
         name: product.name || '',
         sku: product.sku || '',
         category: product.category || 'planet Sodas',
+        customCategory: '',
+        isVeg: !isNonVegProduct(product),
         description: product.description || '',
         image: product.image || '',
         minPrice: soda ? FIXED_MIN_PRICE : Number(product.currentPrice || 25),
@@ -101,9 +119,22 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
         status: product.status || 'active',
       });
     } else {
-      setForm(DEFAULT_FORM);
+      const initCat =
+        defaultCategory && defaultCategory !== 'All'
+          ? defaultCategory
+          : allCategoryOptions[0] || 'planet Sodas';
+      const soda = isPlanetSodaCategory(initCat);
+      setForm({
+        ...DEFAULT_FORM,
+        category: initCat,
+        currentPrice: soda ? FIXED_MIN_PRICE : 99,
+        minPrice: soda ? FIXED_MIN_PRICE : 99,
+        maxPrice: soda ? FIXED_MAX_PRICE : 99,
+        initialStock: soda ? DEFAULT_TANK_LITRES : 10,
+        lowStockThreshold: soda ? 2.5 : 5,
+      });
     }
-  }, [open, product]);
+  }, [open, product, defaultCategory]);
 
   if (!open) return null;
 
@@ -146,10 +177,17 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
     }
   };
 
+  const effectiveCategory = (creatingNewCategory ? form.customCategory : form.category).trim();
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const isSoda = isPlanetSodaCategory(form.category);
+    if (!effectiveCategory || effectiveCategory.length < 2) {
+      toast.error('Please select or enter a category name.');
+      return;
+    }
+
+    const isSoda = isPlanetSodaCategory(effectiveCategory);
     const curP = Number(form.currentPrice);
     const minP = isSoda ? FIXED_MIN_PRICE : curP;
     const maxP = isSoda ? FIXED_MAX_PRICE : curP;
@@ -182,8 +220,10 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
       await onSave({
         name: form.name.trim(),
         sku: form.sku.trim().toUpperCase(),
-        category: form.category.trim(),
-        description: form.description.trim(),
+        category: effectiveCategory,
+        isVeg: Boolean(form.isVeg),
+        description:
+          form.description.trim() || `${form.name.trim()} (${effectiveCategory})`,
         image: form.image.trim(),
         minPrice: minP,
         maxPrice: maxP,
@@ -209,10 +249,10 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
         <div className="flex items-center justify-between px-6 py-4 border-b border-[#E2E8F0] bg-[#FAFAFC]">
           <div>
             <h2 className="text-base font-extrabold text-[#0F172A]">
-              {isEditing ? `Edit ${product.name}` : 'Add New Drink'}
+              {isEditing ? `Edit ${product.name}` : 'Add New Product'}
             </h2>
             <p className="text-xs text-[#475569]">
-              Choose a drink photo and enter the name, price range, and 16 L starting soda.
+              Select or create a category, choose Veg or Non-Veg, and enter product details.
             </p>
           </div>
           <button
@@ -312,10 +352,87 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
             />
           </div>
 
+          {/* Step 1: Category (Select Existing or Create New) */}
+          <div className="space-y-2 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] p-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <label className="block text-xs font-bold text-[#0F172A]">1. Category</label>
+              <button
+                type="button"
+                onClick={() => setCreatingNewCategory((v) => !v)}
+                className="text-[11px] font-bold text-[#047857] hover:underline cursor-pointer"
+              >
+                {creatingNewCategory ? 'Select Existing Category' : '+ Create New Category'}
+              </button>
+            </div>
+            {creatingNewCategory ? (
+              <input
+                name="customCategory"
+                type="text"
+                required
+                minLength={2}
+                maxLength={50}
+                value={form.customCategory}
+                onChange={handleChange}
+                placeholder="Enter new category name (e.g. Momos, Waffles)"
+                className="w-full rounded-xl bg-white border border-[#E2E8F0] px-3.5 py-2 text-sm text-[#0F172A] focus:outline-none focus:border-[#047857]"
+              />
+            ) : (
+              <select
+                name="category"
+                value={form.category}
+                onChange={handleChange}
+                className="w-full rounded-xl bg-white border border-[#E2E8F0] px-3.5 py-2 text-sm font-semibold text-[#0F172A] focus:outline-none focus:border-[#047857]"
+              >
+                {allCategoryOptions.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
+
+          {/* Step 2: Veg or Non-Veg */}
+          <div className="space-y-1.5">
+            <label className="block text-xs font-bold text-[#0F172A]">
+              2. Type (Veg / Non-Veg)
+            </label>
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setForm((prev) => ({ ...prev, isVeg: true }))}
+                className={`inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-extrabold border-2 transition-all cursor-pointer ${
+                  form.isVeg
+                    ? 'bg-[#ECFDF5] text-[#065F46] border-[#16A34A]'
+                    : 'bg-[#FAFAFC] text-[#475569] border-[#E2E8F0]'
+                }`}
+              >
+                <span className="h-3.5 w-3.5 rounded-sm border border-[#16A34A] flex items-center justify-center bg-white">
+                  <span className="h-2 w-2 rounded-full bg-[#16A34A]" />
+                </span>
+                <span>Veg</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setForm((prev) => ({ ...prev, isVeg: false }))}
+                className={`inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-extrabold border-2 transition-all cursor-pointer ${
+                  !form.isVeg
+                    ? 'bg-red-50 text-red-700 border-red-600'
+                    : 'bg-[#FAFAFC] text-[#475569] border-[#E2E8F0]'
+                }`}
+              >
+                <span className="h-3.5 w-3.5 rounded-sm border border-red-600 flex items-center justify-center bg-white">
+                  <span className="h-2 w-2 rounded-full bg-red-600" />
+                </span>
+                <span>Non-Veg</span>
+              </button>
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-[#0F172A] mb-1">
-                Drink Name
+                3. Product Name
               </label>
               <input
                 name="name"
@@ -325,58 +442,35 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
                 maxLength={60}
                 value={form.name}
                 onChange={handleChange}
-                placeholder="e.g. Mango Soda"
+                placeholder="e.g. Cheese Corn Momos"
                 className="w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3.5 py-2 text-sm text-[#0F172A] focus:outline-none focus:border-[#047857] focus:bg-white"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#0F172A] mb-1">Drink Group</label>
+              <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+                SKU Code <span className="text-[#475569] font-normal">(Optional)</span>
+              </label>
               <input
-                name="category"
+                name="sku"
                 type="text"
-                list="beverage-categories"
-                required
-                minLength={2}
-                maxLength={50}
-                value={form.category}
+                maxLength={80}
+                value={form.sku}
                 onChange={handleChange}
-                placeholder="Fresh Drinks"
-                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3.5 py-2 text-sm text-[#0F172A] focus:outline-none focus:border-[#047857] focus:bg-white"
+                placeholder="e.g. SX-ITEM-01"
+                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3.5 py-2 text-sm font-mono uppercase text-[#0F172A] focus:outline-none focus:border-[#047857] focus:bg-white"
               />
-              <datalist id="beverage-categories">
-                {CATEGORY_PRESETS.map((cat) => (
-                  <option key={cat} value={cat} />
-                ))}
-              </datalist>
             </div>
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-[#0F172A] mb-1">
-              SKU Code <span className="text-[#475569] font-normal">(Optional — SE POS Item SKU)</span>
-            </label>
-            <input
-              name="sku"
-              type="text"
-              maxLength={80}
-              value={form.sku}
-              onChange={handleChange}
-              placeholder="e.g. SX-MANGO-250"
-              className="w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3.5 py-2 text-sm font-mono uppercase text-[#0F172A] focus:outline-none focus:border-[#047857] focus:bg-white"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-[#0F172A] mb-1">
-              About This Drink
+              Description <span className="text-[#475569] font-normal">(Optional)</span>
             </label>
             <textarea
               name="description"
-              required
-              minLength={5}
               maxLength={500}
-              rows={3}
+              rows={2}
               value={form.description}
               onChange={handleChange}
               placeholder="Write a short line about taste or ingredients..."
@@ -384,7 +478,7 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
             />
           </div>
 
-          {isPlanetSodaCategory(form.category) ? (
+          {isPlanetSodaCategory(effectiveCategory) ? (
             <div className="grid grid-cols-3 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-[#0F172A] mb-1">
