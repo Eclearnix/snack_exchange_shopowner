@@ -698,16 +698,16 @@ export default function InventoryPage() {
       )}
 
       {/* Concept + Drop Banner */}
-      <div className="mb-6 rounded-2xl bg-[#EAFCE2] border border-[#4CBB17]/25 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div className="mb-6 rounded-2xl bg-[#ECFDF5] border border-[#047857]/25 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="flex items-start gap-3">
-          <div className="h-9 w-9 rounded-xl bg-[#4CBB17] text-[#113819] flex items-center justify-center shrink-0">
+          <div className="h-9 w-9 rounded-xl bg-[#047857] text-white flex items-center justify-center shrink-0">
             <Flame className="h-5 w-5" />
           </div>
           <div>
-            <p className="text-sm font-bold text-[#113819]">
+            <p className="text-sm font-bold text-[#0F172A]">
               Soda Tank Capacity &amp; Serving Size (Default: 16 L Tank • 250 ml / Customer)
             </p>
-            <p className="text-xs text-[#6B7280] mt-0.5">
+            <p className="text-xs text-[#475569] mt-0.5">
               Need a completely clean slate? Click <strong>Drop All</strong> (or{' '}
               <strong>Drop</strong> on any drink) to clear all stock readings and Litres while keeping
               your drinks ready to set up from the start.
@@ -725,46 +725,46 @@ export default function InventoryPage() {
       {/* Summary Cards */}
       {summary && (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 mb-6">
-          <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm">
-            <span className="text-[11px] font-semibold text-[#6B7280] uppercase">In Tanks</span>
-            <p className="mt-1 text-xl font-extrabold font-mono text-[#113819]">
+          <div className="rounded-2xl bg-white border border-[#E2E8F0] p-4 shadow-sm">
+            <span className="text-[11px] font-semibold text-[#475569] uppercase">In Tanks</span>
+            <p className="mt-1 text-xl font-extrabold font-mono text-[#0F172A]">
               {volumeSummary.availableLabel}
             </p>
-            <span className="text-[10px] text-[#6B7280]">
+            <span className="text-[10px] text-[#475569]">
               {volumeSummary.availableServings} servings
             </span>
           </div>
-          <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm">
-            <span className="text-[11px] font-semibold text-[#6B7280] uppercase">
+          <div className="rounded-2xl bg-white border border-[#E2E8F0] p-4 shadow-sm">
+            <span className="text-[11px] font-semibold text-[#475569] uppercase">
               Held for Orders
             </span>
             <p className="mt-1 text-xl font-extrabold font-mono text-amber-600">
               {volumeSummary.reservedLabel}
             </p>
           </div>
-          <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm">
-            <span className="text-[11px] font-semibold text-[#6B7280] uppercase">Served</span>
-            <p className="mt-1 text-xl font-extrabold font-mono text-[#4CBB17]">
+          <div className="rounded-2xl bg-white border border-[#E2E8F0] p-4 shadow-sm">
+            <span className="text-[11px] font-semibold text-[#475569] uppercase">Served</span>
+            <p className="mt-1 text-xl font-extrabold font-mono text-[#047857]">
               {volumeSummary.soldLabel}
             </p>
           </div>
-          <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm">
-            <span className="text-[11px] font-semibold text-[#6B7280] uppercase">Wasted</span>
+          <div className="rounded-2xl bg-white border border-[#E2E8F0] p-4 shadow-sm">
+            <span className="text-[11px] font-semibold text-[#475569] uppercase">Wasted</span>
             <p className="mt-1 text-xl font-extrabold font-mono text-[#EF4444]">
               {volumeSummary.wastedLabel}
             </p>
           </div>
-          <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm">
-            <span className="text-[11px] font-semibold text-[#6B7280] uppercase">Spoiled</span>
+          <div className="rounded-2xl bg-white border border-[#E2E8F0] p-4 shadow-sm">
+            <span className="text-[11px] font-semibold text-[#475569] uppercase">Spoiled</span>
             <p className="mt-1 text-xl font-extrabold font-mono text-[#EF4444]">
               {volumeSummary.spoiledLabel}
             </p>
           </div>
-          <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm">
-            <span className="text-[11px] font-semibold text-[#6B7280] uppercase">
+          <div className="rounded-2xl bg-white border border-[#E2E8F0] p-4 shadow-sm">
+            <span className="text-[11px] font-semibold text-[#475569] uppercase">
               Low Warnings
             </span>
-            <p className="mt-1 text-xl font-extrabold font-mono text-[#4CBB17]">
+            <p className="mt-1 text-xl font-extrabold font-mono text-[#047857]">
               {volumeSummary.lowCount}
             </p>
           </div>
@@ -833,12 +833,12 @@ export default function InventoryPage() {
                 <div
                   key={inv._id}
                   className={`relative overflow-hidden rounded-2xl bg-white border p-4 shadow-sm flex flex-col gap-3 h-full ${effective.needsSetup
-                      ? 'border-[#4CBB17]/40'
+                      ? 'border-[#047857]/40'
                       : isOut
                         ? 'border-red-300'
                         : isLow
                           ? 'border-amber-300'
-                          : 'border-[#E5E7EB]'
+                          : 'border-[#E2E8F0]'
                     }`}
                 >
                   <ProductCardBackground src={product.image} alt={product.name} />
@@ -848,8 +848,8 @@ export default function InventoryPage() {
                     <div className="flex items-center gap-3 min-w-0">
                       <ProductImage src={product.image} alt={product.name} className="h-10 w-10 rounded-xl shrink-0" />
                       <div className="min-w-0">
-                        <h3 className="text-sm font-extrabold text-[#113819] truncate">{product.name}</h3>
-                        <p className="text-xs font-mono font-bold text-[#4CBB17]">
+                        <h3 className="text-sm font-extrabold text-[#0F172A] truncate">{product.name}</h3>
+                        <p className="text-xs font-mono font-bold text-[#047857]">
                           {formatINR(product.currentPrice)}
                           {isSodaTank && !effective.needsSetup ? ` / ${stepMl} ml` : ''}
                         </p>
@@ -861,7 +861,7 @@ export default function InventoryPage() {
                         type="button"
                         onClick={() => setLedgerTarget({ productId: pid, productName: product.name })}
                         title={isSodaTank ? 'Soda History' : 'Stock History'}
-                        className="p-1.5 rounded-lg bg-white/90 border border-[#E5E7EB] hover:border-[#4CBB17] text-[#4CBB17] cursor-pointer"
+                        className="p-1.5 rounded-lg bg-white/90 border border-[#E2E8F0] hover:border-[#047857] text-[#047857] cursor-pointer"
                       >
                         <History className="h-3.5 w-3.5" />
                       </button>
@@ -877,7 +877,7 @@ export default function InventoryPage() {
                         </button>
                       )}
                       {isSodaTank && effective.needsSetup ? (
-                        <span className="whitespace-nowrap px-3 py-1 rounded-full text-xs font-bold bg-[#EAFCE2] text-[#4CBB17] border border-[#4CBB17]/25">
+                        <span className="whitespace-nowrap px-3 py-1 rounded-full text-xs font-bold bg-[#ECFDF5] text-[#047857] border border-[#047857]/25">
                           Ready to Setup
                         </span>
                       ) : !isSodaTank && !hasRecipe ? (
@@ -908,16 +908,16 @@ export default function InventoryPage() {
                     isPrimaryOwner ? (
                       <form
                         onSubmit={(e) => handleSaveFreshSetup(e, row)}
-                        className="relative z-10 rounded-xl bg-[#EAFCE2]/85 border border-[#4CBB17]/30 p-4 space-y-3"
+                        className="relative z-10 rounded-xl bg-[#ECFDF5]/85 border border-[#047857]/30 p-4 space-y-3"
                       >
-                        <div className="flex items-center gap-2 text-xs font-extrabold text-[#113819]">
-                          <Sparkles className="h-4 w-4 text-[#4CBB17]" />
+                        <div className="flex items-center gap-2 text-xs font-extrabold text-[#0F172A]">
+                          <Sparkles className="h-4 w-4 text-[#047857]" />
                           <span>Enter Volume &amp; Litres From Start</span>
                         </div>
 
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                           <div>
-                            <label className="block text-[11px] font-semibold text-[#113819] mb-1">
+                            <label className="block text-[11px] font-semibold text-[#0F172A] mb-1">
                               Serving Size (ml)
                             </label>
                             <input
@@ -928,12 +928,12 @@ export default function InventoryPage() {
                               placeholder="e.g. 250"
                               value={fields.servingMl ?? ''}
                               onChange={(e) => handleFreshField(pid, 'servingMl', e.target.value)}
-                              className="w-full h-9 rounded-xl bg-white border border-[#E5E7EB] px-3 text-xs font-mono text-[#113819] focus:outline-none focus:border-[#4CBB17]"
+                              className="w-full h-9 rounded-xl bg-white border border-[#E2E8F0] px-3 text-xs font-mono text-[#0F172A] focus:outline-none focus:border-[#047857]"
                             />
                           </div>
 
                           <div>
-                            <label className="block text-[11px] font-semibold text-[#113819] mb-1">
+                            <label className="block text-[11px] font-semibold text-[#0F172A] mb-1">
                               Full Tank (Litres)
                             </label>
                             <input
@@ -944,12 +944,12 @@ export default function InventoryPage() {
                               placeholder="e.g. 16"
                               value={fields.tankLitres ?? ''}
                               onChange={(e) => handleFreshField(pid, 'tankLitres', e.target.value)}
-                              className="w-full h-9 rounded-xl bg-white border border-[#E5E7EB] px-3 text-xs font-mono text-[#113819] focus:outline-none focus:border-[#4CBB17]"
+                              className="w-full h-9 rounded-xl bg-white border border-[#E2E8F0] px-3 text-xs font-mono text-[#0F172A] focus:outline-none focus:border-[#047857]"
                             />
                           </div>
 
                           <div>
-                            <label className="block text-[11px] font-semibold text-[#113819] mb-1">
+                            <label className="block text-[11px] font-semibold text-[#0F172A] mb-1">
                               Add Soda Now (L)
                             </label>
                             <input
@@ -962,12 +962,12 @@ export default function InventoryPage() {
                               onChange={(e) =>
                                 handleFreshField(pid, 'initialLitres', e.target.value)
                               }
-                              className="w-full h-9 rounded-xl bg-white border border-[#E5E7EB] px-3 text-xs font-mono text-[#113819] focus:outline-none focus:border-[#4CBB17]"
+                              className="w-full h-9 rounded-xl bg-white border border-[#E2E8F0] px-3 text-xs font-mono text-[#0F172A] focus:outline-none focus:border-[#047857]"
                             />
                           </div>
 
                           <div>
-                            <label className="block text-[11px] font-semibold text-[#113819] mb-1">
+                            <label className="block text-[11px] font-semibold text-[#0F172A] mb-1">
                               Low Alert (Litres)
                             </label>
                             <input
@@ -980,13 +980,13 @@ export default function InventoryPage() {
                               onChange={(e) =>
                                 handleFreshField(pid, 'lowAlertLitres', e.target.value)
                               }
-                              className="w-full h-9 rounded-xl bg-white border border-[#E5E7EB] px-3 text-xs font-mono text-[#113819] focus:outline-none focus:border-[#4CBB17]"
+                              className="w-full h-9 rounded-xl bg-white border border-[#E2E8F0] px-3 text-xs font-mono text-[#0F172A] focus:outline-none focus:border-[#047857]"
                             />
                           </div>
                         </div>
 
                         <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                          <span className="text-[11px] font-medium text-[#4CBB17]">
+                          <span className="text-[11px] font-medium text-[#047857]">
                             {Number(fields.servingMl) > 0 && Number(fields.initialLitres) >= 0
                               ? Number.isInteger(
                                 litresToServings(fields.initialLitres, fields.servingMl)
@@ -999,14 +999,14 @@ export default function InventoryPage() {
                           <button
                             type="submit"
                             disabled={submitting}
-                            className="h-9 px-4 rounded-xl bg-gradient-to-r from-[#4CBB17] to-[#4CBB17] hover:brightness-95 text-[#113819] text-xs font-bold shadow-sm cursor-pointer disabled:opacity-50"
+                            className="h-9 px-4 rounded-xl bg-gradient-to-r from-[#047857] to-[#047857] hover:brightness-95 text-white text-xs font-bold shadow-sm cursor-pointer disabled:opacity-50"
                           >
                             {submitting ? 'Saving...' : 'Save & Start Soda'}
                           </button>
                         </div>
                       </form>
                     ) : (
-                      <div className="relative z-10 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] p-3.5 text-xs text-[#6B7280] text-center">
+                      <div className="relative z-10 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] p-3.5 text-xs text-[#475569] text-center">
                         All soda readings were dropped. Main Owner needs to enter new volume &amp;
                         Litres.
                       </div>
@@ -1023,28 +1023,28 @@ export default function InventoryPage() {
                                   type="button"
                                   disabled={!isPrimaryOwner}
                                   onClick={() => openActionModal(row, 'capacity')}
-                                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#EAFCE2]/80 border border-[#4CBB17]/20 hover:border-[#4CBB17] text-xs font-semibold text-[#113819] cursor-pointer disabled:cursor-default"
+                                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#ECFDF5]/80 border border-[#047857]/20 hover:border-[#047857] text-xs font-semibold text-[#0F172A] cursor-pointer disabled:cursor-default"
                                 >
-                                  <Boxes className="h-3.5 w-3.5 text-[#4CBB17]" />
+                                  <Boxes className="h-3.5 w-3.5 text-[#047857]" />
                                   <span>Limit: {effective.tankLitres} L</span>
                                 </button>
                                 <button
                                   type="button"
                                   disabled={!isPrimaryOwner}
                                   onClick={() => openActionModal(row, 'threshold')}
-                                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50/80 border border-amber-200 hover:border-amber-400 text-xs font-semibold text-[#113819] cursor-pointer disabled:cursor-default"
+                                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50/80 border border-amber-200 hover:border-amber-400 text-xs font-semibold text-[#0F172A] cursor-pointer disabled:cursor-default"
                                 >
                                   <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
                                   <span>Alert: {formatVolume(effective.lowStockThreshold, stepMl)}</span>
                                 </button>
                               </div>
-                              <span className="text-xs font-mono font-bold text-[#113819]">
+                              <span className="text-xs font-mono font-bold text-[#0F172A]">
                                 {formatVolume(effective.availableStock, stepMl)} / {effective.tankLitres} L
                               </span>
                             </div>
                             <div className="h-2 w-full rounded-full bg-gray-100 overflow-hidden">
                               <div
-                                className={`h-full rounded-full transition-all ${isOut ? 'bg-[#EF4444]' : isLow ? 'bg-amber-500' : 'bg-[#4CBB17]'
+                                className={`h-full rounded-full transition-all ${isOut ? 'bg-[#EF4444]' : isLow ? 'bg-amber-500' : 'bg-[#047857]'
                                   }`}
                                 style={{ width: `${tankPct}%` }}
                               />
@@ -1064,13 +1064,13 @@ export default function InventoryPage() {
                                     setRefillLitres((prev) => ({ ...prev, [pid]: e.target.value }))
                                   }
                                   placeholder="Litres"
-                                  className="w-24 h-9 rounded-xl bg-white/95 border border-[#E5E7EB] px-3 text-xs font-mono text-[#113819] focus:outline-none focus:border-[#4CBB17]"
+                                  className="w-24 h-9 rounded-xl bg-white/95 border border-[#E2E8F0] px-3 text-xs font-mono text-[#0F172A] focus:outline-none focus:border-[#047857]"
                                 />
                                 <button
                                   type="button"
                                   disabled={submitting}
                                   onClick={() => handleStockIn(row)}
-                                  className="h-9 px-3 rounded-xl bg-[#EAFCE2] border border-[#4CBB17]/20 hover:bg-[#4CBB17] text-xs font-bold text-[#4CBB17] hover:text-white transition-colors cursor-pointer disabled:opacity-45"
+                                  className="h-9 px-3 rounded-xl bg-[#ECFDF5] border border-[#047857]/20 hover:bg-[#047857] text-xs font-bold text-[#047857] hover:text-white transition-colors cursor-pointer disabled:opacity-45"
                                 >
                                   + Fill
                                 </button>
@@ -1096,7 +1096,7 @@ export default function InventoryPage() {
                                     effective.availableStock === 0 ? 'INITIAL_STOCK' : 'STOCK_IN'
                                   )
                                 }
-                                className="ml-auto h-9 px-4 rounded-xl bg-[#4CBB17] hover:brightness-95 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                                className="ml-auto h-9 px-4 rounded-xl bg-[#047857] hover:brightness-95 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                               >
                                 <PackagePlus className="h-3.5 w-3.5" />
                                 <span>Fill Tank</span>
@@ -1111,7 +1111,7 @@ export default function InventoryPage() {
                               type="button"
                               disabled={!isPrimaryOwner}
                               onClick={() => openActionModal(row, 'threshold')}
-                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50/80 border border-amber-200 hover:border-amber-400 text-xs font-semibold text-[#113819] cursor-pointer disabled:cursor-default"
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50/80 border border-amber-200 hover:border-amber-400 text-xs font-semibold text-[#0F172A] cursor-pointer disabled:cursor-default"
                             >
                               <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
                               <span>Alert: {effective.lowStockThreshold} pcs</span>
@@ -1122,31 +1122,31 @@ export default function InventoryPage() {
                                   className={`inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-mono font-bold border ${
                                     solidAvailable < 5
                                       ? 'bg-red-50 text-[#EF4444] border-red-200'
-                                      : 'bg-[#EAFCE2] text-[#4CBB17] border-[#4CBB17]/35'
+                                      : 'bg-[#ECFDF5] text-[#047857] border-[#047857]/35'
                                   }`}
                                 >
                                   Available: {solidAvailable} pcs
                                 </span>
                               )}
-                              <span className="text-xs font-mono font-bold text-[#113819]">
+                              <span className="text-xs font-mono font-bold text-[#0F172A]">
                                 Sold: {effective.piecesSold} pcs
                               </span>
                             </div>
                           </div>
 
                           {hasRecipe ? (
-                            <div className="rounded-xl bg-[#F4FCF5] border border-[#4CBB17]/25 px-3 py-2 text-[11px] text-[#113819] flex flex-wrap gap-x-3 gap-y-1">
+                            <div className="rounded-xl bg-[#F1F5F9] border border-[#047857]/25 px-3 py-2 text-[11px] text-[#0F172A] flex flex-wrap gap-x-3 gap-y-1">
                               {recipeInfo.recipe.ingredients.map((line) => (
                                 <span key={line.ingredientId} className="font-medium">
                                   {line.ingredientName}:{' '}
-                                  <strong className="font-mono text-[#4CBB17]">
+                                  <strong className="font-mono text-[#047857]">
                                     {line.quantityPerUnit} {line.unit}
                                   </strong>
                                 </span>
                               ))}
                             </div>
                           ) : (
-                            <div className="rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 py-2 text-[11px] text-[#6B7280]">
+                            <div className="rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3 py-2 text-[11px] text-[#475569]">
                               Stock is calculated automatically from recipe ingredients. Set a recipe in <strong>SE POS → Set Recipes</strong>.
                             </div>
                           )}
@@ -1162,12 +1162,12 @@ export default function InventoryPage() {
 
       {/* Stock Action Modal (Litres for planet Sodas, Units/pcs for all other products) */}
       {actionModal && (
-        <div className="fixed inset-0 z-50 bg-[#113819]/45 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-[#0F172A]/45 backdrop-blur-sm flex items-center justify-center p-4">
           <form
             onSubmit={handleActionSubmit}
-            className="w-full max-w-md rounded-2xl bg-white border border-[#E5E7EB] shadow-2xl p-6 space-y-4"
+            className="w-full max-w-md rounded-2xl bg-white border border-[#E2E8F0] shadow-2xl p-6 space-y-4"
           >
-            <h2 className="text-base font-extrabold text-[#113819]">
+            <h2 className="text-base font-extrabold text-[#0F172A]">
               {actionModal.mode === 'damaged' &&
                 `${actionModal.isSodaTank ? 'Mark Wasted / Spilled' : 'Mark Damaged Stock'} — ${actionModal.item.productId.name}`}
               {actionModal.mode === 'expired' &&
@@ -1181,7 +1181,7 @@ export default function InventoryPage() {
             </h2>
 
             <div>
-              <label className="block text-xs font-semibold text-[#113819] mb-1">
+              <label className="block text-xs font-semibold text-[#0F172A] mb-1">
                 {!actionModal.isSodaTank
                   ? actionModal.mode === 'damaged' || actionModal.mode === 'expired'
                     ? `How many units (pcs) to remove? (In Stock: ${actionModal.effective.availableStock} pcs)`
@@ -1239,12 +1239,12 @@ export default function InventoryPage() {
                 step={actionModal.isSodaTank ? actionModal.effective.servingMl / 1000 : 1}
                 value={modalLitres}
                 onChange={(e) => setModalLitres(e.target.value)}
-                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm font-mono text-[#113819] focus:outline-none focus:border-[#4CBB17]"
+                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3.5 py-2 text-sm font-mono text-[#0F172A] focus:outline-none focus:border-[#047857]"
               />
               {actionModal.isSodaTank &&
                 Number.isInteger(previewModalServings) &&
                 previewModalServings >= 0 && (
-                  <p className="mt-1 text-[11px] font-semibold text-[#4CBB17]">
+                  <p className="mt-1 text-[11px] font-semibold text-[#047857]">
                     = {formatVolume(previewModalServings, actionModal.effective.servingMl)} (
                     {previewModalServings} × {actionModal.effective.servingMl} ml servings)
                   </p>
@@ -1252,7 +1252,7 @@ export default function InventoryPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#113819] mb-1">
+              <label className="block text-xs font-semibold text-[#0F172A] mb-1">
                 Short Note (optional)
               </label>
               <input
@@ -1261,7 +1261,7 @@ export default function InventoryPage() {
                 value={modalReason}
                 onChange={(e) => setModalReason(e.target.value)}
                 placeholder="Write a short note (optional)..."
-                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#113819] focus:outline-none focus:border-[#4CBB17]"
+                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3.5 py-2 text-sm text-[#0F172A] focus:outline-none focus:border-[#047857]"
               />
             </div>
 
@@ -1269,14 +1269,14 @@ export default function InventoryPage() {
               <button
                 type="button"
                 onClick={() => setActionModal(null)}
-                className="px-4 py-2 rounded-xl border border-[#E5E7EB] text-xs font-semibold text-[#6B7280] cursor-pointer"
+                className="px-4 py-2 rounded-xl border border-[#E2E8F0] text-xs font-semibold text-[#475569] cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#4CBB17] to-[#4CBB17] text-[#113819] text-xs font-bold cursor-pointer disabled:opacity-50"
+                className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#047857] to-[#047857] text-white text-xs font-bold cursor-pointer disabled:opacity-50"
               >
                 {submitting ? 'Updating...' : 'Confirm Update'}
               </button>
@@ -1287,8 +1287,8 @@ export default function InventoryPage() {
 
       {/* Drop / Reset Confirmation Modal */}
       {confirmDialog && (
-        <div className="fixed inset-0 z-50 bg-[#113819]/45 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white border border-[#E5E7EB] shadow-2xl p-6 space-y-4">
+        <div className="fixed inset-0 z-50 bg-[#0F172A]/45 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-md rounded-2xl bg-white border border-[#E2E8F0] shadow-2xl p-6 space-y-4">
             <div className="flex items-start gap-3">
               <div className="h-10 w-10 rounded-xl bg-red-50 border border-red-200 text-[#EF4444] flex items-center justify-center shrink-0">
                 {confirmDialog.kind === 'drop' ? (
@@ -1298,7 +1298,7 @@ export default function InventoryPage() {
                 )}
               </div>
               <div>
-                <h2 className="text-base font-extrabold text-[#113819]">
+                <h2 className="text-base font-extrabold text-[#0F172A]">
                   {confirmDialog.kind === 'drop'
                     ? confirmDialog.mode === 'all'
                       ? 'Drop All Soda Readings & Litres?'
@@ -1307,7 +1307,7 @@ export default function InventoryPage() {
                       ? 'Restart All Soda Tanks from 0 L?'
                       : `Restart ${confirmDialog.row.product.name} from 0 L?`}
                 </h2>
-                <p className="text-xs text-[#6B7280] mt-1 leading-relaxed">
+                <p className="text-xs text-[#475569] mt-1 leading-relaxed">
                   {confirmDialog.kind === 'drop'
                     ? confirmDialog.mode === 'all'
                       ? 'This clears all stock readings, litres, serving sizes, and tank levels for every drink so only your drinks remain, ready to enter fresh volume and litres from the start.'
@@ -1322,12 +1322,12 @@ export default function InventoryPage() {
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-[#E5E7EB]">
+            <div className="flex justify-end gap-2 pt-2 border-t border-[#E2E8F0]">
               <button
                 type="button"
                 disabled={submitting}
                 onClick={() => setConfirmDialog(null)}
-                className="px-4 py-2 rounded-xl border border-[#E5E7EB] text-xs font-semibold text-[#6B7280] hover:text-[#113819] cursor-pointer"
+                className="px-4 py-2 rounded-xl border border-[#E2E8F0] text-xs font-semibold text-[#475569] hover:text-[#0F172A] cursor-pointer"
               >
                 Cancel
               </button>

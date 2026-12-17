@@ -233,9 +233,9 @@ export default function OwnerPrinterSettingsPage() {
       actions={
         <Link
           to="/owner/settings"
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#E5E7EB] hover:border-[#4CBB17] text-xs font-bold text-[#113819] shadow-sm"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#E2E8F0] hover:border-[#047857] text-xs font-bold text-[#0F172A] shadow-sm"
         >
-          <ArrowLeft className="h-3.5 w-3.5 text-[#4CBB17]" />
+          <ArrowLeft className="h-3.5 w-3.5 text-[#047857]" />
           <span>Back to Settings</span>
         </Link>
       }
@@ -244,16 +244,16 @@ export default function OwnerPrinterSettingsPage() {
 
       <div className="space-y-6">
         {/* Bluetooth Printer Connection */}
-        <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="rounded-2xl bg-white border border-[#E2E8F0] p-5 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center shrink-0">
               <Bluetooth className="h-5 w-5 text-blue-600" />
             </div>
             <div>
-              <p className="text-sm font-bold text-[#113819]">
+              <p className="text-sm font-bold text-[#0F172A]">
                 {btDeviceName ? `Paired Printer: ${btDeviceName}` : 'No Bluetooth Printer Connected'}
               </p>
-              <p className="text-xs text-[#6B7280]">
+              <p className="text-xs text-[#475569]">
                 {isBluetoothSupported()
                   ? 'Pair any 58mm / 80mm BLE thermal ESC/POS printer in Chrome or Edge.'
                   : 'Use Chrome or Edge for direct Bluetooth printing, or Print / Save PDF.'}
@@ -277,9 +277,9 @@ export default function OwnerPrinterSettingsPage() {
                   type="button"
                   disabled={btBusy}
                   onClick={handleTestBluetoothPrint}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-gray-50 border border-[#E5E7EB] text-xs font-bold text-[#113819] cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-gray-50 border border-[#E2E8F0] text-xs font-bold text-[#0F172A] cursor-pointer disabled:opacity-50"
                 >
-                  <Printer className="h-3.5 w-3.5 text-[#4CBB17]" />
+                  <Printer className="h-3.5 w-3.5 text-[#047857]" />
                   <span>Test Print</span>
                 </button>
                 <button
@@ -295,11 +295,11 @@ export default function OwnerPrinterSettingsPage() {
         </div>
 
         {/* Saved Templates Strip (Create, Switch, Duplicate, Set Active, Delete) */}
-        <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm space-y-3">
+        <div className="rounded-2xl bg-white border border-[#E2E8F0] p-5 shadow-sm space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-base font-bold text-[#113819]">Your Printer Templates</h2>
-              <p className="text-xs text-[#6B7280]">
+              <h2 className="text-base font-bold text-[#0F172A]">Your Printer Templates</h2>
+              <p className="text-xs text-[#475569]">
                 Create custom templates below and click <strong>Use for Counter</strong> to lock it for Counter billing.
               </p>
             </div>
@@ -307,7 +307,7 @@ export default function OwnerPrinterSettingsPage() {
               <button
                 type="button"
                 onClick={handleCreateTemplate}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#4CBB17] hover:brightness-95 text-xs font-bold text-white shadow-sm cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#047857] hover:brightness-95 text-xs font-bold text-white shadow-sm cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>New Custom Template</span>
@@ -325,19 +325,19 @@ export default function OwnerPrinterSettingsPage() {
                   onClick={() => selectTemplateForEdit(tpl)}
                   className={`rounded-xl border p-3.5 cursor-pointer transition-all space-y-2 ${
                     isSelected
-                      ? 'border-[#4CBB17] bg-[#F4FCF5] ring-1 ring-[#4CBB17]/30'
-                      : 'border-[#E5E7EB] bg-[#FAFAFC] hover:border-[#4CBB17]/50'
+                      ? 'border-[#047857] bg-[#F1F5F9] ring-1 ring-[#047857]/30'
+                      : 'border-[#E2E8F0] bg-[#FAFAFC] hover:border-[#047857]/50'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="text-xs font-extrabold text-[#113819] truncate">{tpl.name}</p>
-                      <p className="text-[11px] text-[#6B7280]">
+                      <p className="text-xs font-extrabold text-[#0F172A] truncate">{tpl.name}</p>
+                      <p className="text-[11px] text-[#475569]">
                         {tpl.paperWidth} • {tpl.align === 'left' ? 'Left aligned' : 'Centered'}
                       </p>
                     </div>
                     {isActive && (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#EAFCE2] text-[#4CBB17] border border-[#4CBB17]/30 text-[10px] font-bold shrink-0">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#ECFDF5] text-[#047857] border border-[#047857]/30 text-[10px] font-bold shrink-0">
                         <CheckCircle2 className="h-3 w-3" />
                         Active
                       </span>
@@ -354,7 +354,7 @@ export default function OwnerPrinterSettingsPage() {
                           type="button"
                           disabled={savingTemplate}
                           onClick={() => handleSetActiveTemplate(tpl.id)}
-                          className="px-2.5 py-1 rounded-lg bg-[#4CBB17] text-white text-[10px] font-bold cursor-pointer hover:brightness-95"
+                          className="px-2.5 py-1 rounded-lg bg-[#047857] text-white text-[10px] font-bold cursor-pointer hover:brightness-95"
                         >
                           Use for Counter
                         </button>
@@ -362,7 +362,7 @@ export default function OwnerPrinterSettingsPage() {
                       <button
                         type="button"
                         onClick={() => handleDuplicateTemplate(tpl)}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-[#E5E7EB] text-[10px] font-semibold text-[#113819] cursor-pointer hover:bg-gray-50"
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-[#E2E8F0] text-[10px] font-semibold text-[#0F172A] cursor-pointer hover:bg-gray-50"
                       >
                         <Copy className="h-3 w-3" />
                         Duplicate
@@ -387,12 +387,12 @@ export default function OwnerPrinterSettingsPage() {
         </div>
 
         {/* Custom Template Builder + Live Preview */}
-        <div className="rounded-2xl bg-white border border-[#E5E7EB] p-6 shadow-sm">
+        <div className="rounded-2xl bg-white border border-[#E2E8F0] p-6 shadow-sm">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <form onSubmit={handleSaveTemplate} className="lg:col-span-7 space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold uppercase text-[#6B7280] mb-1">
+                  <label className="block text-[11px] font-bold uppercase text-[#475569] mb-1">
                     Template Name
                   </label>
                   <input
@@ -401,11 +401,11 @@ export default function OwnerPrinterSettingsPage() {
                     value={draft.name}
                     onChange={(e) => setDraft((p) => ({ ...p, name: e.target.value }))}
                     required
-                    className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#4CBB17] focus:bg-white focus:outline-none px-3 py-2 text-xs font-bold text-[#113819]"
+                    className="w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] focus:border-[#047857] focus:bg-white focus:outline-none px-3 py-2 text-xs font-bold text-[#0F172A]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold uppercase text-[#6B7280] mb-1">
+                  <label className="block text-[11px] font-bold uppercase text-[#475569] mb-1">
                     Paper Width
                   </label>
                   <div className="flex gap-2">
@@ -417,8 +417,8 @@ export default function OwnerPrinterSettingsPage() {
                         onClick={() => setDraft((p) => ({ ...p, paperWidth: w }))}
                         className={`flex-1 py-2 rounded-xl border text-xs font-bold cursor-pointer ${
                           draft.paperWidth === w
-                            ? 'bg-[#EAFCE2] border-[#4CBB17] text-[#113819]'
-                            : 'bg-[#FAFAFC] border-[#E5E7EB] text-[#6B7280]'
+                            ? 'bg-[#ECFDF5] border-[#047857] text-[#0F172A]'
+                            : 'bg-[#FAFAFC] border-[#E2E8F0] text-[#475569]'
                         }`}
                       >
                         {w}
@@ -430,7 +430,7 @@ export default function OwnerPrinterSettingsPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold uppercase text-[#6B7280] mb-1">
+                  <label className="block text-[11px] font-bold uppercase text-[#475569] mb-1">
                     Header Alignment
                   </label>
                   <div className="flex gap-2">
@@ -445,8 +445,8 @@ export default function OwnerPrinterSettingsPage() {
                         onClick={() => setDraft((p) => ({ ...p, align: val }))}
                         className={`flex-1 py-2 rounded-xl border text-xs font-bold cursor-pointer ${
                           draft.align === val
-                            ? 'bg-[#EAFCE2] border-[#4CBB17] text-[#113819]'
-                            : 'bg-[#FAFAFC] border-[#E5E7EB] text-[#6B7280]'
+                            ? 'bg-[#ECFDF5] border-[#047857] text-[#0F172A]'
+                            : 'bg-[#FAFAFC] border-[#E2E8F0] text-[#475569]'
                         }`}
                       >
                         {lbl}
@@ -455,7 +455,7 @@ export default function OwnerPrinterSettingsPage() {
                   </div>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold uppercase text-[#6B7280] mb-1">
+                  <label className="block text-[11px] font-bold uppercase text-[#475569] mb-1">
                     Receipt Font Size
                   </label>
                   <div className="flex gap-2">
@@ -471,8 +471,8 @@ export default function OwnerPrinterSettingsPage() {
                         onClick={() => setDraft((p) => ({ ...p, fontSize: val }))}
                         className={`flex-1 py-2 rounded-xl border text-xs font-bold cursor-pointer ${
                           draft.fontSize === val
-                            ? 'bg-[#EAFCE2] border-[#4CBB17] text-[#113819]'
-                            : 'bg-[#FAFAFC] border-[#E5E7EB] text-[#6B7280]'
+                            ? 'bg-[#ECFDF5] border-[#047857] text-[#0F172A]'
+                            : 'bg-[#FAFAFC] border-[#E2E8F0] text-[#475569]'
                         }`}
                       >
                         {lbl}
@@ -483,7 +483,7 @@ export default function OwnerPrinterSettingsPage() {
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold uppercase text-[#6B7280] mb-1">
+                <label className="block text-[11px] font-bold uppercase text-[#475569] mb-1">
                   Store Title
                 </label>
                 <input
@@ -491,12 +491,12 @@ export default function OwnerPrinterSettingsPage() {
                   disabled={!isPrimaryOwner}
                   value={draft.storeName}
                   onChange={(e) => setDraft((p) => ({ ...p, storeName: e.target.value }))}
-                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#4CBB17] focus:bg-white focus:outline-none px-3 py-2 text-xs font-semibold text-[#113819]"
+                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] focus:border-[#047857] focus:bg-white focus:outline-none px-3 py-2 text-xs font-semibold text-[#0F172A]"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold uppercase text-[#6B7280] mb-1">
+                <label className="block text-[11px] font-bold uppercase text-[#475569] mb-1">
                   Store Address
                 </label>
                 <textarea
@@ -504,13 +504,13 @@ export default function OwnerPrinterSettingsPage() {
                   disabled={!isPrimaryOwner}
                   value={draft.address}
                   onChange={(e) => setDraft((p) => ({ ...p, address: e.target.value }))}
-                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#4CBB17] focus:bg-white focus:outline-none px-3 py-2 text-xs text-[#113819]"
+                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] focus:border-[#047857] focus:bg-white focus:outline-none px-3 py-2 text-xs text-[#0F172A]"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold uppercase text-[#6B7280] mb-1">
+                  <label className="block text-[11px] font-bold uppercase text-[#475569] mb-1">
                     Phone (Optional)
                   </label>
                   <input
@@ -519,11 +519,11 @@ export default function OwnerPrinterSettingsPage() {
                     value={draft.phone}
                     onChange={(e) => setDraft((p) => ({ ...p, phone: e.target.value }))}
                     placeholder="e.g. +91 98765 43210"
-                    className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#4CBB17] focus:bg-white focus:outline-none px-3 py-2 text-xs text-[#113819]"
+                    className="w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] focus:border-[#047857] focus:bg-white focus:outline-none px-3 py-2 text-xs text-[#0F172A]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold uppercase text-[#6B7280] mb-1">
+                  <label className="block text-[11px] font-bold uppercase text-[#475569] mb-1">
                     GSTIN (Optional)
                   </label>
                   <input
@@ -532,7 +532,7 @@ export default function OwnerPrinterSettingsPage() {
                     value={draft.gstin}
                     onChange={(e) => setDraft((p) => ({ ...p, gstin: e.target.value }))}
                     placeholder="e.g. 33AAAAA0000A1Z5"
-                    className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#4CBB17] focus:bg-white focus:outline-none px-3 py-2 text-xs text-[#113819]"
+                    className="w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] focus:border-[#047857] focus:bg-white focus:outline-none px-3 py-2 text-xs text-[#0F172A]"
                   />
                 </div>
               </div>
@@ -547,7 +547,7 @@ export default function OwnerPrinterSettingsPage() {
                   ['tokenLabel', 'Token Label'],
                 ].map(([key, label]) => (
                   <div key={key}>
-                    <label className="block text-[10px] font-bold uppercase text-[#6B7280] mb-1">
+                    <label className="block text-[10px] font-bold uppercase text-[#475569] mb-1">
                       {label}
                     </label>
                     <input
@@ -555,7 +555,7 @@ export default function OwnerPrinterSettingsPage() {
                       disabled={!isPrimaryOwner}
                       value={draft[key]}
                       onChange={(e) => setDraft((p) => ({ ...p, [key]: e.target.value }))}
-                      className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#4CBB17] focus:bg-white focus:outline-none px-2.5 py-1.5 text-xs text-[#113819]"
+                      className="w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] focus:border-[#047857] focus:bg-white focus:outline-none px-2.5 py-1.5 text-xs text-[#0F172A]"
                     />
                   </div>
                 ))}
@@ -563,7 +563,7 @@ export default function OwnerPrinterSettingsPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold uppercase text-[#6B7280] mb-1">
+                  <label className="block text-[11px] font-bold uppercase text-[#475569] mb-1">
                     Header Note (Optional)
                   </label>
                   <input
@@ -572,11 +572,11 @@ export default function OwnerPrinterSettingsPage() {
                     value={draft.headerNote}
                     onChange={(e) => setDraft((p) => ({ ...p, headerNote: e.target.value }))}
                     placeholder="Optional top banner"
-                    className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#4CBB17] focus:bg-white focus:outline-none px-3 py-2 text-xs text-[#113819]"
+                    className="w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] focus:border-[#047857] focus:bg-white focus:outline-none px-3 py-2 text-xs text-[#0F172A]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold uppercase text-[#6B7280] mb-1">
+                  <label className="block text-[11px] font-bold uppercase text-[#475569] mb-1">
                     Footer Message
                   </label>
                   <input
@@ -584,13 +584,13 @@ export default function OwnerPrinterSettingsPage() {
                     disabled={!isPrimaryOwner}
                     value={draft.footerNote}
                     onChange={(e) => setDraft((p) => ({ ...p, footerNote: e.target.value }))}
-                    className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#4CBB17] focus:bg-white focus:outline-none px-3 py-2 text-xs text-[#113819]"
+                    className="w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] focus:border-[#047857] focus:bg-white focus:outline-none px-3 py-2 text-xs text-[#0F172A]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold uppercase text-[#6B7280] mb-1.5">
+                <label className="block text-[11px] font-bold uppercase text-[#475569] mb-1.5">
                   Visible Fields &amp; Style
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -607,14 +607,14 @@ export default function OwnerPrinterSettingsPage() {
                   ].map(([key, label]) => (
                     <label
                       key={key}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] text-xs font-semibold text-[#113819] cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] text-xs font-semibold text-[#0F172A] cursor-pointer"
                     >
                       <input
                         type="checkbox"
                         disabled={!isPrimaryOwner}
                         checked={Boolean(draft[key])}
                         onChange={(e) => setDraft((p) => ({ ...p, [key]: e.target.checked }))}
-                        className="accent-[#4CBB17]"
+                        className="accent-[#047857]"
                       />
                       <span>{label}</span>
                     </label>
@@ -628,7 +628,7 @@ export default function OwnerPrinterSettingsPage() {
                     type="button"
                     disabled={savingTemplate}
                     onClick={() => handleSetActiveTemplate(editingId)}
-                    className="rounded-xl bg-[#4CBB17] hover:brightness-95 px-5 py-2.5 text-xs font-bold text-white shadow-sm cursor-pointer disabled:opacity-50"
+                    className="rounded-xl bg-[#047857] hover:brightness-95 px-5 py-2.5 text-xs font-bold text-white shadow-sm cursor-pointer disabled:opacity-50"
                   >
                     {savingTemplate ? 'Saving...' : 'Save & Use for Counter'}
                   </button>
@@ -636,7 +636,7 @@ export default function OwnerPrinterSettingsPage() {
                     <button
                       type="submit"
                       disabled={savingTemplate}
-                      className="rounded-xl bg-white hover:bg-gray-50 border border-[#E5E7EB] px-4 py-2.5 text-xs font-bold text-[#113819] cursor-pointer disabled:opacity-50"
+                      className="rounded-xl bg-white hover:bg-gray-50 border border-[#E2E8F0] px-4 py-2.5 text-xs font-bold text-[#0F172A] cursor-pointer disabled:opacity-50"
                     >
                       Save Draft Only
                     </button>
@@ -646,12 +646,12 @@ export default function OwnerPrinterSettingsPage() {
             </form>
 
             {/* Live Receipt Preview */}
-            <div className="lg:col-span-5 rounded-2xl bg-[#F4FCF5] border border-[#E5E7EB] p-4">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280] mb-3 text-center">
+            <div className="lg:col-span-5 rounded-2xl bg-[#F1F5F9] border border-[#E2E8F0] p-4">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#475569] mb-3 text-center">
                 Live Preview ({draft.name} • {draft.paperWidth})
               </p>
               <div
-                className={`mx-auto rounded-xl bg-white border border-[#E5E7EB] p-4 font-mono ${previewFontClass} space-y-3 shadow-sm ${
+                className={`mx-auto rounded-xl bg-white border border-[#E2E8F0] p-4 font-mono ${previewFontClass} space-y-3 shadow-sm ${
                   draft.paperWidth === '58mm' ? 'max-w-[240px]' : 'max-w-[320px]'
                 }`}
               >
@@ -660,7 +660,7 @@ export default function OwnerPrinterSettingsPage() {
                     draft.showDividers ? 'border-b border-dashed border-gray-300 pb-3' : 'pb-2'
                   }`}
                 >
-                  <p className="text-sm font-extrabold font-sans text-[#113819]">
+                  <p className="text-sm font-extrabold font-sans text-[#0F172A]">
                     {draft.storeName || 'SNACK EXCHANGE'}
                   </p>
                   {draft.address && (
@@ -669,14 +669,14 @@ export default function OwnerPrinterSettingsPage() {
                     </p>
                   )}
                   {(draft.phone || draft.gstin) && (
-                    <p className="text-[10px] text-[#6B7280] mt-0.5">
+                    <p className="text-[10px] text-[#475569] mt-0.5">
                       {[draft.phone ? `Ph: ${draft.phone}` : '', draft.gstin ? `GSTIN: ${draft.gstin}` : '']
                         .filter(Boolean)
                         .join(' • ')}
                     </p>
                   )}
                   {draft.headerNote && (
-                    <p className="text-[10px] text-[#6B7280] mt-0.5">{draft.headerNote}</p>
+                    <p className="text-[10px] text-[#475569] mt-0.5">{draft.headerNote}</p>
                   )}
                 </div>
 
@@ -687,20 +687,20 @@ export default function OwnerPrinterSettingsPage() {
                 >
                   <span>BILL: SX-2026-001</span>
                   {draft.showToken && (
-                    <span className="text-right font-bold text-[#4CBB17]">
+                    <span className="text-right font-bold text-[#047857]">
                       {draft.tokenLabel}: #1E805D
                     </span>
                   )}
                   {draft.showDate && (
-                    <span className="col-span-2 text-[#6B7280]">16/12/2026, 7:15 am</span>
+                    <span className="col-span-2 text-[#475569]">16/12/2026, 7:15 am</span>
                   )}
                   {draft.showMode && <span>Walk-in Customer</span>}
                   {draft.showPayment && <span className="text-right font-bold">CASH</span>}
                   {draft.showCustomer && (
-                    <span className="col-span-2 text-[#6B7280]">Cust: Walk-in Customer</span>
+                    <span className="col-span-2 text-[#475569]">Cust: Walk-in Customer</span>
                   )}
                   {draft.showBilledBy && (
-                    <span className="col-span-2 text-[#6B7280]">Billed by: Counter Staff</span>
+                    <span className="col-span-2 text-[#475569]">Billed by: Counter Staff</span>
                   )}
                 </div>
 
@@ -709,39 +709,39 @@ export default function OwnerPrinterSettingsPage() {
                     draft.showDividers ? 'border-b border-dashed border-gray-300 pb-2' : 'pb-1'
                   }`}
                 >
-                  <div className="grid grid-cols-12 uppercase text-[#6B7280] text-[9px]">
+                  <div className="grid grid-cols-12 uppercase text-[#475569] text-[9px]">
                     <span className="col-span-6">{draft.itemLabel}</span>
                     <span className="col-span-2 text-center">{draft.qtyLabel}</span>
                     <span className="col-span-2 text-right">{draft.rateLabel}</span>
                     <span className="col-span-2 text-right">{draft.amountLabel}</span>
                   </div>
-                  <div className="grid grid-cols-12 font-bold text-[#113819]">
+                  <div className="grid grid-cols-12 font-bold text-[#0F172A]">
                     <span className="col-span-6 truncate">Chicken Pizza</span>
                     <span className="col-span-2 text-center">1</span>
-                    <span className="col-span-2 text-right text-[#6B7280]">₹199</span>
+                    <span className="col-span-2 text-right text-[#475569]">₹199</span>
                     <span className="col-span-2 text-right">₹199</span>
                   </div>
                 </div>
 
                 {draft.showTotalQty && (
-                  <div className="flex justify-between text-[10px] text-[#6B7280]">
+                  <div className="flex justify-between text-[10px] text-[#475569]">
                     <span>Total Qty</span>
                     <span>1</span>
                   </div>
                 )}
                 {draft.showSettlement && (
-                  <div className="flex justify-between text-[10px] text-[#6B7280]">
+                  <div className="flex justify-between text-[10px] text-[#475569]">
                     <span>Settlement</span>
                     <span>Paid at Counter</span>
                   </div>
                 )}
 
-                <div className="flex justify-between text-xs font-extrabold text-[#113819]">
+                <div className="flex justify-between text-xs font-extrabold text-[#0F172A]">
                   <span>{draft.totalLabel}</span>
-                  <span className="text-[#4CBB17]">₹199</span>
+                  <span className="text-[#047857]">₹199</span>
                 </div>
 
-                <p className="text-center text-[10px] text-[#6B7280] pt-1">
+                <p className="text-center text-[10px] text-[#475569] pt-1">
                   {draft.footerNote || 'Thank you for buying from Snack Exchange!'}
                 </p>
               </div>

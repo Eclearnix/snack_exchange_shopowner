@@ -236,7 +236,7 @@ export default function ProductsManagerPage() {
                 setEditingProduct(null);
                 setModalOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#4CBB17] to-[#4CBB17] text-[#113819] text-xs font-bold shadow-sm hover:brightness-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#047857] to-[#047857] text-white text-xs font-bold shadow-sm hover:brightness-95 cursor-pointer"
             >
               <Plus className="h-4 w-4" />
               <span>Add New Drink</span>
@@ -263,15 +263,15 @@ export default function ProductsManagerPage() {
       {isPrimaryOwner && (
         <div
           className={`mb-5 rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${allowCounterProductManipulation
-              ? 'bg-[#EAFCE2]/80 border-[#4CBB17]/30'
-              : 'bg-white border-[#E5E7EB]'
+              ? 'bg-[#ECFDF5]/80 border-[#047857]/30'
+              : 'bg-white border-[#E2E8F0]'
             }`}
         >
           <div className="flex items-start gap-3">
             <div
               className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 border ${allowCounterProductManipulation
-                  ? 'bg-[#4CBB17] text-[#113819] border-[#4CBB17]'
-                  : 'bg-[#FAFAFC] text-[#6B7280] border-[#E5E7EB]'
+                  ? 'bg-[#047857] text-white border-[#047857]'
+                  : 'bg-[#FAFAFC] text-[#475569] border-[#E2E8F0]'
                 }`}
             >
               {allowCounterProductManipulation ? (
@@ -281,13 +281,13 @@ export default function ProductsManagerPage() {
               )}
             </div>
             <div>
-              <p className="text-sm font-extrabold text-[#113819]">
+              <p className="text-sm font-extrabold text-[#0F172A]">
                 Counter Person Drink Management:{' '}
-                <span className={allowCounterProductManipulation ? 'text-[#4CBB17]' : 'text-[#6B7280]'}>
+                <span className={allowCounterProductManipulation ? 'text-[#047857]' : 'text-[#475569]'}>
                   {allowCounterProductManipulation ? 'Enabled' : 'Disabled'}
                 </span>
               </p>
-              <p className="text-xs text-[#6B7280] mt-0.5">
+              <p className="text-xs text-[#475569] mt-0.5">
                 {allowCounterProductManipulation
                   ? 'Manage Drinks and Soda Stock (Refill) are visible and accessible inside the Counter Portal right now.'
                   : 'Turn this ON to show Manage Drinks and Soda Stock (Refill) inside the Counter Portal for your counter person.'}
@@ -300,8 +300,8 @@ export default function ProductsManagerPage() {
             disabled={counterAccessToggling}
             onClick={toggleCounterProductManipulation}
             className={`inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-bold shadow-sm cursor-pointer disabled:opacity-60 shrink-0 transition-colors ${allowCounterProductManipulation
-                ? 'bg-[#4CBB17] hover:bg-[#4CBB17] text-[#113819]'
-                : 'bg-[#113819] hover:bg-[#4CBB17] text-white'
+                ? 'bg-[#047857] hover:bg-[#047857] text-white'
+                : 'bg-[#0F172A] hover:bg-[#047857] text-white'
               }`}
           >
             {allowCounterProductManipulation ? (
@@ -320,7 +320,7 @@ export default function ProductsManagerPage() {
       )}
 
       {/* Search & Filters */}
-      <div className="mb-6 rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm flex flex-col md:flex-row md:items-center gap-3 justify-between">
+      <div className="mb-6 rounded-2xl bg-white border border-[#E2E8F0] p-4 shadow-sm flex flex-col md:flex-row md:items-center gap-3 justify-between">
         <div className="relative flex-1 max-w-md">
           <Search className="h-4 w-4 text-[#9CA3AF] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
@@ -328,7 +328,7 @@ export default function ProductsManagerPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search drink name, SKU, or type..."
-            className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] pl-9 pr-3 text-xs text-[#113819] focus:outline-none focus:border-[#4CBB17] focus:bg-white"
+            className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] pl-9 pr-3 text-xs text-[#0F172A] focus:outline-none focus:border-[#047857] focus:bg-white"
           />
         </div>
 
@@ -343,8 +343,8 @@ export default function ProductsManagerPage() {
               type="button"
               onClick={() => setStatusFilter(st.key)}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border transition-colors ${statusFilter === st.key
-                  ? 'bg-[#EAFCE2] text-[#4CBB17] border-[#4CBB17]/30'
-                  : 'bg-[#FAFAFC] text-[#6B7280] border-[#E5E7EB] hover:text-[#113819]'
+                  ? 'bg-[#ECFDF5] text-[#047857] border-[#047857]/30'
+                  : 'bg-[#FAFAFC] text-[#475569] border-[#E2E8F0] hover:text-[#0F172A]'
                 }`}
             >
               {st.label}
@@ -354,7 +354,7 @@ export default function ProductsManagerPage() {
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="h-8 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2.5 text-xs font-semibold text-[#113819] focus:outline-none focus:border-[#4CBB17]"
+            className="h-8 rounded-lg bg-[#FAFAFC] border border-[#E2E8F0] px-2.5 text-xs font-semibold text-[#0F172A] focus:outline-none focus:border-[#047857]"
           >
             {categories.map((cat) => (
               <option key={cat} value={cat}>
@@ -378,9 +378,9 @@ export default function ProductsManagerPage() {
         subtitle="Select a category first, then Veg or Non-Veg to manage products."
       >
       {filteredProducts.length === 0 ? (
-        <div className="rounded-2xl bg-white border border-[#E5E7EB] p-12 text-center">
-          <p className="text-sm font-bold text-[#113819]">No matching products</p>
-          <p className="text-xs text-[#6B7280] mt-1">
+        <div className="rounded-2xl bg-white border border-[#E2E8F0] p-12 text-center">
+          <p className="text-sm font-bold text-[#0F172A]">No matching products</p>
+          <p className="text-xs text-[#475569] mt-1">
             Adjust your filters or add a new product to the market catalogue.
           </p>
         </div>
@@ -401,7 +401,7 @@ export default function ProductsManagerPage() {
             return (
               <div
                 key={product._id}
-                className={`relative overflow-hidden rounded-2xl bg-white border p-5 shadow-sm flex flex-col justify-between transition-all ${isActive ? 'border-[#E5E7EB]' : 'border-gray-200 opacity-85'
+                className={`relative overflow-hidden rounded-2xl bg-white border p-5 shadow-sm flex flex-col justify-between transition-all ${isActive ? 'border-[#E2E8F0]' : 'border-gray-200 opacity-85'
                   }`}
               >
                 <ProductCardBackground src={product.image} alt={product.name} />
@@ -410,13 +410,13 @@ export default function ProductsManagerPage() {
                     <div className="flex items-center gap-3 min-w-0">
                       <ProductImage src={product.image} alt={product.name} className="h-12 w-12" />
                       <div className="min-w-0">
-                        <h3 className="text-base font-bold text-[#113819] truncate">
+                        <h3 className="text-base font-bold text-[#0F172A] truncate">
                           {product.name}
                         </h3>
-                        <p className="text-xs text-[#6B7280] truncate">{product.category}</p>
+                        <p className="text-xs text-[#475569] truncate">{product.category}</p>
                         {product.sku && (
                           <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                            <span className="px-1.5 py-0.5 rounded bg-[#FAFAFC] border border-[#E5E7EB] text-[10px] font-mono font-semibold text-[#113819]">
+                            <span className="px-1.5 py-0.5 rounded bg-[#FAFAFC] border border-[#E2E8F0] text-[10px] font-mono font-semibold text-[#0F172A]">
                               SKU: {product.sku}
                             </span>
                           </div>
@@ -427,25 +427,25 @@ export default function ProductsManagerPage() {
                     <span
                       className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase border shrink-0 ${isActive
                           ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                          : 'bg-gray-100 text-[#6B7280] border-gray-200'
+                          : 'bg-gray-100 text-[#475569] border-gray-200'
                         }`}
                     >
                       {isActive ? 'Selling Now' : 'Hidden'}
                     </span>
                   </div>
 
-                  <p className="mt-3 text-xs text-[#6B7280] line-clamp-2 leading-relaxed">
+                  <p className="mt-3 text-xs text-[#475569] line-clamp-2 leading-relaxed">
                     {product.description}
                   </p>
 
-                  <div className="mt-4 rounded-xl bg-white/85 backdrop-blur-[1px] border border-[#E5E7EB] p-3.5">
+                  <div className="mt-4 rounded-xl bg-white/85 backdrop-blur-[1px] border border-[#E2E8F0] p-3.5">
                     <div className="flex items-baseline justify-between">
-                      <span className="text-xs font-semibold text-[#6B7280]">
+                      <span className="text-xs font-semibold text-[#475569]">
                         {product.pricingMode === 'fixed_pos' || !isPlanetSodaCategory(product.category)
                           ? 'SE POS Fixed Price'
                           : 'Price Now'}
                       </span>
-                      <span className="text-lg font-extrabold font-mono text-[#113819]">
+                      <span className="text-lg font-extrabold font-mono text-[#0F172A]">
                         {formatINR(product.currentPrice)}
                       </span>
                     </div>
@@ -454,26 +454,26 @@ export default function ProductsManagerPage() {
                       <>
                         <div className="mt-2 h-1.5 w-full rounded-full bg-gray-200 overflow-hidden">
                           <div
-                            className="h-full rounded-full bg-gradient-to-r from-[#4CBB17] to-[#4CBB17]"
+                            className="h-full rounded-full bg-gradient-to-r from-[#047857] to-[#047857]"
                             style={{ width: `${pct}%` }}
                           />
                         </div>
 
-                        <div className="mt-1.5 flex items-center justify-between text-[11px] font-mono text-[#6B7280]">
+                        <div className="mt-1.5 flex items-center justify-between text-[11px] font-mono text-[#475569]">
                           <span>Lowest {formatINR(product.minPrice)}</span>
                           <span>Highest {formatINR(product.maxPrice)}</span>
                         </div>
 
-                        <div className="mt-3 pt-2.5 border-t border-[#E5E7EB] flex items-center justify-between text-[11px]">
-                          <span className="text-[#6B7280]">
+                        <div className="mt-3 pt-2.5 border-t border-[#E2E8F0] flex items-center justify-between text-[11px]">
+                          <span className="text-[#475569]">
                             Soda Left:{' '}
-                            <strong className="font-mono text-[#113819]">
+                            <strong className="font-mono text-[#0F172A]">
                               {formatVolume(eff.availableStock, eff.servingMl)}
                             </strong>
                           </span>
-                          <span className="text-[#6B7280]">
+                          <span className="text-[#475569]">
                             Served:{' '}
-                            <strong className="font-mono text-[#113819]">
+                            <strong className="font-mono text-[#0F172A]">
                               {formatVolume(eff.piecesSold, eff.servingMl)}
                             </strong>{' '}
                             <span className="text-[10px]">
@@ -483,16 +483,16 @@ export default function ProductsManagerPage() {
                         </div>
                       </>
                     ) : (
-                      <div className="mt-3 pt-2.5 border-t border-[#E5E7EB] flex items-center justify-between text-[11px]">
-                        <span className="text-[#6B7280]">
+                      <div className="mt-3 pt-2.5 border-t border-[#E2E8F0] flex items-center justify-between text-[11px]">
+                        <span className="text-[#475569]">
                           Stock:{' '}
-                          <strong className="font-mono text-[#113819]">
+                          <strong className="font-mono text-[#0F172A]">
                             {product.stock?.availableStock ?? 0} pcs
                           </strong>
                         </span>
-                        <span className="text-[#6B7280]">
+                        <span className="text-[#475569]">
                           Sold:{' '}
-                          <strong className="font-mono text-[#113819]">
+                          <strong className="font-mono text-[#0F172A]">
                             {product.stock?.piecesSold ?? 0} pcs
                           </strong>
                         </span>
@@ -502,14 +502,14 @@ export default function ProductsManagerPage() {
                 </div>
 
                 {isPrimaryOwner && (
-                  <div className="relative z-10 mt-4 pt-3 border-t border-[#E5E7EB] flex items-center gap-2">
+                  <div className="relative z-10 mt-4 pt-3 border-t border-[#E2E8F0] flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() => {
                         setEditingProduct(product);
                         setModalOpen(true);
                       }}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#EAFCE2] hover:bg-[#4CBB17] text-[#4CBB17] hover:text-[#113819] text-xs font-bold transition-colors cursor-pointer"
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#ECFDF5] hover:bg-[#047857] text-[#047857] hover:text-white text-xs font-bold transition-colors cursor-pointer"
                     >
                       <Edit3 className="h-3.5 w-3.5" />
                       <span>Edit Drink</span>

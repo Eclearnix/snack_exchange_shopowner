@@ -9,7 +9,7 @@ function SparkTooltip({ active, payload }) {
   const delta = Number.isFinite(prev) && Number.isFinite(next) ? Number((next - prev).toFixed(2)) : Number(pt.delta || 0);
 
   return (
-    <div className="rounded-xl bg-white border border-[#E5E7EB] px-3 py-2 shadow-lg text-xs text-[#113819] space-y-0.5">
+    <div className="rounded-xl bg-white border border-[#E2E8F0] px-3 py-2 shadow-lg text-xs text-[#0F172A] space-y-0.5">
       <div className="flex items-center justify-between gap-3">
         <span className="font-mono font-extrabold text-sm">{formatINR(pt.newPrice)}</span>
         {delta !== 0 && (
@@ -23,17 +23,17 @@ function SparkTooltip({ active, payload }) {
           </span>
         )}
       </div>
-      <p className="text-[11px] font-medium text-[#6B7280]">
+      <p className="text-[11px] font-medium text-[#475569]">
         {formatPriceChangeLabel(pt.changeType)} • {formatShortTime(pt.createdAt)}
       </p>
     </div>
   );
 }
 
-export default function PriceSparkline({ history = [], color = '#4CBB17', minPrice, maxPrice }) {
+export default function PriceSparkline({ history = [], color = '#047857', minPrice, maxPrice }) {
   if (!history.length) {
     return (
-      <div className="h-24 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] flex items-center justify-center text-xs text-[#6B7280]">
+      <div className="h-24 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] flex items-center justify-center text-xs text-[#475569]">
         No price movements yet today
       </div>
     );
@@ -51,10 +51,10 @@ export default function PriceSparkline({ history = [], color = '#4CBB17', minPri
       : 0;
 
   return (
-    <div className="rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] p-2 space-y-1">
-      <div className="flex items-center justify-between text-[10px] font-semibold text-[#6B7280] px-1">
+    <div className="rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] p-2 space-y-1">
+      <div className="flex items-center justify-between text-[10px] font-semibold text-[#475569] px-1">
         <span>
-          Lowest: <strong className="font-mono text-[#113819]">{formatINR(low)}</strong>
+          Lowest: <strong className="font-mono text-[#0F172A]">{formatINR(low)}</strong>
         </span>
         {netDiff !== 0 ? (
           <span className={netDiff > 0 ? 'font-bold text-emerald-700' : 'font-bold text-red-600'}>
@@ -64,7 +64,7 @@ export default function PriceSparkline({ history = [], color = '#4CBB17', minPri
           <span>No change yet</span>
         )}
         <span>
-          Highest: <strong className="font-mono text-[#113819]">{formatINR(high)}</strong>
+          Highest: <strong className="font-mono text-[#0F172A]">{formatINR(high)}</strong>
         </span>
       </div>
 

@@ -107,7 +107,7 @@ export default function LoginPage() {
     <div className="min-h-screen w-full bg-white grid grid-cols-1 md:grid-cols-2 overflow-x-hidden">
       {/* Left Branded Violet Showcase Panel */}
       <section
-        className="relative bg-gradient-to-br from-[#4CBB17] via-[#4CBB17] to-[#3E9E12] text-white px-8 py-12 lg:px-14 lg:py-14 flex flex-col justify-between overflow-hidden"
+        className="relative bg-gradient-to-br from-[#047857] via-[#047857] to-[#3E9E12] text-white px-8 py-12 lg:px-14 lg:py-14 flex flex-col justify-between overflow-hidden"
         aria-label="Snack Exchange Shop Owner Control"
       >
         <div
@@ -115,7 +115,7 @@ export default function LoginPage() {
           aria-hidden="true"
         />
         <div
-          className="absolute -bottom-28 right-0 h-80 w-80 rounded-full bg-[#113819]/25 blur-3xl pointer-events-none"
+          className="absolute -bottom-28 right-0 h-80 w-80 rounded-full bg-[#0F172A]/25 blur-3xl pointer-events-none"
           aria-hidden="true"
         />
 
@@ -143,7 +143,7 @@ export default function LoginPage() {
           <div className="rounded-2xl bg-white/15 backdrop-blur-md border border-white/20 p-4">
             <div className="flex items-center justify-between text-xs text-white/80 mb-2">
               <span className="font-semibold">Easy Prices</span>
-              <TrendingUp className="h-4 w-4 text-[#4CBB17]" />
+              <TrendingUp className="h-4 w-4 text-[#047857]" />
             </div>
             <p className="text-sm font-bold">Price Up or Down Fast</p>
             <p className="text-xs text-white/75 mt-1">
@@ -200,8 +200,8 @@ export default function LoginPage() {
           />
         </svg>
 
-        <div className="absolute top-5 right-6 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#E5E7EB] shadow-sm text-xs font-semibold text-[#113819]">
-          <span className="h-2 w-2 rounded-full bg-[#4CBB17]" />
+        <div className="absolute top-5 right-6 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#E2E8F0] shadow-sm text-xs font-semibold text-[#0F172A]">
+          <span className="h-2 w-2 rounded-full bg-[#047857]" />
           <span>Invited Owners Only</span>
         </div>
 
@@ -211,15 +211,15 @@ export default function LoginPage() {
           </div>
 
           <div className="mt-7 mb-5 text-center">
-            <h1 className="text-2xl font-extrabold tracking-tight text-[#113819]">Sign In</h1>
-            <p className="text-xs text-[#6B7280] mt-1">
+            <h1 className="text-2xl font-extrabold tracking-tight text-[#0F172A]">Sign In</h1>
+            <p className="text-xs text-[#475569] mt-1">
               Authorized Shop Owner accounts only
             </p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-3.5">
             <div>
-              <label htmlFor="email" className="block text-xs font-semibold text-[#113819] mb-1">
+              <label htmlFor="email" className="block text-xs font-semibold text-[#0F172A] mb-1">
                 Authorized Email
               </label>
               <div className="relative flex items-center">
@@ -233,7 +233,7 @@ export default function LoginPage() {
                   value={formData.email}
                   onChange={handleChange}
                   placeholder="Enter your authorized email"
-                  className="w-full h-10 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] pl-10 pr-3.5 text-sm text-[#113819] placeholder:text-[#9CA3AF] focus:outline-none focus:bg-white focus:border-[#4CBB17] focus:ring-2 focus:ring-[#4CBB17]/15 transition-all"
+                  className="w-full h-10 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] pl-10 pr-3.5 text-sm text-[#0F172A] placeholder:text-[#9CA3AF] focus:outline-none focus:bg-white focus:border-[#047857] focus:ring-2 focus:ring-[#047857]/15 transition-all"
                 />
               </div>
             </div>
@@ -241,7 +241,7 @@ export default function LoginPage() {
             <div>
               <label
                 htmlFor="password"
-                className="block text-xs font-semibold text-[#113819] mb-1"
+                className="block text-xs font-semibold text-[#0F172A] mb-1"
               >
                 Password
               </label>
@@ -256,12 +256,12 @@ export default function LoginPage() {
                   value={formData.password}
                   onChange={handleChange}
                   placeholder="Enter your password"
-                  className="w-full h-10 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] pl-10 pr-10 text-sm text-[#113819] placeholder:text-[#9CA3AF] focus:outline-none focus:bg-white focus:border-[#4CBB17] focus:ring-2 focus:ring-[#4CBB17]/15 transition-all"
+                  className="w-full h-10 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] pl-10 pr-10 text-sm text-[#0F172A] placeholder:text-[#9CA3AF] focus:outline-none focus:bg-white focus:border-[#047857] focus:ring-2 focus:ring-[#047857]/15 transition-all"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute right-2.5 p-1 text-[#9CA3AF] hover:text-[#113819] cursor-pointer"
+                  className="absolute right-2.5 p-1 text-[#9CA3AF] hover:text-[#0F172A] cursor-pointer"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -270,19 +270,19 @@ export default function LoginPage() {
             </div>
 
             <div className="flex items-center justify-between pt-0.5">
-              <label className="inline-flex items-center gap-2 text-xs text-[#6B7280] cursor-pointer select-none">
+              <label className="inline-flex items-center gap-2 text-xs text-[#475569] cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={rememberMe}
                   onChange={(e) => setRememberMe(e.target.checked)}
-                  className="h-4 w-4 rounded accent-[#4CBB17] cursor-pointer"
+                  className="h-4 w-4 rounded accent-[#047857] cursor-pointer"
                 />
                 <span>Remember email</span>
               </label>
 
               <Link
                 to="/accept-invite"
-                className="text-[11px] font-bold text-[#4CBB17] hover:underline"
+                className="text-[11px] font-bold text-[#047857] hover:underline"
               >
                 Accept Invite
               </Link>
@@ -291,7 +291,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={submitting || googleSubmitting}
-              className="w-full h-11 rounded-xl bg-gradient-to-r from-[#4CBB17] to-[#4CBB17] hover:brightness-95 text-[#113819] text-sm font-bold inline-flex items-center justify-center gap-2 shadow-md shadow-[#4CBB17]/25 transition-all cursor-pointer disabled:opacity-60"
+              className="w-full h-11 rounded-xl bg-gradient-to-r from-[#047857] to-[#047857] hover:brightness-95 text-white text-sm font-bold inline-flex items-center justify-center gap-2 shadow-md shadow-[#047857]/25 transition-all cursor-pointer disabled:opacity-60"
             >
               {submitting ? (
                 <>
@@ -308,27 +308,27 @@ export default function LoginPage() {
           </form>
 
           <div className="my-4 flex items-center gap-3 text-[11px] font-semibold text-[#9CA3AF] uppercase tracking-wider">
-            <span className="h-px flex-1 bg-[#E5E7EB]" />
+            <span className="h-px flex-1 bg-[#E2E8F0]" />
             <span>or</span>
-            <span className="h-px flex-1 bg-[#E5E7EB]" />
+            <span className="h-px flex-1 bg-[#E2E8F0]" />
           </div>
 
           <button
             type="button"
             disabled={submitting || googleSubmitting}
             onClick={handleGoogleSignIn}
-            className="w-full h-11 rounded-xl bg-white hover:bg-[#FAFAFC] border border-[#E5E7EB] hover:border-[#4CBB17]/45 text-[#113819] text-sm font-bold inline-flex items-center justify-center gap-2.5 shadow-sm transition-all cursor-pointer disabled:opacity-60"
+            className="w-full h-11 rounded-xl bg-white hover:bg-[#FAFAFC] border border-[#E2E8F0] hover:border-[#047857]/45 text-[#0F172A] text-sm font-bold inline-flex items-center justify-center gap-2.5 shadow-sm transition-all cursor-pointer disabled:opacity-60"
           >
             <GoogleIcon size={18} />
             <span>{googleSubmitting ? 'Connecting to Google...' : 'Continue with Google'}</span>
           </button>
 
-          <div className="mt-6 rounded-xl bg-[#F4FCF5] border border-[#E5E7EB] p-3.5 text-center">
-            <p className="text-xs text-[#6B7280]">
+          <div className="mt-6 rounded-xl bg-[#F1F5F9] border border-[#E2E8F0] p-3.5 text-center">
+            <p className="text-xs text-[#475569]">
               Working at the billing counter?{' '}
               <a
                 href={`${(import.meta.env.VITE_CUSTOMER_PORTAL_URL || 'http://localhost:5173').replace(/\/+$/, '')}/login`}
-                className="font-bold text-[#4CBB17] hover:text-[#4CBB17] hover:underline"
+                className="font-bold text-[#047857] hover:text-[#047857] hover:underline"
               >
                 Open Counter Portal
               </a>

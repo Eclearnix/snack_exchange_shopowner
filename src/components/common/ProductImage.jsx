@@ -17,9 +17,9 @@ export default function ProductImage({ src, alt, category = '', className = 'h-1
   if (!displaySrc || (failed && fallbackFailed)) {
     return (
       <div
-        className={`${className} rounded-xl bg-[#EAFCE2] border border-[#4CBB17]/20 flex items-center justify-center shrink-0`}
+        className={`${className} rounded-xl bg-[#ECFDF5] border border-[#047857]/20 flex items-center justify-center shrink-0`}
       >
-        <CupSoda className="h-5 w-5 text-[#4CBB17]" />
+        <CupSoda className="h-5 w-5 text-[#047857]" />
       </div>
     );
   }
@@ -32,7 +32,7 @@ export default function ProductImage({ src, alt, category = '', className = 'h-1
         if (!failed && resolvedSrc) setFailed(true);
         else setFallbackFailed(true);
       }}
-      className={`${className} rounded-xl object-cover border border-[#E5E7EB] bg-[#FAFAFC] shrink-0`}
+      className={`${className} rounded-xl object-cover border border-[#E2E8F0] bg-[#FAFAFC] shrink-0`}
     />
   );
 }

@@ -25,13 +25,13 @@ export default function RefreshButton({
       type="button"
       onClick={onClick}
       disabled={refreshing}
-      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#E5E7EB] hover:border-[#4CBB17]/45 text-xs font-semibold text-[#113819] transition-colors cursor-pointer disabled:opacity-65 whitespace-nowrap"
+      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#E2E8F0] hover:border-[#047857]/45 text-xs font-semibold text-[#0F172A] transition-colors cursor-pointer disabled:opacity-65 whitespace-nowrap"
     >
       {justSynced && !refreshing ? (
-        <Check className="h-3.5 w-3.5 text-[#4CBB17]" />
+        <Check className="h-3.5 w-3.5 text-[#047857]" />
       ) : (
         <RefreshCw
-          className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin text-[#4CBB17]' : ''}`}
+          className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin text-[#047857]' : ''}`}
         />
       )}
       <span>

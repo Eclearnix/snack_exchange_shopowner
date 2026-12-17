@@ -137,18 +137,18 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#113819]/45 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="w-full max-w-2xl rounded-2xl bg-white border border-[#E5E7EB] shadow-2xl overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E5E7EB] bg-[#FAFAFC]">
+    <div className="fixed inset-0 z-50 bg-[#0F172A]/45 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="w-full max-w-2xl rounded-2xl bg-white border border-[#E2E8F0] shadow-2xl overflow-hidden">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E2E8F0] bg-[#FAFAFC]">
           <div className="flex items-center gap-2.5">
-            <div className="h-8 w-8 rounded-lg bg-[#EAFCE2] text-[#4CBB17] flex items-center justify-center">
+            <div className="h-8 w-8 rounded-lg bg-[#ECFDF5] text-[#047857] flex items-center justify-center">
               <SlidersHorizontal className="h-4 w-4" />
             </div>
             <div>
-              <h2 className="text-base font-extrabold text-[#113819]">
+              <h2 className="text-base font-extrabold text-[#0F172A]">
                 Automatic Price Rules — {product.name}
               </h2>
-              <p className="text-xs text-[#6B7280]">
+              <p className="text-xs text-[#475569]">
                 Choose how prices move by themselves when customers buy fast or slow.
               </p>
             </div>
@@ -156,7 +156,7 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#6B7280] hover:text-[#113819] hover:bg-gray-100 cursor-pointer"
+            className="p-1.5 rounded-lg text-[#475569] hover:text-[#0F172A] hover:bg-gray-100 cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -165,12 +165,12 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
         <form onSubmit={handleSubmit} className="p-6 space-y-5 max-h-[82vh] overflow-y-auto">
           {/* 1. Price Limits & Steps */}
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#4CBB17] mb-2.5">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#047857] mb-2.5">
               1. Lowest, Highest &amp; Change Amount
             </h3>
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
               <div>
-                <label className="block text-[11px] font-semibold text-[#113819] mb-1">
+                <label className="block text-[11px] font-semibold text-[#0F172A] mb-1">
                   Starting Price (₹)
                 </label>
                 <input
@@ -181,11 +181,11 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
                   required
                   value={form.initialPrice}
                   onChange={(e) => handleField('initialPrice', e.target.value)}
-                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 py-2 text-xs font-mono focus:outline-none focus:border-[#4CBB17]"
+                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3 py-2 text-xs font-mono focus:outline-none focus:border-[#047857]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-[#113819] mb-1">
+                <label className="block text-[11px] font-semibold text-[#0F172A] mb-1">
                   Base Price (Fixed)
                 </label>
                 <input
@@ -193,11 +193,11 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
                   readOnly
                   value={FIXED_MIN_PRICE}
                   title="Base price is constant at ₹25"
-                  className="w-full rounded-xl bg-[#F3F4F6] border border-[#E5E7EB] px-3 py-2 text-xs font-mono font-bold text-[#6B7280] cursor-not-allowed"
+                  className="w-full rounded-xl bg-[#F3F4F6] border border-[#E2E8F0] px-3 py-2 text-xs font-mono font-bold text-[#475569] cursor-not-allowed"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-[#113819] mb-1">
+                <label className="block text-[11px] font-semibold text-[#0F172A] mb-1">
                   Max Price (Fixed)
                 </label>
                 <input
@@ -205,11 +205,11 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
                   readOnly
                   value={FIXED_MAX_PRICE}
                   title="Max price is constant at ₹35"
-                  className="w-full rounded-xl bg-[#F3F4F6] border border-[#E5E7EB] px-3 py-2 text-xs font-mono font-bold text-[#6B7280] cursor-not-allowed"
+                  className="w-full rounded-xl bg-[#F3F4F6] border border-[#E2E8F0] px-3 py-2 text-xs font-mono font-bold text-[#475569] cursor-not-allowed"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-[#4CBB17] mb-1">
+                <label className="block text-[11px] font-semibold text-[#047857] mb-1">
                   + Raise By (₹)
                 </label>
                 <input
@@ -219,7 +219,7 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
                   required
                   value={form.increaseAmount}
                   onChange={(e) => handleField('increaseAmount', e.target.value)}
-                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 py-2 text-xs font-mono focus:outline-none focus:border-[#4CBB17]"
+                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3 py-2 text-xs font-mono focus:outline-none focus:border-[#047857]"
                 />
               </div>
               <div>
@@ -233,7 +233,7 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
                   required
                   value={form.decreaseAmount}
                   onChange={(e) => handleField('decreaseAmount', e.target.value)}
-                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 py-2 text-xs font-mono focus:outline-none focus:border-[#4CBB17]"
+                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3 py-2 text-xs font-mono focus:outline-none focus:border-[#047857]"
                 />
               </div>
             </div>
@@ -241,12 +241,12 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
 
           {/* 2. Customer Buying Speed & Low Soda */}
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#4CBB17] mb-2.5">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#047857] mb-2.5">
               2. Buying Speed &amp; Low Soda Alerts
             </h3>
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
               <div>
-                <label className="block text-[11px] font-semibold text-[#113819] mb-1">
+                <label className="block text-[11px] font-semibold text-[#0F172A] mb-1">
                   Check Every (mins)
                 </label>
                 <input
@@ -255,11 +255,11 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
                   required
                   value={form.evaluationWindowMinutes}
                   onChange={(e) => handleField('evaluationWindowMinutes', e.target.value)}
-                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 py-2 text-xs font-mono focus:outline-none focus:border-[#4CBB17]"
+                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3 py-2 text-xs font-mono focus:outline-none focus:border-[#047857]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-[#113819] mb-1">
+                <label className="block text-[11px] font-semibold text-[#0F172A] mb-1">
                   Raise After Orders
                 </label>
                 <input
@@ -268,11 +268,11 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
                   required
                   value={form.salesThreshold}
                   onChange={(e) => handleField('salesThreshold', e.target.value)}
-                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 py-2 text-xs font-mono focus:outline-none focus:border-[#4CBB17]"
+                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3 py-2 text-xs font-mono focus:outline-none focus:border-[#047857]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-[#113819] mb-1">
+                <label className="block text-[11px] font-semibold text-[#0F172A] mb-1">
                   Slow Orders (count)
                 </label>
                 <input
@@ -281,11 +281,11 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
                   required
                   value={form.lowDemandThreshold}
                   onChange={(e) => handleField('lowDemandThreshold', e.target.value)}
-                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 py-2 text-xs font-mono focus:outline-none focus:border-[#4CBB17]"
+                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3 py-2 text-xs font-mono focus:outline-none focus:border-[#047857]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-[#113819] mb-1">
+                <label className="block text-[11px] font-semibold text-[#0F172A] mb-1">
                   Low Soda Alert (L)
                 </label>
                 <input
@@ -295,16 +295,16 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
                   required
                   value={form.lowStockThreshold}
                   onChange={(e) => handleField('lowStockThreshold', e.target.value)}
-                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 py-2 text-xs font-mono focus:outline-none focus:border-[#4CBB17]"
+                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3 py-2 text-xs font-mono focus:outline-none focus:border-[#047857]"
                 />
                 {Number.isInteger(litresToServings(form.lowStockThreshold, servingMl)) && (
-                  <p className="mt-1 text-[10px] text-[#6B7280]">
+                  <p className="mt-1 text-[10px] text-[#475569]">
                     {formatVolume(litresToServings(form.lowStockThreshold, servingMl), servingMl)}
                   </p>
                 )}
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-[#113819] mb-1">
+                <label className="block text-[11px] font-semibold text-[#0F172A] mb-1">
                   Wait Time (mins)
                 </label>
                 <input
@@ -313,15 +313,15 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
                   required
                   value={form.cooldownMinutes}
                   onChange={(e) => handleField('cooldownMinutes', e.target.value)}
-                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 py-2 text-xs font-mono focus:outline-none focus:border-[#4CBB17]"
+                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3 py-2 text-xs font-mono focus:outline-none focus:border-[#047857]"
                 />
               </div>
             </div>
           </div>
 
           {/* 3. Strict Order-Count Rule Summary */}
-          <div className="rounded-xl bg-[#F4FCF5] border border-[#4CBB17]/20 p-3.5">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#4CBB17]">
+          <div className="rounded-xl bg-[#F1F5F9] border border-[#047857]/20 p-3.5">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#047857]">
               3. Order-Count Surge Rule
             </h3>
             <p className="text-[11px] text-[#4B5563] mt-1 leading-relaxed">
@@ -335,44 +335,44 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
           </div>
 
           {/* 4. Trigger Manipulation Controls */}
-          <div className="rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] p-4 space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#4CBB17]">
+          <div className="rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] p-4 space-y-3">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#047857]">
               4. Quick Price Triggers
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-center">
-              <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#113819] cursor-pointer">
+              <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#0F172A] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={form.autoBreakOnMax}
                   onChange={(e) => handleField('autoBreakOnMax', e.target.checked)}
-                  className="h-4 w-4 rounded accent-[#4CBB17] cursor-pointer"
+                  className="h-4 w-4 rounded accent-[#047857] cursor-pointer"
                 />
                 <span>Auto Reset to ₹{FIXED_MIN_PRICE} Above ₹{FIXED_MAX_PRICE}</span>
               </label>
 
-              <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#113819] cursor-pointer">
+              <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#0F172A] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={form.autoPriceBreak}
                   onChange={(e) => handleField('autoPriceBreak', e.target.checked)}
-                  className="h-4 w-4 rounded accent-[#4CBB17] cursor-pointer"
+                  className="h-4 w-4 rounded accent-[#047857] cursor-pointer"
                 />
                 <span>Auto Lower When Quiet</span>
               </label>
 
-              <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#113819] cursor-pointer">
+              <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#0F172A] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={form.manualPriceBreak}
                   onChange={(e) => handleField('manualPriceBreak', e.target.checked)}
-                  className="h-4 w-4 rounded accent-[#4CBB17] cursor-pointer"
+                  className="h-4 w-4 rounded accent-[#047857] cursor-pointer"
                 />
                 <span>Allow Quick Price Set</span>
               </label>
 
               <div>
-                <label className="block text-[11px] font-semibold text-[#113819] mb-1">
+                <label className="block text-[11px] font-semibold text-[#0F172A] mb-1">
                   Saved Trigger Price (₹)
                 </label>
                 <input
@@ -383,17 +383,17 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
                   required
                   value={form.priceBreakTarget}
                   onChange={(e) => handleField('priceBreakTarget', e.target.value)}
-                  className="w-full rounded-xl bg-white border border-[#E5E7EB] px-3 py-2 text-xs font-mono focus:outline-none focus:border-[#4CBB17]"
+                  className="w-full rounded-xl bg-white border border-[#E2E8F0] px-3 py-2 text-xs font-mono focus:outline-none focus:border-[#047857]"
                 />
               </div>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t border-[#E5E7EB]">
+          <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t border-[#E2E8F0]">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-[#E5E7EB] text-xs font-semibold text-[#6B7280] hover:text-[#113819] cursor-pointer"
+              className="px-4 py-2 rounded-xl border border-[#E2E8F0] text-xs font-semibold text-[#475569] hover:text-[#0F172A] cursor-pointer"
             >
               Cancel
             </button>
@@ -401,14 +401,14 @@ export default function PricingRuleModal({ open, item, onClose, onSave }) {
               type="button"
               disabled={saving}
               onClick={() => submitRules({ applyToAll: true })}
-              className="px-4 py-2 rounded-xl bg-[#EAFCE2] border border-[#4CBB17]/30 hover:bg-[#4CBB17] text-[#4CBB17] hover:text-[#113819] text-xs font-bold transition-colors cursor-pointer disabled:opacity-60"
+              className="px-4 py-2 rounded-xl bg-[#ECFDF5] border border-[#047857]/30 hover:bg-[#047857] text-[#047857] hover:text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-60"
             >
               {saving ? 'Applying...' : 'Save & Apply to All Drinks'}
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#4CBB17] to-[#4CBB17] text-[#113819] text-xs font-bold shadow-sm hover:brightness-95 cursor-pointer disabled:opacity-60"
+              className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#047857] to-[#047857] text-white text-xs font-bold shadow-sm hover:brightness-95 cursor-pointer disabled:opacity-60"
             >
               {saving ? 'Saving Rules...' : 'Save This Drink'}
             </button>

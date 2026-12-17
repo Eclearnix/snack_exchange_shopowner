@@ -468,22 +468,22 @@ export default function SePosPage() {
 
       {/* Today's SE POS Summary Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
-        <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm">
-          <p className="text-[10px] font-bold uppercase text-[#6B7280]">Today&apos;s POS Bills</p>
-          <p className="text-xl font-extrabold text-[#113819] mt-1">{todaySummary.billCount}</p>
+        <div className="rounded-2xl bg-white border border-[#E2E8F0] p-4 shadow-sm">
+          <p className="text-[10px] font-bold uppercase text-[#475569]">Today&apos;s POS Bills</p>
+          <p className="text-xl font-extrabold text-[#0F172A] mt-1">{todaySummary.billCount}</p>
         </div>
-        <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm">
-          <p className="text-[10px] font-bold uppercase text-[#6B7280]">Today&apos;s POS Sales</p>
+        <div className="rounded-2xl bg-white border border-[#E2E8F0] p-4 shadow-sm">
+          <p className="text-[10px] font-bold uppercase text-[#475569]">Today&apos;s POS Sales</p>
           <p className="text-xl font-extrabold text-emerald-700 mt-1">
             {formatINR(todaySummary.revenue)}
           </p>
         </div>
-        <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm">
-          <p className="text-[10px] font-bold uppercase text-[#6B7280]">Items Billed Today</p>
-          <p className="text-xl font-extrabold text-[#4CBB17] mt-1">{todaySummary.itemsSold}</p>
+        <div className="rounded-2xl bg-white border border-[#E2E8F0] p-4 shadow-sm">
+          <p className="text-[10px] font-bold uppercase text-[#475569]">Items Billed Today</p>
+          <p className="text-xl font-extrabold text-[#047857] mt-1">{todaySummary.itemsSold}</p>
         </div>
-        <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm">
-          <p className="text-[10px] font-bold uppercase text-[#6B7280]">Ingredient Alerts</p>
+        <div className="rounded-2xl bg-white border border-[#E2E8F0] p-4 shadow-sm">
+          <p className="text-[10px] font-bold uppercase text-[#475569]">Ingredient Alerts</p>
           <p className="text-xl font-extrabold text-[#EF4444] mt-1">
             {alerts.totalAlertsCount || 0}
           </p>
@@ -492,11 +492,11 @@ export default function SePosPage() {
 
       {/* SE POS Mode Switcher: Billing vs Ingredients & Recipes */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex rounded-2xl bg-white border border-[#E5E7EB] p-1 shadow-sm">
+        <div className="inline-flex rounded-2xl bg-white border border-[#E2E8F0] p-1 shadow-sm">
           <button
             type="button"
             onClick={() => setPosTab('inventory')}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer bg-[#4CBB17] text-white"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer bg-[#047857] text-white"
           >
             <Layers className="h-3.5 w-3.5" />
             <span>Inventory ({ingredients.length})</span>
@@ -518,10 +518,10 @@ export default function SePosPage() {
           {isPrimaryOwner && (
             <form
               onSubmit={handleCreateIngredient}
-              className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end"
+              className="rounded-2xl bg-white border border-[#E2E8F0] p-5 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end"
             >
               <div>
-                <label className="block text-[11px] font-bold text-[#113819] mb-1">
+                <label className="block text-[11px] font-bold text-[#0F172A] mb-1">
                   Ingredient Name
                 </label>
                 <input
@@ -530,15 +530,15 @@ export default function SePosPage() {
                   value={newIngForm.name}
                   onChange={(e) => setNewIngForm((p) => ({ ...p, name: e.target.value }))}
                   placeholder="e.g. Chicken, Diced Cheese"
-                  className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 text-xs text-[#113819]"
+                  className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3 text-xs text-[#0F172A]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-[#113819] mb-1">Unit</label>
+                <label className="block text-[11px] font-bold text-[#0F172A] mb-1">Unit</label>
                 <select
                   value={newIngForm.unit}
                   onChange={(e) => setNewIngForm((p) => ({ ...p, unit: e.target.value }))}
-                  className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 text-xs text-[#113819]"
+                  className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3 text-xs text-[#0F172A]"
                 >
                   {UNITS.map((u) => (
                     <option key={u} value={u}>
@@ -548,7 +548,7 @@ export default function SePosPage() {
                 </select>
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-[#113819] mb-1">
+                <label className="block text-[11px] font-bold text-[#0F172A] mb-1">
                   Starting Stock
                 </label>
                 <input
@@ -559,11 +559,11 @@ export default function SePosPage() {
                   value={newIngForm.currentStock}
                   onChange={(e) => setNewIngForm((p) => ({ ...p, currentStock: e.target.value }))}
                   placeholder="e.g. 2000"
-                  className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 text-xs font-mono"
+                  className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3 text-xs font-mono"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-[#113819] mb-1">
+                <label className="block text-[11px] font-bold text-[#0F172A] mb-1">
                   Low Alert Threshold
                 </label>
                 <input
@@ -575,13 +575,13 @@ export default function SePosPage() {
                     setNewIngForm((p) => ({ ...p, lowStockThreshold: e.target.value }))
                   }
                   placeholder="e.g. 300"
-                  className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 text-xs font-mono"
+                  className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3 text-xs font-mono"
                 />
               </div>
               <button
                 type="submit"
                 disabled={Boolean(busyAction)}
-                className="h-9 px-4 rounded-xl bg-[#4CBB17] hover:bg-[#4CBB17] text-[#113819] text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="h-9 px-4 rounded-xl bg-[#047857] hover:bg-[#047857] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Add Ingredient</span>
@@ -590,11 +590,11 @@ export default function SePosPage() {
           )}
 
           {/* Product Recipes */}
-          <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#E5E7EB] pb-3">
+          <div className="rounded-2xl bg-white border border-[#E2E8F0] p-5 shadow-sm space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#E2E8F0] pb-3">
               <div className="flex items-center gap-2">
-                <ChefHat className="h-4 w-4 text-[#4CBB17]" />
-                <h2 className="text-base font-bold text-[#113819]">
+                <ChefHat className="h-4 w-4 text-[#047857]" />
+                <h2 className="text-base font-bold text-[#0F172A]">
                   Product Recipes (Component Deduction per Unit Ordered)
                 </h2>
               </div>
@@ -605,7 +605,7 @@ export default function SePosPage() {
                   value={recipeSearch}
                   onChange={(e) => setRecipeSearch(e.target.value)}
                   placeholder="Search product for recipe..."
-                  className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#4CBB17] focus:outline-none pl-8 pr-3 text-xs text-[#113819]"
+                  className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] focus:border-[#047857] focus:outline-none pl-8 pr-3 text-xs text-[#0F172A]"
                 />
               </div>
             </div>
@@ -616,8 +616,8 @@ export default function SePosPage() {
                 onClick={() => setRecipeCategory('All')}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
                   recipeCategory === 'All'
-                    ? 'bg-[#4CBB17] text-white border-[#4CBB17]'
-                    : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB]'
+                    ? 'bg-[#047857] text-white border-[#047857]'
+                    : 'bg-[#FAFAFC] text-[#0F172A] border-[#E2E8F0]'
                 }`}
               >
                 All ({recipeProducts.length})
@@ -629,8 +629,8 @@ export default function SePosPage() {
                   onClick={() => setRecipeCategory(cat.name)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
                     recipeCategory === cat.name
-                      ? 'bg-[#4CBB17] text-white border-[#4CBB17]'
-                      : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB]'
+                      ? 'bg-[#047857] text-white border-[#047857]'
+                      : 'bg-[#FAFAFC] text-[#0F172A] border-[#E2E8F0]'
                   }`}
                 >
                   {cat.parentCategory ? `↳ ${cat.name}` : cat.name}
@@ -646,7 +646,7 @@ export default function SePosPage() {
                 <button
                   type="button"
                   onClick={() => setPosTab('inventory')}
-                  className="px-3 py-1 rounded-lg bg-[#4CBB17] text-white text-xs font-bold cursor-pointer"
+                  className="px-3 py-1 rounded-lg bg-[#047857] text-white text-xs font-bold cursor-pointer"
                 >
                   Go to Inventory
                 </button>
@@ -670,28 +670,28 @@ export default function SePosPage() {
                 .map((rp) => (
                 <div
                   key={rp.productId}
-                  className="rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] p-4 flex flex-col justify-between gap-3"
+                  className="rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] p-4 flex flex-col justify-between gap-3"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="text-sm font-extrabold text-[#113819]">{rp.name}</p>
-                        <p className="text-[11px] text-[#6B7280]">{rp.category}</p>
+                        <p className="text-sm font-extrabold text-[#0F172A]">{rp.name}</p>
+                        <p className="text-[11px] text-[#475569]">{rp.category}</p>
                       </div>
                       {rp.hasRecipe && (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-white text-[#113819] border-[#E5E7EB]">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-white text-[#0F172A] border-[#E2E8F0]">
                           Makeable: {rp.maxMakeableUnits}
                         </span>
                       )}
                     </div>
                     <div className="mt-2.5 space-y-1 text-xs">
                       {!rp.recipe?.ingredients?.length ? (
-                        <p className="text-[11px] text-[#6B7280]">No recipe configured yet.</p>
+                        <p className="text-[11px] text-[#475569]">No recipe configured yet.</p>
                       ) : (
                         rp.recipe.ingredients.map((line) => (
                           <div key={line.ingredientId} className="flex justify-between">
                             <span>{line.ingredientName}</span>
-                            <span className="font-mono font-bold text-[#4CBB17]">
+                            <span className="font-mono font-bold text-[#047857]">
                               {line.quantityPerUnit} {line.unit}
                             </span>
                           </div>
@@ -709,7 +709,7 @@ export default function SePosPage() {
                           : 'Set recipe from inventory ingredients'
                       }
                       onClick={() => openRecipeEditor(rp)}
-                      className="h-8 rounded-lg bg-[#113819] hover:bg-[#4CBB17] text-white text-xs font-bold cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                      className="h-8 rounded-lg bg-[#0F172A] hover:bg-[#047857] text-white text-xs font-bold cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                     >
                       {rp.hasRecipe ? 'Edit Recipe' : '+ Set Recipe'}
                     </button>
@@ -723,17 +723,17 @@ export default function SePosPage() {
         <div className="space-y-6">
 
           {/* Raw Ingredients Stockroom */}
-          <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm overflow-x-auto">
-            <div className="flex items-center gap-2 border-b border-[#E5E7EB] pb-3 mb-3">
-              <Layers className="h-4 w-4 text-[#4CBB17]" />
-              <h2 className="text-base font-bold text-[#113819]">Raw Ingredients Stockroom</h2>
+          <div className="rounded-2xl bg-white border border-[#E2E8F0] p-5 shadow-sm overflow-x-auto">
+            <div className="flex items-center gap-2 border-b border-[#E2E8F0] pb-3 mb-3">
+              <Layers className="h-4 w-4 text-[#047857]" />
+              <h2 className="text-base font-bold text-[#0F172A]">Raw Ingredients Stockroom</h2>
             </div>
             {ingredients.length === 0 ? (
-              <p className="py-6 text-center text-xs text-[#6B7280]">No ingredients added yet.</p>
+              <p className="py-6 text-center text-xs text-[#475569]">No ingredients added yet.</p>
             ) : (
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-[#E5E7EB] text-[10px] font-bold uppercase text-[#6B7280]">
+                  <tr className="border-b border-[#E2E8F0] text-[10px] font-bold uppercase text-[#475569]">
                     <th className="py-2 pr-3">Ingredient</th>
                     <th className="py-2 px-3">Available</th>
                     <th className="py-2 px-3">Status</th>
@@ -741,10 +741,10 @@ export default function SePosPage() {
                     {isPrimaryOwner && <th className="py-2 pl-3 text-right">Remove</th>}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E5E7EB]/70">
+                <tbody className="divide-y divide-[#E2E8F0]/70">
                   {ingredients.map((ing) => (
                     <tr key={ing._id}>
-                      <td className="py-2.5 pr-3 font-bold text-[#113819]">{ing.name}</td>
+                      <td className="py-2.5 pr-3 font-bold text-[#0F172A]">{ing.name}</td>
                       <td className="py-2.5 px-3 font-mono font-bold">
                         {ing.currentStock} {ing.unit}
                       </td>
@@ -768,7 +768,7 @@ export default function SePosPage() {
                                 setRestockInputs((p) => ({ ...p, [ing._id]: e.target.value }))
                               }
                               placeholder={`+ ${ing.unit}`}
-                              className="w-24 h-8 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2 font-mono text-xs"
+                              className="w-24 h-8 rounded-lg bg-[#FAFAFC] border border-[#E2E8F0] px-2 font-mono text-xs"
                             />
                             <button
                               type="button"
@@ -803,7 +803,7 @@ export default function SePosPage() {
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
           {/* Catalog Browser */}
           <div className="xl:col-span-2 space-y-4">
-            <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm space-y-3">
+            <div className="rounded-2xl bg-white border border-[#E2E8F0] p-4 shadow-sm space-y-3">
               <div className="relative">
                 <Search className="h-4 w-4 text-[#9CA3AF] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
@@ -811,7 +811,7 @@ export default function SePosPage() {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search item name, SKU, or category..."
-                  className="w-full h-10 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] pl-10 pr-3 text-xs text-[#113819] focus:outline-none focus:border-[#4CBB17] focus:bg-white"
+                  className="w-full h-10 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] pl-10 pr-3 text-xs text-[#0F172A] focus:outline-none focus:border-[#047857] focus:bg-white"
                 />
               </div>
 
@@ -820,8 +820,8 @@ export default function SePosPage() {
                   type="button"
                   onClick={() => setSelectedCategory('All')}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${selectedCategory === 'All'
-                      ? 'bg-[#4CBB17] text-[#113819] border-[#4CBB17]'
-                      : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB]'
+                      ? 'bg-[#047857] text-white border-[#047857]'
+                      : 'bg-[#FAFAFC] text-[#0F172A] border-[#E2E8F0]'
                     }`}
                 >
                   All ({products.length})
@@ -832,8 +832,8 @@ export default function SePosPage() {
                     type="button"
                     onClick={() => setSelectedCategory(cat.name)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${selectedCategory === cat.name
-                        ? 'bg-[#4CBB17] text-[#113819] border-[#4CBB17]'
-                        : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB]'
+                        ? 'bg-[#047857] text-white border-[#047857]'
+                        : 'bg-[#FAFAFC] text-[#0F172A] border-[#E2E8F0]'
                       }`}
                   >
                     {cat.parentCategory ? `↳ ${cat.name}` : cat.name}
@@ -843,9 +843,9 @@ export default function SePosPage() {
             </div>
 
             {loading ? (
-              <div className="h-64 rounded-2xl bg-white border border-[#E5E7EB] animate-pulse" />
+              <div className="h-64 rounded-2xl bg-white border border-[#E2E8F0] animate-pulse" />
             ) : filteredProducts.length === 0 ? (
-              <div className="rounded-2xl bg-white border border-[#E5E7EB] p-10 text-center text-xs text-[#6B7280]">
+              <div className="rounded-2xl bg-white border border-[#E2E8F0] p-10 text-center text-xs text-[#475569]">
                 No items in <strong>{selectedCategory}</strong> yet. Add items in Products.
               </div>
             ) : (
@@ -862,12 +862,12 @@ export default function SePosPage() {
                     <div
                       key={product._id}
                       className={`rounded-2xl bg-white border p-2.5 shadow-sm flex items-center gap-3 transition-all ${qtyInCart > 0
-                          ? 'border-[#4CBB17] ring-1 ring-[#4CBB17]/20'
-                          : 'border-[#E5E7EB] hover:border-[#4CBB17]/50'
+                          ? 'border-[#047857] ring-1 ring-[#047857]/20'
+                          : 'border-[#E2E8F0] hover:border-[#047857]/50'
                         }`}
                     >
                       {/* Left: Product Image */}
-                      <div className="h-20 w-20 rounded-xl overflow-hidden bg-[#FAFAFC] border border-[#E5E7EB] shrink-0">
+                      <div className="h-20 w-20 rounded-xl overflow-hidden bg-[#FAFAFC] border border-[#E2E8F0] shrink-0">
                         <ProductImage
                           src={product.image}
                           alt={product.name}
@@ -878,30 +878,30 @@ export default function SePosPage() {
                       {/* Right: Name, Cost & Stock, + / - Stepper */}
                       <div className="flex-1 min-w-0 flex flex-col justify-between gap-1.5">
                         <div>
-                          <h3 className="text-xs font-extrabold text-[#113819] leading-snug line-clamp-2">
+                          <h3 className="text-xs font-extrabold text-[#0F172A] leading-snug line-clamp-2">
                             {product.name}
                           </h3>
                           <div className="flex items-center justify-between gap-1.5 mt-0.5">
-                            <span className="text-sm font-mono font-extrabold text-[#4CBB17]">
+                            <span className="text-sm font-mono font-extrabold text-[#047857]">
                               {formatINR(product.currentPrice)}
                             </span>
-                            <span className="text-[10px] font-mono text-[#6B7280] truncate">
+                            <span className="text-[10px] font-mono text-[#475569] truncate">
                               {isSoda ? `Avail: ${avail}` : `${avail} pcs`}
                             </span>
                           </div>
                         </div>
 
                         <div className="flex items-center justify-between gap-1.5">
-                          <div className="inline-flex items-center rounded-lg border border-[#E5E7EB] bg-[#FAFAFC]">
+                          <div className="inline-flex items-center rounded-lg border border-[#E2E8F0] bg-[#FAFAFC]">
                             <button
                               type="button"
                               disabled={!isPrimaryOwner || qtyInCart <= 0}
                               onClick={() => updateCartQty(product._id, -1)}
-                              className="p-1 text-[#6B7280] hover:text-[#113819] disabled:opacity-40 cursor-pointer"
+                              className="p-1 text-[#475569] hover:text-[#0F172A] disabled:opacity-40 cursor-pointer"
                             >
                               <Minus className="h-3 w-3" />
                             </button>
-                            <span className="px-2 text-xs font-mono font-extrabold text-[#113819] min-w-[1.4rem] text-center">
+                            <span className="px-2 text-xs font-mono font-extrabold text-[#0F172A] min-w-[1.4rem] text-center">
                               {qtyInCart}
                             </span>
                             <button
@@ -912,7 +912,7 @@ export default function SePosPage() {
                                 (isSoda && qtyInCart >= avail)
                               }
                               onClick={() => addToCart(product)}
-                              className="p-1 text-[#4CBB17] hover:text-[#4CBB17] disabled:opacity-40 cursor-pointer"
+                              className="p-1 text-[#047857] hover:text-[#047857] disabled:opacity-40 cursor-pointer"
                             >
                               <Plus className="h-3 w-3" />
                             </button>
@@ -940,12 +940,12 @@ export default function SePosPage() {
           <div className="space-y-6">
             <form
               onSubmit={handleCheckout}
-              className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm space-y-4"
+              className="rounded-2xl bg-white border border-[#E2E8F0] p-5 shadow-sm space-y-4"
             >
-              <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-3">
+              <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
                 <div className="flex items-center gap-2">
-                  <ShoppingBag className="h-4 w-4 text-[#4CBB17]" />
-                  <h2 className="text-base font-bold text-[#113819]">Current SE POS Bill</h2>
+                  <ShoppingBag className="h-4 w-4 text-[#047857]" />
+                  <h2 className="text-base font-bold text-[#0F172A]">Current SE POS Bill</h2>
                 </div>
                 {cart.length > 0 && (
                   <button
@@ -964,19 +964,19 @@ export default function SePosPage() {
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
                   placeholder="Customer Name"
-                  className="h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 text-xs text-[#113819]"
+                  className="h-9 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3 text-xs text-[#0F172A]"
                 />
                 <input
                   type="text"
                   value={customerPhone}
                   onChange={(e) => setCustomerPhone(e.target.value)}
                   placeholder="Phone (Optional)"
-                  className="h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 text-xs text-[#113819]"
+                  className="h-9 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3 text-xs text-[#0F172A]"
                 />
               </div>
 
               {cart.length === 0 ? (
-                <div className="rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] p-6 text-center text-xs text-[#6B7280]">
+                <div className="rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] p-6 text-center text-xs text-[#475569]">
                   Click any item on the left to add it to this bill.
                 </div>
               ) : (
@@ -984,13 +984,13 @@ export default function SePosPage() {
                   {cart.map(({ product, quantity }) => (
                     <div
                       key={product._id}
-                      className="rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] p-2.5 flex items-center justify-between gap-2 text-xs"
+                      className="rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] p-2.5 flex items-center justify-between gap-2 text-xs"
                     >
                       <div className="min-w-0">
-                        <p className="font-bold text-[#113819] truncate">{product.name}</p>
-                        <p className="text-[11px] text-[#6B7280]">
+                        <p className="font-bold text-[#0F172A] truncate">{product.name}</p>
+                        <p className="text-[11px] text-[#475569]">
                           {formatINR(product.currentPrice)} × {quantity} ={' '}
-                          <strong className="text-[#113819]">
+                          <strong className="text-[#0F172A]">
                             {formatINR(product.currentPrice * quantity)}
                           </strong>
                         </p>
@@ -999,7 +999,7 @@ export default function SePosPage() {
                         <button
                           type="button"
                           onClick={() => updateCartQty(product._id, -1)}
-                          className="h-7 w-7 rounded-lg bg-white border border-[#E5E7EB] flex items-center justify-center cursor-pointer"
+                          className="h-7 w-7 rounded-lg bg-white border border-[#E2E8F0] flex items-center justify-center cursor-pointer"
                         >
                           <Minus className="h-3 w-3" />
                         </button>
@@ -1007,7 +1007,7 @@ export default function SePosPage() {
                         <button
                           type="button"
                           onClick={() => updateCartQty(product._id, 1)}
-                          className="h-7 w-7 rounded-lg bg-white border border-[#E5E7EB] flex items-center justify-center cursor-pointer"
+                          className="h-7 w-7 rounded-lg bg-white border border-[#E2E8F0] flex items-center justify-center cursor-pointer"
                         >
                           <Plus className="h-3 w-3" />
                         </button>
@@ -1017,27 +1017,27 @@ export default function SePosPage() {
                 </div>
               )}
 
-              <div className="space-y-2 pt-2 border-t border-[#E5E7EB]">
+              <div className="space-y-2 pt-2 border-t border-[#E2E8F0]">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-[#6B7280]">Subtotal</span>
-                  <span className="font-mono font-bold text-[#113819]">{formatINR(subtotal)}</span>
+                  <span className="text-[#475569]">Subtotal</span>
+                  <span className="font-mono font-bold text-[#0F172A]">{formatINR(subtotal)}</span>
                 </div>
 
                 <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="text-[#6B7280]">Discount (₹)</span>
+                  <span className="text-[#475569]">Discount (₹)</span>
                   <input
                     type="number"
                     min="0"
                     step="any"
                     value={discountAmount}
                     onChange={(e) => setDiscountAmount(e.target.value)}
-                    className="w-24 h-8 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2 text-right font-mono text-xs"
+                    className="w-24 h-8 rounded-lg bg-[#FAFAFC] border border-[#E2E8F0] px-2 text-right font-mono text-xs"
                   />
                 </div>
 
-                <div className="flex items-center justify-between text-base font-extrabold text-[#113819] pt-1">
+                <div className="flex items-center justify-between text-base font-extrabold text-[#0F172A] pt-1">
                   <span>Total</span>
-                  <span className="font-mono text-[#4CBB17]">{formatINR(grandTotal)}</span>
+                  <span className="font-mono text-[#047857]">{formatINR(grandTotal)}</span>
                 </div>
               </div>
 
@@ -1051,8 +1051,8 @@ export default function SePosPage() {
                     type="button"
                     onClick={() => setFulfillmentMode(m.key)}
                     className={`h-8 rounded-xl border text-xs font-bold cursor-pointer ${fulfillmentMode === m.key
-                        ? 'bg-[#4CBB17] text-[#113819] border-[#4CBB17]'
-                        : 'bg-[#FAFAFC] text-[#6B7280] border-[#E5E7EB]'
+                        ? 'bg-[#047857] text-white border-[#047857]'
+                        : 'bg-[#FAFAFC] text-[#475569] border-[#E2E8F0]'
                       }`}
                   >
                     {m.label}
@@ -1069,8 +1069,8 @@ export default function SePosPage() {
                       type="button"
                       onClick={() => setPaymentMethod(opt.key)}
                       className={`h-9 rounded-xl border text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer ${paymentMethod === opt.key
-                          ? 'bg-[#EAFCE2] text-[#4CBB17] border-[#4CBB17]'
-                          : 'bg-[#FAFAFC] text-[#6B7280] border-[#E5E7EB]'
+                          ? 'bg-[#ECFDF5] text-[#047857] border-[#047857]'
+                          : 'bg-[#FAFAFC] text-[#475569] border-[#E2E8F0]'
                         }`}
                     >
                       <Icon className="h-3.5 w-3.5" />
@@ -1085,13 +1085,13 @@ export default function SePosPage() {
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Bill note (Optional)"
-                className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 text-xs"
+                className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3 text-xs"
               />
 
               <button
                 type="submit"
                 disabled={!isPrimaryOwner || cart.length === 0 || Boolean(busyAction)}
-                className="w-full h-11 rounded-xl bg-[#4CBB17] hover:bg-[#4CBB17] text-[#113819] text-sm font-extrabold shadow-sm cursor-pointer disabled:opacity-50 inline-flex items-center justify-center gap-2"
+                className="w-full h-11 rounded-xl bg-[#047857] hover:bg-[#047857] text-white text-sm font-extrabold shadow-sm cursor-pointer disabled:opacity-50 inline-flex items-center justify-center gap-2"
               >
                 <CheckCircle2 className="h-4 w-4" />
                 <span>
@@ -1103,29 +1103,29 @@ export default function SePosPage() {
             </form>
 
             {/* Recent SE POS Bills */}
-            <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm space-y-3">
-              <div className="flex items-center gap-2 border-b border-[#E5E7EB] pb-2.5">
-                <Receipt className="h-4 w-4 text-[#4CBB17]" />
-                <h2 className="text-sm font-bold text-[#113819]">Recent SE POS Bills</h2>
+            <div className="rounded-2xl bg-white border border-[#E2E8F0] p-5 shadow-sm space-y-3">
+              <div className="flex items-center gap-2 border-b border-[#E2E8F0] pb-2.5">
+                <Receipt className="h-4 w-4 text-[#047857]" />
+                <h2 className="text-sm font-bold text-[#0F172A]">Recent SE POS Bills</h2>
               </div>
 
               {recentBills.length === 0 ? (
-                <p className="text-xs text-[#6B7280] py-4 text-center">No SE POS bills yet.</p>
+                <p className="text-xs text-[#475569] py-4 text-center">No SE POS bills yet.</p>
               ) : (
                 <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
                   {recentBills.map((bill) => (
                     <div
                       key={bill._id}
-                      className="rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] p-3 flex items-center justify-between gap-2 text-xs"
+                      className="rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] p-3 flex items-center justify-between gap-2 text-xs"
                     >
                       <div className="min-w-0">
-                        <p className="font-mono font-bold text-[#113819] truncate">
+                        <p className="font-mono font-bold text-[#0F172A] truncate">
                           {bill.billNumber}{' '}
-                          <span className="ml-1 px-1.5 py-0.5 rounded bg-[#EAFCE2] text-[#4CBB17] text-[10px] font-sans uppercase">
+                          <span className="ml-1 px-1.5 py-0.5 rounded bg-[#ECFDF5] text-[#047857] text-[10px] font-sans uppercase">
                             {bill.orderSource === 'counter' ? 'Counter' : 'SE POS'}
                           </span>
                         </p>
-                        <p className="text-[11px] text-[#6B7280]">
+                        <p className="text-[11px] text-[#475569]">
                           {bill.customerName || 'Walk-in'} •{' '}
                           {bill.fulfillmentMode === 'online_delivery' ? 'Online Delivery' : 'Walk-in'} •{' '}
                           {bill.paymentMethod === 'upi'
@@ -1140,7 +1140,7 @@ export default function SePosPage() {
                         <span
                           className={`font-mono font-bold ${bill.orderStatus === 'cancelled'
                               ? 'line-through text-[#9CA3AF]'
-                              : 'text-[#113819]'
+                              : 'text-[#0F172A]'
                             }`}
                         >
                           {formatINR(bill.totalAmount)}
@@ -1149,7 +1149,7 @@ export default function SePosPage() {
                           type="button"
                           onClick={() => setReceiptBill(bill)}
                           title="View Receipt"
-                          className="p-1.5 rounded-lg bg-white border border-[#E5E7EB] text-[#113819] cursor-pointer"
+                          className="p-1.5 rounded-lg bg-white border border-[#E2E8F0] text-[#0F172A] cursor-pointer"
                         >
                           <Printer className="h-3.5 w-3.5" />
                         </button>
@@ -1176,21 +1176,21 @@ export default function SePosPage() {
 
       {/* Recipe Builder Modal */}
       {recipeModal && (
-        <div className="fixed inset-0 z-50 bg-[#113819]/45 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-2xl rounded-2xl bg-white border border-[#E5E7EB] shadow-2xl overflow-hidden">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-[#E5E7EB] bg-[#FAFAFC]">
+        <div className="fixed inset-0 z-50 bg-[#0F172A]/45 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-2xl rounded-2xl bg-white border border-[#E2E8F0] shadow-2xl overflow-hidden">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-[#E2E8F0] bg-[#FAFAFC]">
               <div>
-                <h2 className="text-base font-extrabold text-[#113819]">
+                <h2 className="text-base font-extrabold text-[#0F172A]">
                   Recipe Ingredients — {recipeModal.product.name}
                 </h2>
-                <p className="text-xs text-[#6B7280]">
+                <p className="text-xs text-[#475569]">
                   Set exact ingredient quantities consumed per 1 unit ordered.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setRecipeModal(null)}
-                className="p-1.5 rounded-lg text-[#6B7280] cursor-pointer"
+                className="p-1.5 rounded-lg text-[#475569] cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1205,7 +1205,7 @@ export default function SePosPage() {
                   return (
                     <div
                       key={idx}
-                      className="grid grid-cols-12 gap-2 items-center bg-[#FAFAFC] border border-[#E5E7EB] rounded-xl p-2.5"
+                      className="grid grid-cols-12 gap-2 items-center bg-[#FAFAFC] border border-[#E2E8F0] rounded-xl p-2.5"
                     >
                       <select
                         required
@@ -1224,7 +1224,7 @@ export default function SePosPage() {
                             return { ...prev, lines: nextLines };
                           });
                         }}
-                        className="col-span-5 h-9 rounded-lg bg-white border border-[#E5E7EB] px-2.5 text-xs font-semibold"
+                        className="col-span-5 h-9 rounded-lg bg-white border border-[#E2E8F0] px-2.5 text-xs font-semibold"
                       >
                         <option value="">-- Select Ingredient --</option>
                         {ingredients.map((ing) => (
@@ -1249,7 +1249,7 @@ export default function SePosPage() {
                           });
                         }}
                         placeholder="Qty e.g. 150"
-                        className="col-span-3 h-9 rounded-lg bg-white border border-[#E5E7EB] px-2.5 text-xs font-mono"
+                        className="col-span-3 h-9 rounded-lg bg-white border border-[#E2E8F0] px-2.5 text-xs font-mono"
                       />
                       <select
                         value={line.unit}
@@ -1262,7 +1262,7 @@ export default function SePosPage() {
                             return { ...prev, lines: nextLines };
                           });
                         }}
-                        className="col-span-3 h-9 rounded-lg bg-white border border-[#E5E7EB] px-2 text-xs"
+                        className="col-span-3 h-9 rounded-lg bg-white border border-[#E2E8F0] px-2 text-xs"
                       >
                         {allowedUnits.map((u) => (
                           <option key={u} value={u}>
@@ -1307,21 +1307,21 @@ export default function SePosPage() {
                         : null
                     )
                   }
-                  className="px-3 py-1.5 rounded-xl bg-[#EAFCE2] text-[#4CBB17] text-xs font-bold cursor-pointer disabled:opacity-50"
+                  className="px-3 py-1.5 rounded-xl bg-[#ECFDF5] text-[#047857] text-xs font-bold cursor-pointer disabled:opacity-50"
                 >
                   + Add Ingredient Row
                 </button>
                 <button
                   type="button"
                   onClick={() => setInlineIngForm((p) => ({ ...p, open: !p.open }))}
-                  className="px-3 py-1.5 rounded-xl bg-white border border-[#E5E7EB] text-[#113819] text-xs font-bold cursor-pointer"
+                  className="px-3 py-1.5 rounded-xl bg-white border border-[#E2E8F0] text-[#0F172A] text-xs font-bold cursor-pointer"
                 >
                   {inlineIngForm.open ? 'Hide Quick Add' : '+ Quick New Ingredient'}
                 </button>
               </div>
 
               {inlineIngForm.open && (
-                <div className="rounded-xl bg-[#F4FCF5] border border-[#4CBB17]/25 p-3 grid grid-cols-2 sm:grid-cols-5 gap-2 items-end">
+                <div className="rounded-xl bg-[#F1F5F9] border border-[#047857]/25 p-3 grid grid-cols-2 sm:grid-cols-5 gap-2 items-end">
                   <div className="col-span-2">
                     <label className="block text-[10px] font-bold mb-1">Ingredient Name</label>
                     <input
@@ -1329,7 +1329,7 @@ export default function SePosPage() {
                       value={inlineIngForm.name}
                       onChange={(e) => setInlineIngForm((p) => ({ ...p, name: e.target.value }))}
                       placeholder="e.g. Chicken"
-                      className="w-full h-8 rounded-lg bg-white border border-[#E5E7EB] px-2.5 text-xs"
+                      className="w-full h-8 rounded-lg bg-white border border-[#E2E8F0] px-2.5 text-xs"
                     />
                   </div>
                   <div>
@@ -1337,7 +1337,7 @@ export default function SePosPage() {
                     <select
                       value={inlineIngForm.unit}
                       onChange={(e) => setInlineIngForm((p) => ({ ...p, unit: e.target.value }))}
-                      className="w-full h-8 rounded-lg bg-white border border-[#E5E7EB] px-2 text-xs"
+                      className="w-full h-8 rounded-lg bg-white border border-[#E2E8F0] px-2 text-xs"
                     >
                       {UNITS.map((u) => (
                         <option key={u} value={u}>
@@ -1356,30 +1356,30 @@ export default function SePosPage() {
                       onChange={(e) =>
                         setInlineIngForm((p) => ({ ...p, currentStock: e.target.value }))
                       }
-                      className="w-full h-8 rounded-lg bg-white border border-[#E5E7EB] px-2 text-xs font-mono"
+                      className="w-full h-8 rounded-lg bg-white border border-[#E2E8F0] px-2 text-xs font-mono"
                     />
                   </div>
                   <button
                     type="button"
                     onClick={handleInlineCreateForRecipe}
-                    className="h-8 px-3 rounded-lg bg-[#4CBB17] text-[#113819] text-xs font-bold cursor-pointer"
+                    className="h-8 px-3 rounded-lg bg-[#047857] text-white text-xs font-bold cursor-pointer"
                   >
                     Create &amp; Add
                   </button>
                 </div>
               )}
 
-              <div className="flex justify-end gap-2 pt-2 border-t border-[#E5E7EB]">
+              <div className="flex justify-end gap-2 pt-2 border-t border-[#E2E8F0]">
                 <button
                   type="button"
                   onClick={() => setRecipeModal(null)}
-                  className="px-4 py-2 rounded-xl border border-[#E5E7EB] text-xs font-bold text-[#6B7280] cursor-pointer"
+                  className="px-4 py-2 rounded-xl border border-[#E2E8F0] text-xs font-bold text-[#475569] cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-[#4CBB17] text-[#113819] text-xs font-bold cursor-pointer inline-flex items-center gap-1.5"
+                  className="px-4 py-2 rounded-xl bg-[#047857] text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1.5"
                 >
                   <PackageCheck className="h-3.5 w-3.5" />
                   <span>Save Recipe</span>
@@ -1392,26 +1392,26 @@ export default function SePosPage() {
 
       {/* Receipt Preview Modal */}
       {receiptBill && (
-        <div className="fixed inset-0 z-50 bg-[#113819]/45 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white border border-[#E5E7EB] shadow-2xl overflow-hidden">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-[#E5E7EB] bg-[#FAFAFC]">
-              <h2 className="text-base font-extrabold text-[#113819]">
+        <div className="fixed inset-0 z-50 bg-[#0F172A]/45 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-md rounded-2xl bg-white border border-[#E2E8F0] shadow-2xl overflow-hidden">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-[#E2E8F0] bg-[#FAFAFC]">
+              <h2 className="text-base font-extrabold text-[#0F172A]">
                 SE POS Receipt — {receiptBill.billNumber}
               </h2>
               <button
                 type="button"
                 onClick={() => setReceiptBill(null)}
-                className="p-1.5 rounded-lg text-[#6B7280] cursor-pointer"
+                className="p-1.5 rounded-lg text-[#475569] cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
             <div className="p-6 space-y-4 text-xs">
-              <div className="flex justify-between text-[#6B7280]">
+              <div className="flex justify-between text-[#475569]">
                 <span>Customer: {receiptBill.customerName || 'Walk-in Customer'}</span>
                 <span>{formatDateTime(receiptBill.createdAt)}</span>
               </div>
-              <div className="divide-y divide-[#E5E7EB] border-y border-[#E5E7EB] py-2">
+              <div className="divide-y divide-[#E2E8F0] border-y border-[#E2E8F0] py-2">
                 {(receiptBill.items || []).map((item, idx) => (
                   <div key={idx} className="py-1.5 flex justify-between">
                     <span>
@@ -1421,16 +1421,16 @@ export default function SePosPage() {
                   </div>
                 ))}
               </div>
-              <div className="flex justify-between text-base font-extrabold text-[#113819]">
+              <div className="flex justify-between text-base font-extrabold text-[#0F172A]">
                 <span>Total Paid ({receiptBill.paymentMethod})</span>
-                <span className="font-mono text-[#4CBB17]">
+                <span className="font-mono text-[#047857]">
                   {formatINR(receiptBill.totalAmount)}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="w-full h-10 rounded-xl bg-[#113819] text-white font-bold inline-flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full h-10 rounded-xl bg-[#0F172A] text-white font-bold inline-flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Printer className="h-4 w-4" />
                 <span>Print Receipt</span>

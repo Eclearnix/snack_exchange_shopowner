@@ -332,12 +332,12 @@ export default function MarketTvPage() {
 
   return (
     <div
-      className={`min-h-screen flex flex-col select-none transition-colors ${isDayMode ? 'bg-[#F4FCF5] text-[#113819]' : 'bg-[#070D17] text-slate-100'
+      className={`min-h-screen flex flex-col select-none transition-colors ${isDayMode ? 'bg-[#F1F5F9] text-[#0F172A]' : 'bg-[#070D17] text-slate-100'
         }`}
     >
       {/* Top Broadcast Header */}
       <header
-        className={`border-b px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 transition-colors ${isDayMode ? 'bg-white border-[#E5E7EB]' : 'bg-[#0B121E] border-slate-800'
+        className={`border-b px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 transition-colors ${isDayMode ? 'bg-white border-[#E2E8F0]' : 'bg-[#0B121E] border-slate-800'
           }`}
       >
         <div className="flex items-center gap-3">
@@ -351,15 +351,15 @@ export default function MarketTvPage() {
               navigate('/owner/dashboard');
             }}
             className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded border text-xs font-semibold transition-colors cursor-pointer ${isDayMode
-                ? 'bg-[#FAFAFC] hover:bg-gray-100 border-[#E5E7EB] text-[#113819]'
+                ? 'bg-[#FAFAFC] hover:bg-gray-100 border-[#E2E8F0] text-[#0F172A]'
                 : 'bg-slate-800/90 hover:bg-slate-700 border-slate-700 text-slate-200'
               }`}
           >
-            <ArrowLeft className={`h-3.5 w-3.5 ${isDayMode ? 'text-[#6B7280]' : 'text-slate-300'}`} />
+            <ArrowLeft className={`h-3.5 w-3.5 ${isDayMode ? 'text-[#475569]' : 'text-slate-300'}`} />
             Back
           </button>
           <span
-            className={`text-base sm:text-xl font-extrabold tracking-wide uppercase ${isDayMode ? 'text-[#113819]' : 'text-white'
+            className={`text-base sm:text-xl font-extrabold tracking-wide uppercase ${isDayMode ? 'text-[#0F172A]' : 'text-white'
               }`}
           >
             Beverage Sector Dashboard
@@ -371,14 +371,14 @@ export default function MarketTvPage() {
                   : 'border-amber-400/40 bg-amber-500/10 text-amber-300'
                 : isDayMode
                   ? 'border-emerald-300 bg-emerald-50 text-emerald-700'
-                  : 'border-[#4CBB17]/40 bg-[#4CBB17]/10 text-[#4CBB17]'
+                  : 'border-[#047857]/40 bg-[#047857]/10 text-[#047857]'
               }`}
           >
             <span
               className={`h-2 w-2 rounded-full ${liveAnalyticsStopped
                   ? 'bg-amber-400'
                   : socketConnected
-                    ? 'bg-[#4CBB17] animate-pulse'
+                    ? 'bg-[#047857] animate-pulse'
                     : 'bg-amber-400'
                 }`}
             />
@@ -387,8 +387,8 @@ export default function MarketTvPage() {
         </div>
 
         <div className="flex items-center gap-2.5">
-          <span className={`hidden sm:inline text-xs font-mono ${isDayMode ? 'text-[#6B7280]' : 'text-slate-400'}`}>
-            Sync in <strong className={isDayMode ? 'text-[#113819]' : 'text-white'}>00:{String(countdown).padStart(2, '0')}</strong>
+          <span className={`hidden sm:inline text-xs font-mono ${isDayMode ? 'text-[#475569]' : 'text-slate-400'}`}>
+            Sync in <strong className={isDayMode ? 'text-[#0F172A]' : 'text-white'}>00:{String(countdown).padStart(2, '0')}</strong>
           </span>
           <button
             type="button"
@@ -412,7 +412,7 @@ export default function MarketTvPage() {
             onClick={toggleFullscreen}
             title="Fullscreen TV Mode"
             className={`p-1.5 rounded border cursor-pointer ${isDayMode
-                ? 'bg-[#FAFAFC] hover:bg-gray-100 border-[#E5E7EB] text-[#113819]'
+                ? 'bg-[#FAFAFC] hover:bg-gray-100 border-[#E2E8F0] text-[#0F172A]'
                 : 'bg-slate-800/80 hover:bg-slate-700 border-slate-700 text-slate-300'
               }`}
           >
@@ -420,7 +420,7 @@ export default function MarketTvPage() {
           </button>
           <Link
             to="/owner/dashboard"
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-[#4CBB17] hover:bg-[#4CBB17] text-xs font-bold text-[#113819]"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-[#047857] hover:bg-[#047857] text-xs font-bold text-white"
           >
             <BarChart3 className="h-3.5 w-3.5" />
             <span>Owner Dashboard</span>
@@ -433,18 +433,18 @@ export default function MarketTvPage() {
         <div className="flex-1 flex flex-col min-w-0">
           {/* Sub-Title & Toolbar */}
           <div
-            className={`border-b px-4 py-2 flex flex-wrap items-center justify-between gap-2 transition-colors ${isDayMode ? 'bg-[#FAFAFC] border-[#E5E7EB]' : 'bg-[#0B121E] border-slate-800'
+            className={`border-b px-4 py-2 flex flex-wrap items-center justify-between gap-2 transition-colors ${isDayMode ? 'bg-[#FAFAFC] border-[#E2E8F0]' : 'bg-[#0B121E] border-slate-800'
               }`}
           >
             <div className="flex items-center gap-3">
               <h2
-                className={`text-sm sm:text-base font-bold tracking-wide ${isDayMode ? 'text-[#113819]' : 'text-slate-100'
+                className={`text-sm sm:text-base font-bold tracking-wide ${isDayMode ? 'text-[#0F172A]' : 'text-slate-100'
                   }`}
               >
                 Snack Exchange Live Soda Prices &amp; Analytics
               </h2>
               <span
-                className={`hidden lg:inline text-[11px] font-medium px-2 py-0.5 rounded ${isDayMode ? 'bg-white border border-[#E5E7EB] text-[#6B7280]' : 'bg-slate-800 text-slate-300'
+                className={`hidden lg:inline text-[11px] font-medium px-2 py-0.5 rounded ${isDayMode ? 'bg-white border border-[#E2E8F0] text-[#475569]' : 'bg-slate-800 text-slate-300'
                   }`}
               >
                 All prices in Indian Rupees (₹)
@@ -454,16 +454,16 @@ export default function MarketTvPage() {
             <div className="flex items-center gap-2 overflow-x-auto">
               {/* Simple vs Pro Stock Chart Mode Toggle */}
               <div
-                className={`inline-flex rounded-lg border p-0.5 mr-1 ${isDayMode ? 'bg-white border-[#E5E7EB]' : 'bg-slate-900 border-slate-700'
+                className={`inline-flex rounded-lg border p-0.5 mr-1 ${isDayMode ? 'bg-white border-[#E2E8F0]' : 'bg-slate-900 border-slate-700'
                   }`}
               >
                 <button
                   type="button"
                   onClick={() => setViewMode('simple')}
                   className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer ${viewMode === 'simple'
-                      ? 'bg-[#4CBB17] text-white'
+                      ? 'bg-[#047857] text-white'
                       : isDayMode
-                        ? 'text-[#6B7280] hover:text-[#113819]'
+                        ? 'text-[#475569] hover:text-[#0F172A]'
                         : 'text-slate-300 hover:text-white'
                     }`}
                 >
@@ -473,9 +473,9 @@ export default function MarketTvPage() {
                   type="button"
                   onClick={() => setViewMode('pro')}
                   className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer ${viewMode === 'pro'
-                      ? 'bg-[#4CBB17] text-[#113819]'
+                      ? 'bg-[#047857] text-white'
                       : isDayMode
-                        ? 'text-[#6B7280] hover:text-[#113819]'
+                        ? 'text-[#475569] hover:text-[#0F172A]'
                         : 'text-slate-300 hover:text-white'
                     }`}
                 >
@@ -493,9 +493,9 @@ export default function MarketTvPage() {
                 className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-bold transition-colors cursor-pointer ${autoRotate
                     ? isDayMode
                       ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
-                      : 'bg-emerald-500/15 border-emerald-500/40 text-[#4CBB17]'
+                      : 'bg-emerald-500/15 border-emerald-500/40 text-[#047857]'
                     : isDayMode
-                      ? 'bg-white border-[#E5E7EB] text-[#6B7280]'
+                      ? 'bg-white border-[#E2E8F0] text-[#475569]'
                       : 'bg-slate-800 border-slate-700 text-slate-300'
                   }`}
                 title={autoRotate ? 'Pause auto-switch' : 'Resume auto-switch'}
@@ -510,9 +510,9 @@ export default function MarketTvPage() {
                   type="button"
                   onClick={() => handleManualSelect(p._id)}
                   className={`px-2.5 py-1 rounded text-[11px] font-bold transition-colors cursor-pointer ${focusedProduct?._id === p._id
-                      ? 'bg-[#4CBB17] text-[#113819]'
+                      ? 'bg-[#047857] text-white'
                       : isDayMode
-                        ? 'bg-white border border-[#E5E7EB] text-[#113819] hover:border-[#4CBB17]/40'
+                        ? 'bg-white border border-[#E2E8F0] text-[#0F172A] hover:border-[#047857]/40'
                         : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700'
                     }`}
                 >
@@ -523,7 +523,7 @@ export default function MarketTvPage() {
           </div>
 
           {loading && !overview ? (
-            <div className={`flex-1 flex items-center justify-center text-sm ${isDayMode ? 'text-[#6B7280]' : 'text-slate-400'}`}>
+            <div className={`flex-1 flex items-center justify-center text-sm ${isDayMode ? 'text-[#475569]' : 'text-slate-400'}`}>
               Loading Beverage Sector Dashboard...
             </div>
           ) : (
@@ -603,27 +603,27 @@ export default function MarketTvPage() {
               <div className="xl:col-span-3 flex flex-col gap-2.5">
                 <div
                   className={`border rounded-xl p-3 flex-1 transition-colors ${isDayMode
-                      ? 'bg-white border-[#E5E7EB] shadow-sm'
+                      ? 'bg-white border-[#E2E8F0] shadow-sm'
                       : 'bg-[#0B1320] border-slate-800/90'
                     }`}
                 >
                   <div
-                    className={`flex items-center justify-between border-b pb-2 mb-2 ${isDayMode ? 'border-[#E5E7EB]' : 'border-slate-800'
+                    className={`flex items-center justify-between border-b pb-2 mb-2 ${isDayMode ? 'border-[#E2E8F0]' : 'border-slate-800'
                       }`}
                   >
                     <h3
-                      className={`text-xs font-bold uppercase tracking-wider ${isDayMode ? 'text-[#113819]' : 'text-slate-100'
+                      className={`text-xs font-bold uppercase tracking-wider ${isDayMode ? 'text-[#0F172A]' : 'text-slate-100'
                         }`}
                     >
                       Today&apos;s Drink Prices
                     </h3>
-                    <span className={`text-[10px] font-bold ${isDayMode ? 'text-emerald-700' : 'text-[#4CBB17]'}`}>
+                    <span className={`text-[10px] font-bold ${isDayMode ? 'text-emerald-700' : 'text-[#047857]'}`}>
                       LIVE NOW
                     </span>
                   </div>
 
                   <div
-                    className={`grid grid-cols-12 text-[10px] font-semibold uppercase pb-1.5 ${isDayMode ? 'text-[#6B7280]' : 'text-slate-400'
+                    className={`grid grid-cols-12 text-[10px] font-semibold uppercase pb-1.5 ${isDayMode ? 'text-[#475569]' : 'text-slate-400'
                       }`}
                   >
                     <span className="col-span-5">Drink</span>
@@ -641,13 +641,13 @@ export default function MarketTvPage() {
                       const color = isUp
                         ? isDayMode
                           ? 'text-emerald-700'
-                          : 'text-[#4CBB17]'
+                          : 'text-[#047857]'
                         : isDown
                           ? isDayMode
                             ? 'text-red-600'
                             : 'text-[#EF4444]'
                           : isDayMode
-                            ? 'text-[#113819]'
+                            ? 'text-[#0F172A]'
                             : 'text-slate-200';
 
                       return (
@@ -657,7 +657,7 @@ export default function MarketTvPage() {
                           onClick={() => handleManualSelect(p._id)}
                           className={`w-full grid grid-cols-12 items-center py-2.5 px-2.5 rounded-lg text-left transition-colors cursor-pointer ${isActive
                               ? isDayMode
-                                ? 'bg-[#EAFCE2] border border-[#4CBB17]/30'
+                                ? 'bg-[#ECFDF5] border border-[#047857]/30'
                                 : 'bg-slate-800/60 border border-slate-700/70'
                               : isDayMode
                                 ? 'border border-transparent hover:bg-[#FAFAFC]'
@@ -672,7 +672,7 @@ export default function MarketTvPage() {
                             <p
                               className={`text-sm truncate ${isActive
                                   ? isDayMode
-                                    ? 'font-extrabold text-[#113819]'
+                                    ? 'font-extrabold text-[#0F172A]'
                                     : 'font-extrabold text-white'
                                   : isDayMode
                                     ? 'font-bold text-[#374151]'
@@ -703,27 +703,27 @@ export default function MarketTvPage() {
                 {/* All Drinks Sales & Demand Stats */}
                 <div
                   className={`border rounded-xl p-3 transition-colors ${isDayMode
-                      ? 'bg-white border-[#E5E7EB] shadow-sm'
+                      ? 'bg-white border-[#E2E8F0] shadow-sm'
                       : 'bg-[#0B1320] border-slate-800/90'
                     }`}
                 >
                   <div
-                    className={`flex items-center justify-between border-b pb-2 mb-2 ${isDayMode ? 'border-[#E5E7EB]' : 'border-slate-800'
+                    className={`flex items-center justify-between border-b pb-2 mb-2 ${isDayMode ? 'border-[#E2E8F0]' : 'border-slate-800'
                       }`}
                   >
                     <h3
-                      className={`text-xs font-bold uppercase tracking-wider ${isDayMode ? 'text-[#113819]' : 'text-slate-100'
+                      className={`text-xs font-bold uppercase tracking-wider ${isDayMode ? 'text-[#0F172A]' : 'text-slate-100'
                         }`}
                     >
                       Demand &amp; Sales
                     </h3>
-                    <span className={`text-[10px] font-medium ${isDayMode ? 'text-[#6B7280]' : 'text-slate-400'}`}>
+                    <span className={`text-[10px] font-medium ${isDayMode ? 'text-[#475569]' : 'text-slate-400'}`}>
                       ALL SODAS
                     </span>
                   </div>
 
                   <div
-                    className={`grid grid-cols-12 text-[10px] font-semibold uppercase pb-1.5 ${isDayMode ? 'text-[#6B7280]' : 'text-slate-400'
+                    className={`grid grid-cols-12 text-[10px] font-semibold uppercase pb-1.5 ${isDayMode ? 'text-[#475569]' : 'text-slate-400'
                       }`}
                   >
                     <span className="col-span-5">Drink</span>
@@ -741,13 +741,13 @@ export default function MarketTvPage() {
                         effectiveDemand === 'HIGH'
                           ? isDayMode
                             ? 'text-emerald-700'
-                            : 'text-[#4CBB17]'
+                            : 'text-[#047857]'
                           : effectiveDemand === 'LOW'
                             ? isDayMode
                               ? 'text-red-600'
                               : 'text-[#EF4444]'
                             : isDayMode
-                              ? 'text-[#4CBB17]'
+                              ? 'text-[#047857]'
                               : 'text-sky-400';
                       const demandLabel =
                         p.needsSetup || liveAnalyticsStopped
@@ -774,7 +774,7 @@ export default function MarketTvPage() {
                           onClick={() => handleManualSelect(p._id)}
                           className={`w-full grid grid-cols-12 items-center py-2 px-2 rounded-lg text-left text-xs transition-colors cursor-pointer ${isActive
                               ? isDayMode
-                                ? 'bg-[#EAFCE2] border border-[#4CBB17]/30'
+                                ? 'bg-[#ECFDF5] border border-[#047857]/30'
                                 : 'bg-slate-800/60 border border-slate-700/70'
                               : isDayMode
                                 ? 'border border-transparent hover:bg-[#FAFAFC]'
@@ -790,7 +790,7 @@ export default function MarketTvPage() {
                               <p
                                 className={`truncate ${isActive
                                     ? isDayMode
-                                      ? 'font-bold text-[#113819]'
+                                      ? 'font-bold text-[#0F172A]'
                                       : 'font-bold text-white'
                                     : isDayMode
                                       ? 'font-semibold text-[#374151]'
@@ -800,12 +800,12 @@ export default function MarketTvPage() {
                                 {p.name}
                               </p>
                             </div>
-                            <p className={`text-[10px] pl-4 font-mono ${isDayMode ? 'text-[#6B7280]' : 'text-slate-400'}`}>
+                            <p className={`text-[10px] pl-4 font-mono ${isDayMode ? 'text-[#475569]' : 'text-slate-400'}`}>
                               {p.piecesSold ?? 0} cups sold
                             </p>
                           </div>
                           <span
-                            className={`col-span-3 text-right text-[11px] font-semibold font-mono ${isDayMode ? 'text-[#113819]' : 'text-slate-300'
+                            className={`col-span-3 text-right text-[11px] font-semibold font-mono ${isDayMode ? 'text-[#0F172A]' : 'text-slate-300'
                               }`}
                           >
                             {availabilityLabel}
@@ -824,11 +824,11 @@ export default function MarketTvPage() {
 
           {/* Bottom Live Price Alerts Strip */}
           <footer
-            className={`border-t px-3 py-2.5 transition-colors ${isDayMode ? 'bg-white border-[#E5E7EB]' : 'bg-[#0B121E] border-slate-800'
+            className={`border-t px-3 py-2.5 transition-colors ${isDayMode ? 'bg-white border-[#E2E8F0]' : 'bg-[#0B121E] border-slate-800'
               }`}
           >
             <p
-              className={`text-[11px] font-bold uppercase tracking-wider mb-2 px-1 ${isDayMode ? 'text-[#6B7280]' : 'text-slate-400'
+              className={`text-[11px] font-bold uppercase tracking-wider mb-2 px-1 ${isDayMode ? 'text-[#475569]' : 'text-slate-400'
                 }`}
             >
               {focusedProduct
@@ -840,20 +840,20 @@ export default function MarketTvPage() {
                 <div
                   key={card.id}
                   className={`rounded-lg border px-3 py-2 border-l-2 ${isDayMode
-                      ? 'bg-[#FAFAFC] border-[#E5E7EB]'
+                      ? 'bg-[#FAFAFC] border-[#E2E8F0]'
                       : 'bg-[#0F1928] border-slate-800'
                     }`}
                   style={{
-                    borderLeftColor: card.positive ? '#4CBB17' : '#EF4444',
+                    borderLeftColor: card.positive ? '#047857' : '#EF4444',
                   }}
                 >
                   <p
-                    className={`text-[11px] font-extrabold tracking-wide truncate ${isDayMode ? 'text-[#113819]' : 'text-white'
+                    className={`text-[11px] font-extrabold tracking-wide truncate ${isDayMode ? 'text-[#0F172A]' : 'text-white'
                       }`}
                   >
                     {card.headline}
                   </p>
-                  <p className={`text-[10px] mt-0.5 truncate ${isDayMode ? 'text-[#6B7280]' : 'text-slate-400'}`}>
+                  <p className={`text-[10px] mt-0.5 truncate ${isDayMode ? 'text-[#475569]' : 'text-slate-400'}`}>
                     {card.subtext}
                   </p>
                 </div>

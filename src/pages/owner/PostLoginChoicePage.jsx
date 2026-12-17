@@ -23,7 +23,7 @@ const QUICK_ROUTES = [
     title: 'Live Market Board',
     description: 'Watch live soda prices on a counter display board just like customers see.',
     icon: Store,
-    iconBg: 'bg-violet-50 text-[#4CBB17] border-[#4CBB17]/25',
+    iconBg: 'bg-violet-50 text-[#047857] border-[#047857]/25',
   },
   {
     to: '/owner/inventory',
@@ -37,7 +37,7 @@ const QUICK_ROUTES = [
     title: 'Price & Trigger Manipulation',
     description: 'Raise or lower drink prices by hand or set auto-raise counts.',
     icon: SlidersHorizontal,
-    iconBg: 'bg-[#EAFCE2] text-[#4CBB17] border-[#4CBB17]/25',
+    iconBg: 'bg-[#ECFDF5] text-[#047857] border-[#047857]/25',
   },
   {
     to: '/owner/products',
@@ -83,19 +83,19 @@ export default function PostLoginChoicePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F4FCF5] text-[#113819] flex flex-col">
+    <div className="min-h-screen bg-[#F1F5F9] text-[#0F172A] flex flex-col">
       {/* Top Bar */}
-      <header className="border-b border-[#E5E7EB] bg-white/95 backdrop-blur shadow-sm">
+      <header className="border-b border-[#E2E8F0] bg-white/95 backdrop-blur shadow-sm">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <SnackExchangeLogo badge="Owner" />
 
           <div className="flex items-center gap-2.5">
-            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB]">
-              <span className="text-xs font-semibold text-[#113819] max-w-[160px] truncate">
+            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0]">
+              <span className="text-xs font-semibold text-[#0F172A] max-w-[160px] truncate">
                 {user?.name}
               </span>
               {isPrimaryOwner ? (
-                <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-md bg-[#4CBB17] text-[#113819]">
+                <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-md bg-[#047857] text-white">
                   <Crown className="h-3 w-3" />
                   Main Owner
                 </span>
@@ -110,7 +110,7 @@ export default function PostLoginChoicePage() {
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white hover:bg-red-50 border border-[#E5E7EB] hover:border-red-200 text-xs font-semibold text-[#113819] hover:text-[#EF4444] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white hover:bg-red-50 border border-[#E2E8F0] hover:border-red-200 text-xs font-semibold text-[#0F172A] hover:text-[#EF4444] transition-colors cursor-pointer"
             >
               <LogOut className="h-3.5 w-3.5 text-[#EF4444]" />
               <span>Logout</span>
@@ -122,20 +122,20 @@ export default function PostLoginChoicePage() {
       {/* Post-Login Hub */}
       <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
         <div className="space-y-1">
-          <p className="text-xs font-bold uppercase tracking-wider text-[#4CBB17]">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#047857]">
             Signed In Successfully
           </p>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#113819]">
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0F172A]">
             Welcome back{user?.name ? `, ${user.name}` : ''}!
           </h1>
-          <p className="text-sm text-[#6B7280]">
+          <p className="text-sm text-[#475569]">
             Choose whether you want to open the Live Analytics Dashboard right away or jump to
             stock, pricing, or orders.
           </p>
         </div>
 
         {/* Featured Primary Option: See Live Analytics Dashboard */}
-        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#4CBB17] via-[#4CBB17] to-[#7C4DFF] text-white p-6 sm:p-8 shadow-xl shadow-[#4CBB17]/20">
+        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#047857] via-[#047857] to-[#7C4DFF] text-white p-6 sm:p-8 shadow-xl shadow-[#047857]/20">
           <div
             className="absolute -right-12 -top-12 h-48 w-48 rounded-full bg-white/10 blur-2xl pointer-events-none"
             aria-hidden="true"
@@ -148,7 +148,7 @@ export default function PostLoginChoicePage() {
                   className={`h-2 w-2 rounded-full ${liveAnalyticsStopped
                       ? 'bg-amber-300'
                       : socketConnected
-                        ? 'bg-[#4CBB17] animate-pulse'
+                        ? 'bg-[#047857] animate-pulse'
                         : 'bg-emerald-300'
                     }`}
                 />
@@ -183,7 +183,7 @@ export default function PostLoginChoicePage() {
                     type="button"
                     disabled={analyticsToggling}
                     onClick={handleStartAndOpenDashboard}
-                    className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#4CBB17] hover:brightness-95 text-white text-sm font-extrabold shadow-lg cursor-pointer disabled:opacity-60"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#047857] hover:brightness-95 text-white text-sm font-extrabold shadow-lg cursor-pointer disabled:opacity-60"
                   >
                     <PlayCircle className="h-4 w-4" />
                     <span>
@@ -205,7 +205,7 @@ export default function PostLoginChoicePage() {
                 <button
                   type="button"
                   onClick={() => goToRoute('/owner/dashboard')}
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white text-[#4CBB17] hover:bg-[#EAFCE2] text-sm font-extrabold shadow-lg transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white text-[#047857] hover:bg-[#ECFDF5] text-sm font-extrabold shadow-lg transition-colors cursor-pointer"
                 >
                   <span>See Live Analytics Dashboard</span>
                   <ArrowRight className="h-4 w-4" />
@@ -225,7 +225,7 @@ export default function PostLoginChoicePage() {
                 onClick={() => goToRoute('/owner/tv')}
                 className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#0B121E] hover:bg-[#1E293B] border border-white/20 text-white text-xs font-bold transition-colors cursor-pointer"
               >
-                <Tv className="h-3.5 w-3.5 text-[#4CBB17]" />
+                <Tv className="h-3.5 w-3.5 text-[#047857]" />
                 <span>Open Live TV Analytics Display</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </button>
@@ -235,7 +235,7 @@ export default function PostLoginChoicePage() {
 
         {/* Other Shop Workspace Shortcuts */}
         <section className="space-y-3">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-[#6B7280]">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-[#475569]">
             Or Go Straight To
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
@@ -246,7 +246,7 @@ export default function PostLoginChoicePage() {
                   key={item.to}
                   type="button"
                   onClick={() => goToRoute(item.to)}
-                  className="group text-left rounded-2xl bg-white border border-[#E5E7EB] hover:border-[#4CBB17]/45 hover:shadow-md p-4 transition-all cursor-pointer flex flex-col justify-between gap-3"
+                  className="group text-left rounded-2xl bg-white border border-[#E2E8F0] hover:border-[#047857]/45 hover:shadow-md p-4 transition-all cursor-pointer flex flex-col justify-between gap-3"
                 >
                   <div className="space-y-3">
                     <div
@@ -255,16 +255,16 @@ export default function PostLoginChoicePage() {
                       <Icon className="h-5 w-5" />
                     </div>
                     <div>
-                      <h4 className="text-sm font-extrabold text-[#113819] group-hover:text-[#4CBB17] transition-colors">
+                      <h4 className="text-sm font-extrabold text-[#0F172A] group-hover:text-[#047857] transition-colors">
                         {item.title}
                       </h4>
-                      <p className="mt-1 text-xs text-[#6B7280] leading-relaxed">
+                      <p className="mt-1 text-xs text-[#475569] leading-relaxed">
                         {item.description}
                       </p>
                     </div>
                   </div>
 
-                  <span className="inline-flex items-center gap-1 text-xs font-bold text-[#4CBB17]">
+                  <span className="inline-flex items-center gap-1 text-xs font-bold text-[#047857]">
                     <span>Open</span>
                     <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                   </span>
@@ -276,12 +276,12 @@ export default function PostLoginChoicePage() {
 
         {/* Skip Option Preference */}
         <div className="pt-2 flex items-center justify-between flex-wrap gap-3">
-          <label className="inline-flex items-center gap-2.5 text-xs font-medium text-[#6B7280] cursor-pointer select-none">
+          <label className="inline-flex items-center gap-2.5 text-xs font-medium text-[#475569] cursor-pointer select-none">
             <input
               type="checkbox"
               checked={autoOpenLiveDashboard}
               onChange={(e) => setAutoOpenLiveDashboard(e.target.checked)}
-              className="h-4 w-4 rounded accent-[#4CBB17] cursor-pointer"
+              className="h-4 w-4 rounded accent-[#047857] cursor-pointer"
             />
             <span>Always open Live Analytics Dashboard automatically after login</span>
           </label>

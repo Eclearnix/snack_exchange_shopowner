@@ -204,21 +204,21 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
   const previewUrl = resolveProductImageUrl(form.image);
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#113819]/45 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="w-full max-w-lg rounded-2xl bg-white border border-[#E5E7EB] shadow-2xl overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E5E7EB] bg-[#FAFAFC]">
+    <div className="fixed inset-0 z-50 bg-[#0F172A]/45 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="w-full max-w-lg rounded-2xl bg-white border border-[#E2E8F0] shadow-2xl overflow-hidden">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E2E8F0] bg-[#FAFAFC]">
           <div>
-            <h2 className="text-base font-extrabold text-[#113819]">
+            <h2 className="text-base font-extrabold text-[#0F172A]">
               {isEditing ? `Edit ${product.name}` : 'Add New Drink'}
             </h2>
-            <p className="text-xs text-[#6B7280]">
+            <p className="text-xs text-[#475569]">
               Choose a drink photo and enter the name, price range, and 16 L starting soda.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#6B7280] hover:text-[#113819] hover:bg-gray-100 cursor-pointer"
+            className="p-1.5 rounded-lg text-[#475569] hover:text-[#0F172A] hover:bg-gray-100 cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -227,11 +227,11 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
         <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
           {/* Drink Photo Upload */}
           <div>
-            <label className="block text-xs font-semibold text-[#113819] mb-1.5">
+            <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
               Drink Photo
             </label>
 
-            <div className="relative rounded-2xl border border-dashed border-[#4CBB17]/40 bg-[#F4FCF5] overflow-hidden p-4">
+            <div className="relative rounded-2xl border border-dashed border-[#047857]/40 bg-[#F1F5F9] overflow-hidden p-4">
               {previewUrl && (
                 <div className="pointer-events-none absolute inset-0" aria-hidden="true">
                   <img
@@ -245,7 +245,7 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
 
               <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="h-12 w-12 rounded-xl bg-white border border-[#E5E7EB] flex items-center justify-center overflow-hidden shrink-0 shadow-sm">
+                  <div className="h-12 w-12 rounded-xl bg-white border border-[#E2E8F0] flex items-center justify-center overflow-hidden shrink-0 shadow-sm">
                     {previewUrl ? (
                       <img
                         src={previewUrl}
@@ -253,18 +253,18 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <ImagePlus className="h-5 w-5 text-[#4CBB17]" />
+                      <ImagePlus className="h-5 w-5 text-[#047857]" />
                     )}
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-[#113819]">
+                    <p className="text-xs font-bold text-[#0F172A]">
                       {uploadingImage
                         ? 'Adding photo...'
                         : previewUrl
                           ? 'Photo ready — shown on Owner, Counter & Live TV screens'
                           : 'Choose a photo from your phone or computer'}
                     </p>
-                    <p className="text-[11px] text-[#6B7280] mt-0.5">
+                    <p className="text-[11px] text-[#475569] mt-0.5">
                       Appears lightly in the background of each drink card.
                     </p>
                   </div>
@@ -282,7 +282,7 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
                     type="button"
                     disabled={uploadingImage}
                     onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#4CBB17] hover:bg-[#4CBB17] text-[#113819] text-xs font-bold shadow-sm cursor-pointer disabled:opacity-60"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#047857] hover:bg-[#047857] text-white text-xs font-bold shadow-sm cursor-pointer disabled:opacity-60"
                   >
                     <Upload className="h-3.5 w-3.5" />
                     <span>{previewUrl ? 'Replace Pic' : 'Upload Pic'}</span>
@@ -308,13 +308,13 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
               value={form.image}
               onChange={handleChange}
               placeholder="Or paste a photo web link (optional)"
-              className="mt-2 w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-xs text-[#113819] focus:outline-none focus:border-[#4CBB17] focus:bg-white"
+              className="mt-2 w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3.5 py-2 text-xs text-[#0F172A] focus:outline-none focus:border-[#047857] focus:bg-white"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-[#113819] mb-1">
+              <label className="block text-xs font-semibold text-[#0F172A] mb-1">
                 Drink Name
               </label>
               <input
@@ -326,12 +326,12 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
                 value={form.name}
                 onChange={handleChange}
                 placeholder="e.g. Mango Soda"
-                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#113819] focus:outline-none focus:border-[#4CBB17] focus:bg-white"
+                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3.5 py-2 text-sm text-[#0F172A] focus:outline-none focus:border-[#047857] focus:bg-white"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#113819] mb-1">Drink Group</label>
+              <label className="block text-xs font-semibold text-[#0F172A] mb-1">Drink Group</label>
               <input
                 name="category"
                 type="text"
@@ -342,7 +342,7 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
                 value={form.category}
                 onChange={handleChange}
                 placeholder="Fresh Drinks"
-                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#113819] focus:outline-none focus:border-[#4CBB17] focus:bg-white"
+                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3.5 py-2 text-sm text-[#0F172A] focus:outline-none focus:border-[#047857] focus:bg-white"
               />
               <datalist id="beverage-categories">
                 {CATEGORY_PRESETS.map((cat) => (
@@ -353,8 +353,8 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#113819] mb-1">
-              SKU Code <span className="text-[#6B7280] font-normal">(Optional — SE POS Item SKU)</span>
+            <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+              SKU Code <span className="text-[#475569] font-normal">(Optional — SE POS Item SKU)</span>
             </label>
             <input
               name="sku"
@@ -363,12 +363,12 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
               value={form.sku}
               onChange={handleChange}
               placeholder="e.g. SX-MANGO-250"
-              className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm font-mono uppercase text-[#113819] focus:outline-none focus:border-[#4CBB17] focus:bg-white"
+              className="w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3.5 py-2 text-sm font-mono uppercase text-[#0F172A] focus:outline-none focus:border-[#047857] focus:bg-white"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#113819] mb-1">
+            <label className="block text-xs font-semibold text-[#0F172A] mb-1">
               About This Drink
             </label>
             <textarea
@@ -380,14 +380,14 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
               value={form.description}
               onChange={handleChange}
               placeholder="Write a short line about taste or ingredients..."
-              className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#113819] focus:outline-none focus:border-[#4CBB17] focus:bg-white"
+              className="w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3.5 py-2 text-sm text-[#0F172A] focus:outline-none focus:border-[#047857] focus:bg-white"
             />
           </div>
 
           {isPlanetSodaCategory(form.category) ? (
             <div className="grid grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-[#113819] mb-1">
+                <label className="block text-xs font-semibold text-[#0F172A] mb-1">
                   Base Price (Fixed)
                 </label>
                 <input
@@ -396,12 +396,12 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
                   readOnly
                   value={FIXED_MIN_PRICE}
                   title="Base price is constant at ₹25"
-                  className="w-full rounded-xl bg-[#F3F4F6] border border-[#E5E7EB] px-3 py-2 text-sm font-mono font-bold text-[#6B7280] cursor-not-allowed"
+                  className="w-full rounded-xl bg-[#F3F4F6] border border-[#E2E8F0] px-3 py-2 text-sm font-mono font-bold text-[#475569] cursor-not-allowed"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#113819] mb-1">
+                <label className="block text-xs font-semibold text-[#0F172A] mb-1">
                   Today&apos;s Price (₹)
                 </label>
                 <input
@@ -413,12 +413,12 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
                   step={1}
                   value={form.currentPrice}
                   onChange={handleChange}
-                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 py-2 text-sm font-mono text-[#113819] focus:outline-none focus:border-[#4CBB17] focus:bg-white"
+                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3 py-2 text-sm font-mono text-[#0F172A] focus:outline-none focus:border-[#047857] focus:bg-white"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#113819] mb-1">
+                <label className="block text-xs font-semibold text-[#0F172A] mb-1">
                   Max Price (Fixed)
                 </label>
                 <input
@@ -427,13 +427,13 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
                   readOnly
                   value={FIXED_MAX_PRICE}
                   title="Max price is constant at ₹35"
-                  className="w-full rounded-xl bg-[#F3F4F6] border border-[#E5E7EB] px-3 py-2 text-sm font-mono font-bold text-[#6B7280] cursor-not-allowed"
+                  className="w-full rounded-xl bg-[#F3F4F6] border border-[#E2E8F0] px-3 py-2 text-sm font-mono font-bold text-[#475569] cursor-not-allowed"
                 />
               </div>
             </div>
           ) : (
             <div>
-              <label className="block text-xs font-semibold text-[#113819] mb-1">
+              <label className="block text-xs font-semibold text-[#0F172A] mb-1">
                 SE POS Selling Price (₹ Fixed)
               </label>
               <input
@@ -444,16 +444,16 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
                 step="any"
                 value={form.currentPrice}
                 onChange={handleChange}
-                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm font-mono text-[#113819] focus:outline-none focus:border-[#4CBB17] focus:bg-white"
+                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3.5 py-2 text-sm font-mono text-[#0F172A] focus:outline-none focus:border-[#047857] focus:bg-white"
               />
             </div>
           )}
 
           {!isEditing && (
             isPlanetSodaCategory(form.category) ? (
-              <div className="grid grid-cols-2 gap-3 rounded-xl bg-[#F4FCF5] border border-[#E5E7EB] p-3">
+              <div className="grid grid-cols-2 gap-3 rounded-xl bg-[#F1F5F9] border border-[#E2E8F0] p-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#113819] mb-1">
+                  <label className="block text-xs font-semibold text-[#0F172A] mb-1">
                     Starting Soda (Litres)
                   </label>
                   <input
@@ -464,10 +464,10 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
                     required
                     value={form.initialStock}
                     onChange={handleChange}
-                    className="w-full rounded-xl bg-white border border-[#E5E7EB] px-3 py-2 text-sm font-mono text-[#113819] focus:outline-none focus:border-[#4CBB17]"
+                    className="w-full rounded-xl bg-white border border-[#E2E8F0] px-3 py-2 text-sm font-mono text-[#0F172A] focus:outline-none focus:border-[#047857]"
                   />
                   {Number.isInteger(litresToServings(form.initialStock)) && (
-                    <p className="mt-1 text-[10px] font-semibold text-[#4CBB17]">
+                    <p className="mt-1 text-[10px] font-semibold text-[#047857]">
                       {formatVolume(litresToServings(form.initialStock))} ={' '}
                       {litresToServings(form.initialStock)} × 250 ml servings
                     </p>
@@ -475,7 +475,7 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#113819] mb-1">
+                  <label className="block text-xs font-semibold text-[#0F172A] mb-1">
                     Low Soda Alert (Litres)
                   </label>
                   <input
@@ -486,10 +486,10 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
                     required
                     value={form.lowStockThreshold}
                     onChange={handleChange}
-                    className="w-full rounded-xl bg-white border border-[#E5E7EB] px-3 py-2 text-sm font-mono text-[#113819] focus:outline-none focus:border-[#4CBB17]"
+                    className="w-full rounded-xl bg-white border border-[#E2E8F0] px-3 py-2 text-sm font-mono text-[#0F172A] focus:outline-none focus:border-[#047857]"
                   />
                   {Number.isInteger(litresToServings(form.lowStockThreshold)) && (
-                    <p className="mt-1 text-[10px] font-semibold text-[#6B7280]">
+                    <p className="mt-1 text-[10px] font-semibold text-[#475569]">
                       {formatVolume(litresToServings(form.lowStockThreshold))} ={' '}
                       {litresToServings(form.lowStockThreshold)} × 250 ml
                     </p>
@@ -497,9 +497,9 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
                 </div>
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-3 rounded-xl bg-[#F4FCF5] border border-[#E5E7EB] p-3">
+              <div className="grid grid-cols-2 gap-3 rounded-xl bg-[#F1F5F9] border border-[#E2E8F0] p-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#113819] mb-1">
+                  <label className="block text-xs font-semibold text-[#0F172A] mb-1">
                     Opening Stock (Units / pcs)
                   </label>
                   <input
@@ -510,11 +510,11 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
                     required
                     value={form.initialStock}
                     onChange={handleChange}
-                    className="w-full rounded-xl bg-white border border-[#E5E7EB] px-3 py-2 text-sm font-mono text-[#113819] focus:outline-none focus:border-[#4CBB17]"
+                    className="w-full rounded-xl bg-white border border-[#E2E8F0] px-3 py-2 text-sm font-mono text-[#0F172A] focus:outline-none focus:border-[#047857]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#113819] mb-1">
+                  <label className="block text-xs font-semibold text-[#0F172A] mb-1">
                     Low Stock Alert (Units)
                   </label>
                   <input
@@ -525,7 +525,7 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
                     required
                     value={form.lowStockThreshold}
                     onChange={handleChange}
-                    className="w-full rounded-xl bg-white border border-[#E5E7EB] px-3 py-2 text-sm font-mono text-[#113819] focus:outline-none focus:border-[#4CBB17]"
+                    className="w-full rounded-xl bg-white border border-[#E2E8F0] px-3 py-2 text-sm font-mono text-[#0F172A] focus:outline-none focus:border-[#047857]"
                   />
                 </div>
               </div>
@@ -533,32 +533,32 @@ export default function ProductFormModal({ open, product, onClose, onSave }) {
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-[#113819] mb-1">
+            <label className="block text-xs font-semibold text-[#0F172A] mb-1">
               Show on Counter Portal?
             </label>
             <select
               name="status"
               value={form.status}
               onChange={handleChange}
-              className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#113819] focus:outline-none focus:border-[#4CBB17] focus:bg-white"
+              className="w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3.5 py-2 text-sm text-[#0F172A] focus:outline-none focus:border-[#047857] focus:bg-white"
             >
               <option value="active">Yes — Show to Counter Person</option>
               <option value="inactive">No — Hide from Counter Portal</option>
             </select>
           </div>
 
-          <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-[#E5E7EB]">
+          <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-[#E2E8F0]">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-[#E5E7EB] text-xs font-semibold text-[#6B7280] hover:text-[#113819] cursor-pointer"
+              className="px-4 py-2 rounded-xl border border-[#E2E8F0] text-xs font-semibold text-[#475569] hover:text-[#0F172A] cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving || uploadingImage}
-              className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#4CBB17] to-[#4CBB17] text-[#113819] text-xs font-bold shadow-sm hover:brightness-95 cursor-pointer disabled:opacity-60"
+              className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#047857] to-[#047857] text-white text-xs font-bold shadow-sm hover:brightness-95 cursor-pointer disabled:opacity-60"
             >
               {saving ? 'Saving...' : isEditing ? 'Save Changes' : 'Add Drink'}
             </button>

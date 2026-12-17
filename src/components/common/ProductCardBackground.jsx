@@ -19,7 +19,7 @@ export default function ProductCardBackground({ src, alt = '' }) {
         onError={() => setFailed(true)}
         className="h-full w-full object-cover object-center scale-105 opacity-25 transition-transform duration-500"
       />
-      <div className="absolute inset-0 bg-gradient-to-br from-white/85 via-white/75 to-[#F4FCF5]/88" />
+      <div className="absolute inset-0 bg-gradient-to-br from-white/85 via-white/75 to-[#F1F5F9]/88" />
     </div>
   );
 }

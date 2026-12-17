@@ -117,7 +117,7 @@ export default function DashboardShell({ title, description, actions = null, chi
 
   const renderOwnerAvatar = (sizeClass = 'h-6 w-6 text-[11px]') => (
     <span
-      className={`inline-flex items-center justify-center rounded-lg bg-[#4CBB17] text-[#113819] font-extrabold overflow-hidden shrink-0 shadow-xs ${sizeClass}`}
+      className={`inline-flex items-center justify-center rounded-lg bg-[#047857] text-white font-extrabold overflow-hidden shrink-0 shadow-xs ${sizeClass}`}
     >
       {user?.avatar && !avatarErr ? (
         <img
@@ -146,13 +146,13 @@ export default function DashboardShell({ title, description, actions = null, chi
           disabled={counterAccessToggling}
           onClick={toggleCounterProductManipulation}
           className={`w-full inline-flex items-center justify-start gap-2 px-3 py-2 rounded-xl text-xs font-bold border whitespace-nowrap transition-colors cursor-pointer disabled:opacity-60 ${allowCounterProductManipulation
-              ? 'bg-[#EAFCE2] text-[#4CBB17] border-[#4CBB17]/40 hover:bg-[#D2F5C4]'
-              : 'bg-white text-[#6B7280] border-[#E5E7EB] hover:border-[#4CBB17]/40 hover:text-[#113819]'
+              ? 'bg-[#ECFDF5] text-[#047857] border-[#047857]/40 hover:bg-[#A7F3D0]'
+              : 'bg-white text-[#475569] border-[#E2E8F0] hover:border-[#047857]/40 hover:text-[#0F172A]'
             }`}
         >
           {allowCounterProductManipulation ? (
             <>
-              <Unlock className="h-3.5 w-3.5 shrink-0 text-[#4CBB17]" />
+              <Unlock className="h-3.5 w-3.5 shrink-0 text-[#047857]" />
               <span>{counterAccessToggling ? 'Updating...' : 'Counter Drinks: ON'}</span>
             </>
           ) : (
@@ -167,17 +167,17 @@ export default function DashboardShell({ title, description, actions = null, chi
   );
 
   return (
-    <div className="min-h-screen bg-[#F4FCF5] text-[#113819] flex flex-col">
+    <div className="min-h-screen bg-[#F1F5F9] text-[#0F172A] flex flex-col">
       {/* Desktop Hover-Expandable Side Panel (Nav + Collapsible Settings & Controls) */}
       <aside
-        className="hidden lg:flex fixed left-0 top-0 bottom-0 z-40 w-16 hover:w-72 transition-all duration-200 ease-out group flex-col justify-between bg-white/95 backdrop-blur border-r border-[#E5E7EB] shadow-sm hover:shadow-xl overflow-hidden print:hidden"
+        className="hidden lg:flex fixed left-0 top-0 bottom-0 z-40 w-16 hover:w-72 transition-all duration-200 ease-out group flex-col justify-between bg-white/95 backdrop-blur border-r border-[#E2E8F0] shadow-sm hover:shadow-xl overflow-hidden print:hidden"
       >
         <div className="flex flex-col min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
           {/* Brand */}
-          <div className="h-16 px-3.5 flex items-center gap-3 border-b border-[#E5E7EB] shrink-0">
+          <div className="h-16 px-3.5 flex items-center gap-3 border-b border-[#E2E8F0] shrink-0">
             <NavLink to="/owner/dashboard" className="flex items-center gap-2.5 min-w-0">
-              <div className="h-9 w-9 rounded-xl bg-[#4CBB17] flex items-center justify-center shrink-0 shadow-sm">
-                <LayoutDashboard className="h-4 w-4 text-[#113819]" />
+              <div className="h-9 w-9 rounded-xl bg-[#047857] flex items-center justify-center shrink-0 shadow-sm">
+                <LayoutDashboard className="h-4 w-4 text-[#0F172A]" />
               </div>
               <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-150 whitespace-nowrap">
                 <SnackExchangeLogo badge="" />
@@ -187,7 +187,7 @@ export default function DashboardShell({ title, description, actions = null, chi
 
           {/* Navigation */}
           <nav className="p-2.5 space-y-1" aria-label="Shop Owner Navigation">
-            <p className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#6B7280] opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+            <p className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#475569] opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
               Navigation
             </p>
             {OWNER_NAV_LINKS.map((item) => {
@@ -200,8 +200,8 @@ export default function DashboardShell({ title, description, actions = null, chi
                   title={item.label}
                   className={`flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-[13px] transition-colors whitespace-nowrap ${
                     isActive
-                      ? 'text-[#4CBB17] font-semibold bg-transparent'
-                      : 'text-[#64748B] font-medium hover:text-[#4CBB17] hover:bg-gray-50/70'
+                      ? 'text-[#047857] font-semibold bg-transparent'
+                      : 'text-[#64748B] font-medium hover:text-[#047857] hover:bg-gray-50/70'
                   }`}
                 >
                   <Icon className="h-[18px] w-[18px] shrink-0" />
@@ -215,16 +215,16 @@ export default function DashboardShell({ title, description, actions = null, chi
         </div>
 
         {/* Bottom User Role + Logout */}
-        <div className="p-2.5 border-t border-[#E5E7EB] space-y-2 shrink-0 bg-white">
-          <div className="flex items-center gap-2.5 px-2 py-2 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] whitespace-nowrap">
+        <div className="p-2.5 border-t border-[#E2E8F0] space-y-2 shrink-0 bg-white">
+          <div className="flex items-center gap-2.5 px-2 py-2 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] whitespace-nowrap">
             {renderOwnerAvatar('h-6 w-6 text-[11px]')}
             <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-150 min-w-0 flex-1 flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-[#113819] truncate">
+              <span className="text-xs font-semibold text-[#0F172A] truncate">
                 {user?.name}
               </span>
               <span
                 className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${isPrimaryOwner
-                    ? 'bg-[#4CBB17] text-[#113819]'
+                    ? 'bg-[#047857] text-white'
                     : 'bg-amber-50 text-amber-700 border border-amber-200'
                   }`}
               >
@@ -237,7 +237,7 @@ export default function DashboardShell({ title, description, actions = null, chi
             type="button"
             onClick={handleLogout}
             title="Logout"
-            className="w-full flex items-center gap-3 px-2.5 py-2 rounded-xl bg-white hover:bg-red-50 border border-[#E5E7EB] hover:border-red-200 text-xs font-semibold text-[#113819] hover:text-[#EF4444] transition-colors cursor-pointer whitespace-nowrap"
+            className="w-full flex items-center gap-3 px-2.5 py-2 rounded-xl bg-white hover:bg-red-50 border border-[#E2E8F0] hover:border-red-200 text-xs font-semibold text-[#0F172A] hover:text-[#EF4444] transition-colors cursor-pointer whitespace-nowrap"
           >
             <LogOut className="h-4 w-4 text-[#EF4444] shrink-0" />
             <span className="opacity-0 group-hover:opacity-100 transition-opacity duration-150">
@@ -248,21 +248,21 @@ export default function DashboardShell({ title, description, actions = null, chi
       </aside>
 
       {/* Mobile / Tablet Header */}
-      <header className="lg:hidden sticky top-0 z-30 border-b border-[#E5E7EB] bg-white/95 backdrop-blur print:hidden shadow-sm">
+      <header className="lg:hidden sticky top-0 z-30 border-b border-[#E2E8F0] bg-white/95 backdrop-blur print:hidden shadow-sm">
         <div className="w-full px-4 h-14 flex items-center justify-between gap-3">
           <NavLink to="/owner/dashboard" className="shrink-0">
             <SnackExchangeLogo />
           </NavLink>
 
           <div className="flex items-center gap-2 shrink-0">
-            <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-[#FAFAFC] border border-[#E5E7EB] text-xs font-semibold text-[#113819] max-w-[140px]">
+            <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-[#FAFAFC] border border-[#E2E8F0] text-xs font-semibold text-[#0F172A] max-w-[140px]">
               {renderOwnerAvatar('h-5 w-5 text-[10px]')}
               <span className="truncate">{user?.name}</span>
             </span>
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white hover:bg-red-50 border border-[#E5E7EB] text-xs font-semibold text-[#113819] cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white hover:bg-red-50 border border-[#E2E8F0] text-xs font-semibold text-[#0F172A] cursor-pointer"
             >
               <LogOut className="h-3.5 w-3.5 text-[#EF4444]" />
               <span>Logout</span>
@@ -272,7 +272,7 @@ export default function DashboardShell({ title, description, actions = null, chi
 
         <nav
           aria-label="Shop Owner Mobile Navigation"
-          className="border-t border-[#E5E7EB]/80 bg-[#FAFAFC]/90 px-2 py-1 flex items-center overflow-x-auto no-scrollbar"
+          className="border-t border-[#E2E8F0]/80 bg-[#FAFAFC]/90 px-2 py-1 flex items-center overflow-x-auto no-scrollbar"
         >
           <JellyRadio
             items={navItems}
@@ -280,7 +280,7 @@ export default function DashboardShell({ title, description, actions = null, chi
             animateValueChange
             onChange={handleNavChange}
             chipColor="#FFFFFF"
-            activeColor="#4CBB17"
+            activeColor="#047857"
             textColor="#4B5563"
             activeTextColor="#FFFFFF"
             size="sm"
@@ -301,10 +301,10 @@ export default function DashboardShell({ title, description, actions = null, chi
       <main className="flex-1 w-full lg:pl-20 px-4 sm:px-6 lg:pr-8 py-5">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5 print:hidden">
           <div className="min-w-0">
-            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#113819]">
+            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#0F172A]">
               {title}
             </h1>
-            {description && <p className="text-xs sm:text-sm text-[#6B7280] mt-0.5">{description}</p>}
+            {description && <p className="text-xs sm:text-sm text-[#475569] mt-0.5">{description}</p>}
           </div>
           {actions && (
             <div className="shrink-0 flex flex-wrap items-center gap-2">{actions}</div>

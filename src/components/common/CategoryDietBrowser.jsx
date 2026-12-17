@@ -61,7 +61,7 @@ export default function CategoryDietBrowser({
     return (
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
         {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
-          <div key={i} className="h-24 rounded-2xl bg-white border border-[#E5E7EB] animate-pulse" />
+          <div key={i} className="h-24 rounded-2xl bg-white border border-[#E2E8F0] animate-pulse" />
         ))}
       </div>
     );
@@ -70,9 +70,9 @@ export default function CategoryDietBrowser({
   if (viewStep === 'categories') {
     return (
       <div className="space-y-4">
-        <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm">
-          <h2 className="text-base font-extrabold text-[#113819]">Select Category</h2>
-          <p className="text-xs text-[#6B7280] mt-0.5">{subtitle}</p>
+        <div className="rounded-2xl bg-white border border-[#E2E8F0] p-4 shadow-sm">
+          <h2 className="text-base font-extrabold text-[#0F172A]">Select Category</h2>
+          <p className="text-xs text-[#475569] mt-0.5">{subtitle}</p>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
@@ -101,13 +101,13 @@ export default function CategoryDietBrowser({
                   setViewStep('products');
                 }
               }}
-              className="rounded-2xl bg-white border border-[#E5E7EB] hover:border-[#4CBB17] active:scale-[0.98] p-4 text-left shadow-sm transition-all flex flex-col justify-between min-h-[104px] cursor-pointer"
+              className="rounded-2xl bg-white border border-[#E2E8F0] hover:border-[#047857] active:scale-[0.98] p-4 text-left shadow-sm transition-all flex flex-col justify-between min-h-[104px] cursor-pointer"
             >
               <div className="flex items-start justify-between gap-2">
-                <span className="text-sm font-extrabold text-[#113819] leading-snug">{name}</span>
-                <ChevronRight className="h-4 w-4 text-[#4CBB17] shrink-0 mt-0.5" />
+                <span className="text-sm font-extrabold text-[#0F172A] leading-snug">{name}</span>
+                <ChevronRight className="h-4 w-4 text-[#047857] shrink-0 mt-0.5" />
               </div>
-              <span className="inline-flex items-center self-start mt-2 px-2.5 py-0.5 rounded-full bg-[#EAFCE2] text-[#113819] text-[11px] font-bold">
+              <span className="inline-flex items-center self-start mt-2 px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#0F172A] text-[11px] font-bold">
                 {count} {count === 1 ? 'item' : 'items'}
               </span>
             </button>
@@ -120,21 +120,21 @@ export default function CategoryDietBrowser({
   if (viewStep === 'diet') {
     return (
       <div className="space-y-4">
-        <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm flex items-center justify-between gap-2">
+        <div className="rounded-2xl bg-white border border-[#E2E8F0] p-4 shadow-sm flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => setViewStep('categories')}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] text-xs font-bold text-[#113819] hover:border-[#4CBB17] cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] text-xs font-bold text-[#0F172A] hover:border-[#047857] cursor-pointer"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Categories</span>
           </button>
-          <span className="text-sm font-extrabold text-[#113819] truncate">{selectedCategory}</span>
+          <span className="text-sm font-extrabold text-[#0F172A] truncate">{selectedCategory}</span>
         </div>
 
-        <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm">
-          <h2 className="text-base font-extrabold text-[#113819]">Select Type</h2>
-          <p className="text-xs text-[#6B7280] mt-0.5">
+        <div className="rounded-2xl bg-white border border-[#E2E8F0] p-4 shadow-sm">
+          <h2 className="text-base font-extrabold text-[#0F172A]">Select Type</h2>
+          <p className="text-xs text-[#475569] mt-0.5">
             Choose Veg or Non-Veg in {selectedCategory}.
           </p>
         </div>
@@ -155,7 +155,7 @@ export default function CategoryDietBrowser({
               <ChevronRight className="h-4 w-4 text-[#16A34A]" />
             </div>
             <div>
-              <p className="text-base font-extrabold text-[#113819]">Veg</p>
+              <p className="text-base font-extrabold text-[#0F172A]">Veg</p>
               <p className="text-xs font-bold text-[#16A34A] mt-0.5">
                 {vegCount} {vegCount === 1 ? 'item' : 'items'}
               </p>
@@ -177,7 +177,7 @@ export default function CategoryDietBrowser({
               <ChevronRight className="h-4 w-4 text-red-600" />
             </div>
             <div>
-              <p className="text-base font-extrabold text-[#113819]">Non-Veg</p>
+              <p className="text-base font-extrabold text-[#0F172A]">Non-Veg</p>
               <p className="text-xs font-bold text-red-600 mt-0.5">
                 {nonVegCount} {nonVegCount === 1 ? 'item' : 'items'}
               </p>
@@ -190,17 +190,17 @@ export default function CategoryDietBrowser({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl bg-white border border-[#E5E7EB] p-3.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+      <div className="rounded-2xl bg-white border border-[#E2E8F0] p-3.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => setViewStep('categories')}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] text-xs font-bold text-[#113819] hover:border-[#4CBB17] cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] text-xs font-bold text-[#0F172A] hover:border-[#047857] cursor-pointer"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Categories</span>
           </button>
-          <span className="text-sm font-extrabold text-[#113819]">{selectedCategory}</span>
+          <span className="text-sm font-extrabold text-[#0F172A]">{selectedCategory}</span>
         </div>
 
         <div className="flex items-center gap-2">
@@ -209,8 +209,8 @@ export default function CategoryDietBrowser({
             onClick={() => setDietFilter('all')}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
               dietFilter === 'all'
-                ? 'bg-[#113819] text-white border-[#113819]'
-                : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB]'
+                ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                : 'bg-[#FAFAFC] text-[#0F172A] border-[#E2E8F0]'
             }`}
           >
             All ({categoryItems.length})
@@ -221,8 +221,8 @@ export default function CategoryDietBrowser({
               onClick={() => setDietFilter('veg')}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
                 dietFilter === 'veg'
-                  ? 'bg-[#4CBB17] text-white border-[#4CBB17]'
-                  : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB]'
+                  ? 'bg-[#047857] text-white border-[#047857]'
+                  : 'bg-[#FAFAFC] text-[#0F172A] border-[#E2E8F0]'
               }`}
             >
               <span className="h-2.5 w-2.5 rounded-sm border border-current flex items-center justify-center bg-white">
@@ -238,7 +238,7 @@ export default function CategoryDietBrowser({
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
                 dietFilter === 'non_veg'
                   ? 'bg-red-600 text-white border-red-600'
-                  : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB]'
+                  : 'bg-[#FAFAFC] text-[#0F172A] border-[#E2E8F0]'
               }`}
             >
               <span className="h-2.5 w-2.5 rounded-sm border border-current flex items-center justify-center bg-white">

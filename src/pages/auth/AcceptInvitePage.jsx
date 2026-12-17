@@ -109,33 +109,33 @@ export default function AcceptInvitePage() {
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#F4FCF5] flex items-center justify-center p-4">
-      <div className="w-full max-w-md rounded-2xl bg-white border border-[#E5E7EB] shadow-xl p-6 sm:p-8 space-y-5">
+    <div className="min-h-screen w-full bg-[#F1F5F9] flex items-center justify-center p-4">
+      <div className="w-full max-w-md rounded-2xl bg-white border border-[#E2E8F0] shadow-xl p-6 sm:p-8 space-y-5">
         <div className="flex flex-col items-center text-center">
           <SnackExchangeLogo showTagline badge="Invite" />
-          <h1 className="mt-5 text-xl font-extrabold text-[#113819]">
+          <h1 className="mt-5 text-xl font-extrabold text-[#0F172A]">
             Accept Shop Owner Invitation
           </h1>
-          <p className="text-xs text-[#6B7280] mt-1">
+          <p className="text-xs text-[#475569] mt-1">
             Accept your Gmail invitation to unlock Shop Owner Sign In.
           </p>
         </div>
 
         {checking ? (
           <div className="py-8 flex flex-col items-center gap-3">
-            <div className="h-7 w-7 rounded-full border-2 border-[#4CBB17] border-t-transparent animate-spin" />
-            <p className="text-xs text-[#6B7280]">Checking your invite...</p>
+            <div className="h-7 w-7 rounded-full border-2 border-[#047857] border-t-transparent animate-spin" />
+            <p className="text-xs text-[#475569]">Checking your invite...</p>
           </div>
         ) : acceptedMsg ? (
           <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4 text-center space-y-2">
-            <CheckCircle2 className="h-7 w-7 text-[#4CBB17] mx-auto" />
+            <CheckCircle2 className="h-7 w-7 text-[#047857] mx-auto" />
             <p className="text-sm font-bold text-emerald-900">{acceptedMsg}</p>
             <p className="text-xs text-emerald-700">Taking you to Sign In...</p>
           </div>
         ) : !inviteInfo ? (
           <form onSubmit={handleVerifyToken} className="space-y-3">
             <div>
-              <label className="block text-xs font-semibold text-[#113819] mb-1">
+              <label className="block text-xs font-semibold text-[#0F172A] mb-1">
                 Invite Code
               </label>
               <input
@@ -144,32 +144,32 @@ export default function AcceptInvitePage() {
                 value={token}
                 onChange={(e) => setToken(e.target.value)}
                 placeholder="Paste the invite code from your email..."
-                className="w-full h-10 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 text-xs font-mono text-[#113819] focus:outline-none focus:border-[#4CBB17]"
+                className="w-full h-10 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3.5 text-xs font-mono text-[#0F172A] focus:outline-none focus:border-[#047857]"
               />
             </div>
             <button
               type="submit"
-              className="w-full h-10 rounded-xl bg-gradient-to-r from-[#4CBB17] to-[#4CBB17] text-[#113819] text-xs font-bold cursor-pointer"
+              className="w-full h-10 rounded-xl bg-gradient-to-r from-[#047857] to-[#047857] text-white text-xs font-bold cursor-pointer"
             >
               Check Invite
             </button>
           </form>
         ) : (
           <form onSubmit={handleAccept} className="space-y-3.5">
-            <div className="rounded-xl bg-[#EAFCE2] border border-[#4CBB17]/25 p-3.5 space-y-1">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-[#4CBB17]">
+            <div className="rounded-xl bg-[#ECFDF5] border border-[#047857]/25 p-3.5 space-y-1">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-[#047857]">
                 <ShieldCheck className="h-4 w-4" />
                 <span>Invite Verified</span>
               </div>
-              <p className="text-xs text-[#113819]">
+              <p className="text-xs text-[#0F172A]">
                 Invited Gmail: <strong className="font-mono">{inviteInfo.email}</strong>
               </p>
               {inviteInfo.invitedBy?.email && (
-                <p className="text-[11px] text-[#6B7280]">
+                <p className="text-[11px] text-[#475569]">
                   Invited by {inviteInfo.invitedBy.name} ({inviteInfo.invitedBy.email})
                 </p>
               )}
-              <p className="text-[11px] text-[#6B7280]">
+              <p className="text-[11px] text-[#475569]">
                 You will join as a <strong>Partner (View Only)</strong> until the Main Owner gives
                 you full control.
               </p>
@@ -181,7 +181,7 @@ export default function AcceptInvitePage() {
                 type="email"
                 value={inviteInfo.email}
                 disabled
-                className="w-full h-10 rounded-xl bg-gray-100 border border-[#E5E7EB] pl-10 pr-3.5 text-xs font-mono text-[#6B7280] cursor-not-allowed"
+                className="w-full h-10 rounded-xl bg-gray-100 border border-[#E2E8F0] pl-10 pr-3.5 text-xs font-mono text-[#475569] cursor-not-allowed"
               />
             </div>
 
@@ -194,7 +194,7 @@ export default function AcceptInvitePage() {
                 value={form.name}
                 onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
                 placeholder="Your Full Name"
-                className="w-full h-10 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] pl-10 pr-3.5 text-sm text-[#113819] focus:outline-none focus:border-[#4CBB17] focus:bg-white"
+                className="w-full h-10 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] pl-10 pr-3.5 text-sm text-[#0F172A] focus:outline-none focus:border-[#047857] focus:bg-white"
               />
             </div>
 
@@ -206,7 +206,7 @@ export default function AcceptInvitePage() {
                 value={form.phone}
                 onChange={(e) => setForm((prev) => ({ ...prev, phone: e.target.value }))}
                 placeholder="Phone Number"
-                className="w-full h-10 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] pl-10 pr-3.5 text-sm text-[#113819] focus:outline-none focus:border-[#4CBB17] focus:bg-white"
+                className="w-full h-10 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] pl-10 pr-3.5 text-sm text-[#0F172A] focus:outline-none focus:border-[#047857] focus:bg-white"
               />
             </div>
 
@@ -220,7 +220,7 @@ export default function AcceptInvitePage() {
                   value={form.password}
                   onChange={(e) => setForm((prev) => ({ ...prev, password: e.target.value }))}
                   placeholder="Set Password"
-                  className="w-full h-10 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] pl-9 pr-3 text-sm text-[#113819] focus:outline-none focus:border-[#4CBB17] focus:bg-white"
+                  className="w-full h-10 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] pl-9 pr-3 text-sm text-[#0F172A] focus:outline-none focus:border-[#047857] focus:bg-white"
                 />
               </div>
               <div className="relative flex items-center">
@@ -234,7 +234,7 @@ export default function AcceptInvitePage() {
                     setForm((prev) => ({ ...prev, confirmPassword: e.target.value }))
                   }
                   placeholder="Confirm"
-                  className="w-full h-10 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] pl-9 pr-3 text-sm text-[#113819] focus:outline-none focus:border-[#4CBB17] focus:bg-white"
+                  className="w-full h-10 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] pl-9 pr-3 text-sm text-[#0F172A] focus:outline-none focus:border-[#047857] focus:bg-white"
                 />
               </div>
             </div>
@@ -242,7 +242,7 @@ export default function AcceptInvitePage() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full h-11 rounded-xl bg-gradient-to-r from-[#4CBB17] to-[#4CBB17] hover:brightness-95 text-[#113819] text-sm font-bold inline-flex items-center justify-center gap-2 shadow-md cursor-pointer disabled:opacity-60"
+              className="w-full h-11 rounded-xl bg-gradient-to-r from-[#047857] to-[#047857] hover:brightness-95 text-white text-sm font-bold inline-flex items-center justify-center gap-2 shadow-md cursor-pointer disabled:opacity-60"
             >
               <UserCheck className="h-4 w-4" />
               <span>{submitting ? 'Activating Access...' : 'Accept Invitation & Activate'}</span>
@@ -250,8 +250,8 @@ export default function AcceptInvitePage() {
           </form>
         )}
 
-        <div className="pt-2 border-t border-[#E5E7EB] text-center">
-          <Link to="/login" className="text-xs font-bold text-[#4CBB17] hover:underline">
+        <div className="pt-2 border-t border-[#E2E8F0] text-center">
+          <Link to="/login" className="text-xs font-bold text-[#047857] hover:underline">
             ← Back to Shop Owner Sign In
           </Link>
         </div>

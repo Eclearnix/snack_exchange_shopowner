@@ -10,18 +10,18 @@ export default function SnackExchangeLogo({ showTagline = false, badge = 'Shop O
         aria-hidden="true"
         className="shrink-0"
       >
-        <rect width="36" height="36" rx="10" fill="#EAFCE2" />
+        <rect width="36" height="36" rx="10" fill="#ECFDF5" />
         <path
           d="M21 7.5L18.5 13"
-          stroke="#4CBB17"
+          stroke="#047857"
           strokeWidth="2.2"
           strokeLinecap="round"
         />
         <path
           d="M11 13H25L23.2 27.5C23.08 28.35 22.35 29 21.5 29H14.5C13.65 29 12.92 28.35 12.8 27.5L11 13Z"
-          fill="#4CBB17"
+          fill="#047857"
         />
-        <rect x="9.5" y="11" width="17" height="2.5" rx="1.25" fill="#4CBB17" />
+        <rect x="9.5" y="11" width="17" height="2.5" rx="1.25" fill="#047857" />
         <path
           d="M13.5 23.5L16.5 20.5L18.8 22.2L22.5 18"
           stroke="#FFFFFF"
@@ -41,17 +41,17 @@ export default function SnackExchangeLogo({ showTagline = false, badge = 'Shop O
       <div className="leading-tight">
         <div className="flex items-center gap-1.5">
           <div className="flex items-baseline gap-1 text-base font-extrabold tracking-tight">
-            <span className="text-[#113819]">Snack</span>
-            <span className="text-[#4CBB17]">Exchange POS</span>
+            <span className="text-[#0F172A]">Snack</span>
+            <span className="text-[#047857]">Exchange POS</span>
           </div>
           {badge && (
-            <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-[#EAFCE2] text-[#4CBB17] border border-[#4CBB17]/20">
+            <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-[#ECFDF5] text-[#047857] border border-[#047857]/20">
               {badge}
             </span>
           )}
         </div>
         {showTagline && (
-          <p className="text-[11px] font-semibold text-[#6B7280] mt-0.5">
+          <p className="text-[11px] font-semibold text-[#475569] mt-0.5">
             Easy Drink Prices, Live Market &amp; Soda Stock
           </p>
         )}

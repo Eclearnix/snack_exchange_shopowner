@@ -2,10 +2,10 @@ const BEVERAGE_COLOR_MAP = {
   mango: '#F59E0B',
   orange: '#F97316',
   grapes: '#9333EA',
-  pineapple: '#4CBB17',
+  pineapple: '#047857',
 };
 
-const FALLBACK_COLORS = ['#4CBB17', '#06B6D4', '#EC4899', '#3B82F6', '#84CC16', '#EAB308'];
+const FALLBACK_COLORS = ['#047857', '#06B6D4', '#EC4899', '#3B82F6', '#84CC16', '#EAB308'];
 
 export const getBeverageColor = (name = '', index = 0) => {
   const key = String(name).trim().toLowerCase();
