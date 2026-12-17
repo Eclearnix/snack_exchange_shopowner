@@ -29,3 +29,10 @@ export const deletePosIngredient = (ingredientId) =>
 
 export const savePosProductRecipe = (productId, payload) =>
   api.put(`/owner/local-inventory/products/${productId}/recipe`, payload);
+
+export const getPurchaseCosts = () => api.get('/owner/local-inventory/purchase-costs');
+
+export const deletePurchaseCost = (entryId) =>
+  api.delete(`/owner/local-inventory/purchase-costs/${entryId}`);
+
+export const clearPurchaseCosts = () => api.delete('/owner/local-inventory/purchase-costs');

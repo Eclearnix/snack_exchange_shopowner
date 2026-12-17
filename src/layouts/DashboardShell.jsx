@@ -21,6 +21,7 @@ import {
   Unlock,
   UserCircle,
   Users,
+  Wallet,
 } from 'lucide-react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import JellyRadio from '../components/common/JellyRadio';
@@ -37,6 +38,7 @@ const OWNER_NAV_LINKS = [
   { label: 'Price & Trigger Manipulation', to: '/owner/price-manipulation', icon: SlidersHorizontal },
   { label: 'Product Stocks', to: '/owner/inventory', icon: Boxes },
   { label: 'SE POS', to: '/owner/pos', icon: ShoppingBag },
+  { label: 'Purchase Cost', to: '/owner/purchase-cost', icon: Wallet },
   { label: 'Bill History', to: '/owner/bills', icon: Receipt },
   { label: 'Helpers & Access', to: '/owner/team', icon: Users },
   { label: 'My Profile', to: '/owner/profile', icon: UserCircle },
