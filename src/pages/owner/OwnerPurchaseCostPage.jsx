@@ -181,17 +181,15 @@ export default function OwnerPurchaseCostPage() {
             <Trash2 className="h-3.5 w-3.5" />
             <span>Delete Stats</span>
           </button>
-          {isPrimaryOwner && (
-            <button
-              type="button"
-              disabled={busyId === 'clear_all' || !(data.entries?.length > 0)}
-              onClick={handleClearAll}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-xs font-bold text-white shadow-sm cursor-pointer disabled:opacity-50"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-              <span>Delete History</span>
-            </button>
-          )}
+          <button
+            type="button"
+            disabled={busyId === 'clear_all' || !(data.entries?.length > 0)}
+            onClick={handleClearAll}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-xs font-bold text-white shadow-sm cursor-pointer disabled:opacity-50"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+            <span>Delete History</span>
+          </button>
         </div>
       }
     >
