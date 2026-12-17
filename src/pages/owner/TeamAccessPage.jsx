@@ -264,11 +264,20 @@ export default function TeamAccessPage() {
             <h2 className="text-base font-bold text-[#0F172A]">Invite Partner via Gmail</h2>
           </div>
 
-          <p className="text-xs text-[#475569] leading-relaxed">
-            Right now <strong className="font-mono text-[#0F172A]">{primaryOwnerEmail}</strong> is
-            the starting owner. Send an invite to let another person sign in with their Gmail and
-            help watch the shop.
-          </p>
+          {isPrimaryOwner ? (
+            <p className="text-xs text-[#475569] leading-relaxed">
+              You have <strong className="text-[#0F172A]">Main Owner (Full Access)</strong>. Send a
+              Gmail invite to add another Shop Owner. Any 3 Shop Owners can hold Main Owner access,
+              while additional members are View-Only.
+            </p>
+          ) : (
+            <p className="text-xs text-[#475569] leading-relaxed">
+              Your account (<strong className="font-mono text-[#0F172A]">{user?.email}</strong>)
+              currently has <strong className="text-[#0F172A]">View-Only</strong> access. Only a{' '}
+              <strong className="text-[#0F172A]">Main Owner</strong> can send Gmail invitations or
+              manage Shop Owner access.
+            </p>
+          )}
 
           <div
             className={`rounded-xl border px-3.5 py-2.5 text-[11px] ${smtpConfigured
