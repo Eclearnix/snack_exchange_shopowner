@@ -1,4 +1,5 @@
 import { useContext, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   AlertCircle,
   AlertTriangle,
@@ -48,15 +49,17 @@ export default function NotificationBell({ className = '' }) {
         )}
       </button>
 
-      {open && (
-        <div
-          className="fixed inset-0 z-50 flex justify-end bg-[#0F172A]/40 backdrop-blur-[1px]"
-          onClick={() => setOpen(false)}
-        >
+      {open &&
+        typeof document !== 'undefined' &&
+        createPortal(
           <div
-            className="w-full max-w-md h-full bg-white border-l border-[#E2E8F0] shadow-2xl flex flex-col"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-[120] flex justify-end bg-[#0F172A]/50 backdrop-blur-md"
+            onClick={() => setOpen(false)}
           >
+            <div
+              className="w-full max-w-md h-full bg-white border-l border-[#E2E8F0] shadow-2xl flex flex-col"
+              onClick={(e) => e.stopPropagation()}
+            >
             <div className="px-4 py-3.5 border-b border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Bell className="h-4 w-4 text-[#047857]" />
@@ -140,8 +143,9 @@ export default function NotificationBell({ className = '' }) {
               )}
             </div>
           </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </>
   );
 }
