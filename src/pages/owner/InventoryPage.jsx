@@ -804,16 +804,26 @@ export default function InventoryPage() {
                 product?.inventoryMode === 'soda_tank' ||
                 isPlanetSodaCategory(product?.category);
               const stepMl = effective.servingMl;
+              const isDateExpired = (expiryDate) => {
+                if (!expiryDate) return false;
+                const d = new Date(expiryDate);
+                if (Number.isNaN(d.getTime())) return false;
+                const endOfDay = new Date(d);
+                endOfDay.setUTCHours(23, 59, 59, 999);
+                return Date.now() > endOfDay.getTime();
+              };
               const recipeInfo = recipeByProductId.get(String(pid));
               const hasRecipe = Boolean(recipeInfo?.hasRecipe);
+              const isProductExpired =
+                isDateExpired(inv?.expiryDate) || Boolean(recipeInfo?.hasExpiredIngredient);
               const calcMakeable = hasRecipe ? Number(recipeInfo?.maxMakeableUnits ?? 0) : null;
-              const solidAvailable = calcMakeable ?? 0;
-              const isOut = isSodaTank
+              const solidAvailable = isProductExpired ? 0 : (calcMakeable ?? 0);
+              const isOut = isProductExpired || (isSodaTank
                 ? effective.availableStock === 0
-                : hasRecipe && solidAvailable === 0;
-              const isLow = isSodaTank
+                : hasRecipe && solidAvailable === 0);
+              const isLow = !isProductExpired && (isSodaTank
                 ? !effective.needsSetup && effective.availableStock <= effective.lowStockThreshold
-                : hasRecipe && solidAvailable <= effective.lowStockThreshold;
+                : hasRecipe && solidAvailable <= effective.lowStockThreshold);
               const tankPct =
                 fullTankServings > 0
                   ? Math.min(
@@ -876,7 +886,31 @@ export default function InventoryPage() {
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
                       )}
-                      {isSodaTank && effective.needsSetup ? (
+                      {isProductExpired ? (
+                        <div className="flex items-center gap-1.5">
+                          <span className="whitespace-nowrap px-3 py-1 rounded-full text-xs font-extrabold bg-red-600 text-white border border-red-700">
+                            Product Expired
+                          </span>
+                          {isPrimaryOwner && isDateExpired(inv?.expiryDate) && (
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                const curAvail = Math.max(0, Number(inv?.availableStock || 0));
+                                await updateOwnerInventory(pid, {
+                                  ...(curAvail > 0 ? { action: 'expired', quantity: curAvail } : {}),
+                                  expiryDate: null,
+                                  reason: 'Expired stock removed from inventory',
+                                });
+                                toast.success(`Removed expired stock for ${product.name}`);
+                                loadInventory({ silent: true });
+                              }}
+                              className="whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#FEF2F2] text-[#DC2626] border border-[#FECACA] hover:bg-red-100 cursor-pointer"
+                            >
+                              Remove Expired
+                            </button>
+                          )}
+                        </div>
+                      ) : isSodaTank && effective.needsSetup ? (
                         <span className="whitespace-nowrap px-3 py-1 rounded-full text-xs font-bold bg-[#ECFDF5] text-[#047857] border border-[#047857]/25">
                           Ready to Setup
                         </span>
