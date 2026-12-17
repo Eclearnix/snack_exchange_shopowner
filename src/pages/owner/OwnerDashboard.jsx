@@ -129,9 +129,13 @@ export default function OwnerDashboard() {
       loadDashboard({ silent: true });
     };
     socket.on('inventoryUpdated', handleStockSync);
+    socket.on('newOrder', handleStockSync);
+    socket.on('orderStatusUpdated', handleStockSync);
     socket.on('shopDataReset', handleStockSync);
     return () => {
       socket.off('inventoryUpdated', handleStockSync);
+      socket.off('newOrder', handleStockSync);
+      socket.off('orderStatusUpdated', handleStockSync);
       socket.off('shopDataReset', handleStockSync);
     };
   }, [socket, loadDashboard]);

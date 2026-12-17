@@ -40,12 +40,13 @@ const getCellColor = (value, maxValue) => {
 export default function OrderTrendsHeatmap({ orders = [] }) {
   const [metric, setMetric] = useState('count'); // 'count' | 'value'
   const [channel, setChannel] = useState('all'); // 'all' | 'walk_in' | 'online_delivery'
-  const [period, setPeriod] = useState('this_month'); // 'this_month' | 'this_week' | 'last_30' | 'all'
+  const [period, setPeriod] = useState('today'); // 'today' | 'this_week' | 'this_month' | 'last_30' | 'all'
   const [compareWithinDay, setCompareWithinDay] = useState(false);
-  const [hovered, setHovered] = useState(null); // { dayIdx, hour }
+  const [hovered, setHovered] = useState(null); // { dayIdx, hour, x, y }
 
   const filteredOrders = useMemo(() => {
     const now = new Date();
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
     const startOfWeek = new Date(now);
     startOfWeek.setHours(0, 0, 0, 0);
@@ -54,10 +55,13 @@ export default function OrderTrendsHeatmap({ orders = [] }) {
 
     return (orders || []).filter((o) => {
       if (!o || o.orderStatus === 'cancelled') return false;
-      if (channel !== 'all' && (o.fulfillmentMode || 'walk_in') !== channel) return false;
+      const mode = String(o.fulfillmentMode || 'walk_in').toLowerCase();
+      if (channel === 'walk_in' && mode === 'online_delivery') return false;
+      if (channel === 'online_delivery' && mode !== 'online_delivery') return false;
       if (!o.createdAt) return false;
       const d = new Date(o.createdAt);
       if (Number.isNaN(d.getTime())) return false;
+      if (period === 'today') return d >= startOfToday;
       if (period === 'this_month') return d >= startOfMonth;
       if (period === 'this_week') return d >= startOfWeek;
       if (period === 'last_30') return d >= thirtyDaysAgo;
@@ -123,8 +127,9 @@ export default function OrderTrendsHeatmap({ orders = [] }) {
             onChange={(e) => setPeriod(e.target.value)}
             className="h-8 rounded-lg bg-[#FAFAFC] border border-[#E2E8F0] px-2.5 font-bold text-[#0F172A] focus:outline-none focus:border-[#047857] cursor-pointer"
           >
-            <option value="this_month">This Month</option>
+            <option value="today">Today</option>
             <option value="this_week">This Week</option>
+            <option value="this_month">This Month</option>
             <option value="last_30">Last 30 Days</option>
             <option value="all">All Time</option>
           </select>
