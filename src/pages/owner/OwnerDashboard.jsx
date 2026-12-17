@@ -21,6 +21,7 @@ import {
   Zap,
 } from 'lucide-react';
 import DashboardShell from '../../layouts/DashboardShell';
+import CategoryDietBrowser from '../../components/common/CategoryDietBrowser';
 import OrderTrendsHeatmap from '../../components/charts/OrderTrendsHeatmap';
 import ProductImage from '../../components/common/ProductImage';
 import RefreshButton from '../../components/common/RefreshButton';
@@ -33,6 +34,7 @@ import { getOwnerAnalytics, resetDayAnalytics } from '../../services/analytics.s
 import { getOwnerOrders } from '../../services/order.service';
 import { getMarketOverview } from '../../services/pricing.service';
 import { getBeverageColor } from '../../utils/beverageColors';
+import { isNonVegProduct } from '../../utils/diet';
 import { getPageCache, setPageCache } from '../../utils/pageCache';
 import {
   applyDropBaseline,
@@ -74,6 +76,9 @@ export default function OwnerDashboard() {
   const [resetModalOpen, setResetModalOpen] = useState(false);
   const [resetTanksToZero, setResetTanksToZero] = useState(false);
   const [resettingDay, setResettingDay] = useState(false);
+  const [viewStep, setViewStep] = useState('categories');
+  const [selectedCategory, setSelectedCategory] = useState('All');
+  const [dietFilter, setDietFilter] = useState('all');
   const toast = useToast();
 
   const loadDashboard = useCallback(async ({ silent = false, showRefreshing = false } = {}) => {
@@ -520,8 +525,31 @@ export default function OwnerDashboard() {
                 No drinks added yet. Add your first drink in the Drinks page.
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                {productPerformance.map((item, idx) => {
+              <CategoryDietBrowser
+                items={productPerformance}
+                viewStep={viewStep}
+                setViewStep={setViewStep}
+                selectedCategory={selectedCategory}
+                setSelectedCategory={setSelectedCategory}
+                dietFilter={dietFilter}
+                setDietFilter={setDietFilter}
+                subtitle="Select a category first, then Veg or Non-Veg to view today's live product performance."
+              >
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                  {productPerformance
+                    .filter((item) => {
+                      const catMatch =
+                        !selectedCategory ||
+                        selectedCategory === 'All' ||
+                        String(item.category || '').toLowerCase() === selectedCategory.toLowerCase() ||
+                        (selectedCategory.toLowerCase() === 'mrp items' &&
+                          String(item.parentCategory || '').toLowerCase() === 'mrp items');
+                      if (!catMatch) return false;
+                      if (dietFilter === 'veg') return !isNonVegProduct(item);
+                      if (dietFilter === 'non_veg') return isNonVegProduct(item);
+                      return true;
+                    })
+                    .map((item, idx) => {
                   const color = getBeverageColor(item.name, idx);
                   const stepMl = item.servingMl || 250;
                   const fullTankServings = litresToServings(item.tankLitres || 16, stepMl) || 64;
@@ -695,7 +723,8 @@ export default function OwnerDashboard() {
                     </div>
                   );
                 })}
-              </div>
+                </div>
+              </CategoryDietBrowser>
             )}
           </div>
         </div>
