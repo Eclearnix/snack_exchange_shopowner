@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { ArrowLeft, ChevronRight } from 'lucide-react';
+import ProductImage from './ProductImage';
 import { isNonVegProduct } from '../../utils/diet';
 import { isPlanetSodaCategory } from '../../utils/wholeRupees';
 
@@ -18,11 +19,18 @@ export default function CategoryDietBrowser({
 }) {
   const categoryList = useMemo(() => {
     const counts = new Map();
+    const images = new Map();
     for (const item of items) {
       const p = getProduct(item);
       if (!p) continue;
-      if (p.category) counts.set(p.category, (counts.get(p.category) || 0) + 1);
-      if (p.parentCategory) counts.set(p.parentCategory, (counts.get(p.parentCategory) || 0) + 1);
+      if (p.category) {
+        counts.set(p.category, (counts.get(p.category) || 0) + 1);
+        if (!images.has(p.category) && p.image) images.set(p.category, p.image);
+      }
+      if (p.parentCategory) {
+        counts.set(p.parentCategory, (counts.get(p.parentCategory) || 0) + 1);
+        if (!images.has(p.parentCategory) && p.image) images.set(p.parentCategory, p.image);
+      }
     }
     const unique = Array.from(counts.keys());
     unique.sort((a, b) => {
@@ -32,7 +40,11 @@ export default function CategoryDietBrowser({
       if (!aSoda && bSoda) return 1;
       return a.localeCompare(b);
     });
-    return unique.map((name) => ({ name, count: counts.get(name) || 0 }));
+    return unique.map((name) => ({
+      name,
+      count: counts.get(name) || 0,
+      sampleImage: images.get(name) || '',
+    }));
   }, [items, getProduct]);
 
   const categoryItems = useMemo(() => {
@@ -76,7 +88,7 @@ export default function CategoryDietBrowser({
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-          {categoryList.map(({ name, count }) => (
+          {categoryList.map(({ name, count, sampleImage }) => (
             <button
               key={name}
               type="button"
@@ -101,15 +113,20 @@ export default function CategoryDietBrowser({
                   setViewStep('products');
                 }
               }}
-              className="rounded-2xl bg-white border border-[#E2E8F0] hover:border-[#047857] active:scale-[0.98] p-4 text-left shadow-sm transition-all flex flex-col justify-between min-h-[104px] cursor-pointer"
+              className="rounded-2xl bg-white border border-[#E2E8F0] hover:border-[#047857] active:scale-[0.98] p-4 text-left shadow-sm transition-all flex flex-col justify-between gap-2.5 min-h-[116px] cursor-pointer"
             >
               <div className="flex items-start justify-between gap-2">
-                <span className="text-sm font-extrabold text-[#0F172A] leading-snug">{name}</span>
+                <div className="h-12 w-12 rounded-xl overflow-hidden bg-[#FAFAFC] border border-[#E2E8F0] shrink-0">
+                  <ProductImage src={sampleImage} alt={name} className="h-full w-full" />
+                </div>
                 <ChevronRight className="h-4 w-4 text-[#047857] shrink-0 mt-0.5" />
               </div>
-              <span className="inline-flex items-center self-start mt-2 px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#0F172A] text-[11px] font-bold">
-                {count} {count === 1 ? 'item' : 'items'}
-              </span>
+              <div>
+                <span className="block text-sm font-extrabold text-[#0F172A] leading-snug">{name}</span>
+                <span className="inline-flex items-center mt-1.5 px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#0F172A] text-[11px] font-bold">
+                  {count} {count === 1 ? 'item' : 'items'}
+                </span>
+              </div>
             </button>
           ))}
         </div>
