@@ -1,42 +1,11 @@
 export default function SnackExchangeLogo({ showTagline = false, badge = 'Shop Owner' }) {
   return (
     <div className="flex items-center gap-2.5">
-      <svg
-        width="36"
-        height="36"
-        viewBox="0 0 36 36"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-hidden="true"
-        className="shrink-0"
-      >
-        <rect width="36" height="36" rx="10" fill="#ECFDF5" />
-        <path
-          d="M21 7.5L18.5 13"
-          stroke="#047857"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-        />
-        <path
-          d="M11 13H25L23.2 27.5C23.08 28.35 22.35 29 21.5 29H14.5C13.65 29 12.92 28.35 12.8 27.5L11 13Z"
-          fill="#047857"
-        />
-        <rect x="9.5" y="11" width="17" height="2.5" rx="1.25" fill="#047857" />
-        <path
-          d="M13.5 23.5L16.5 20.5L18.8 22.2L22.5 18"
-          stroke="#FFFFFF"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M20 18H22.5V20.5"
-          stroke="#FFFFFF"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
+      <img
+        src="/images/snack-exchange-logo.jpg"
+        alt="Snack Exchange"
+        className="h-9 w-9 rounded-xl object-cover shrink-0 shadow-sm"
+      />
 
       <div className="leading-tight">
         <div className="flex items-center gap-1.5">
