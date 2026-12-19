@@ -654,7 +654,7 @@ export default function ProductFormModal({
               disabled={saving || uploadingImage}
               className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#047857] to-[#047857] text-white text-xs font-bold shadow-sm hover:brightness-95 cursor-pointer disabled:opacity-60"
             >
-              {saving ? 'Saving...' : isEditing ? 'Save Changes' : 'Add Drink'}
+              {saving ? 'Saving...' : isEditing ? 'Save Changes' : 'Add a Product'}
             </button>
           </div>
         </form>

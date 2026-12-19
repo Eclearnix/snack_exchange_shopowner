@@ -16,5 +16,8 @@ export const updateOwnerProduct = (id, payload) => api.patch(`/owner/products/${
 
 export const deactivateOwnerProduct = (id) => api.delete(`/owner/products/${id}`);
 
+export const deleteOwnerProductPermanently = (id) =>
+  api.delete(`/owner/products/${id}`, { params: { permanent: 'true' } });
+
 export const uploadOwnerProductImage = (payload) =>
   api.post('/owner/products/upload-image', payload);

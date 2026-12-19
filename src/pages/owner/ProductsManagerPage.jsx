@@ -6,6 +6,7 @@ import {
   Plus,
   Power,
   Search,
+  Trash2,
   Unlock,
 } from 'lucide-react';
 import DashboardShell from '../../layouts/DashboardShell';
@@ -22,6 +23,7 @@ import { useToast } from '../../hooks/useToast';
 import {
   createOwnerProduct,
   deactivateOwnerProduct,
+  deleteOwnerProductPermanently,
   getOwnerProducts,
   updateOwnerProduct,
 } from '../../services/product.service';
@@ -223,10 +225,23 @@ export default function ProductsManagerPage() {
     }
   };
 
+  const handleDeleteProductPermanently = async (product) => {
+    setBusyId(`del:${product._id}`);
+    try {
+      await deleteOwnerProductPermanently(product._id);
+      setProducts((prev) => prev.filter((p) => p._id !== product._id));
+      toast.success(`Deleted ${product.name} completely.`);
+    } catch (err) {
+      toast.error(err?.message || 'Could not delete product.');
+    } finally {
+      setBusyId('');
+    }
+  };
+
   return (
     <DashboardShell
-      title="My Drinks"
-      description="Add new drinks, update photos and prices, or show/hide drinks on the Counter Portal."
+      title="My Products"
+      description="Add new products, update photos and prices, or show/hide products on the Counter Portal."
       actions={
         <>
           {isPrimaryOwner && (
@@ -239,7 +254,7 @@ export default function ProductsManagerPage() {
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#047857] to-[#047857] text-white text-xs font-bold shadow-sm hover:brightness-95 cursor-pointer"
             >
               <Plus className="h-4 w-4" />
-              <span>Add New Drink</span>
+              <span>Add a Product</span>
             </button>
           )}
           <RefreshButton
@@ -512,12 +527,12 @@ export default function ProductsManagerPage() {
                       className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#ECFDF5] hover:bg-[#047857] text-[#047857] hover:text-white text-xs font-bold transition-colors cursor-pointer"
                     >
                       <Edit3 className="h-3.5 w-3.5" />
-                      <span>Edit Drink</span>
+                      <span>Edit Product</span>
                     </button>
 
                     <button
                       type="button"
-                      disabled={busyId === product._id}
+                      disabled={busyId === product._id || busyId === `del:${product._id}`}
                       onClick={() => handleToggleStatus(product)}
                       className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold transition-colors cursor-pointer disabled:opacity-60 ${isActive
                           ? 'bg-white border-red-200 text-[#EF4444] hover:bg-red-50'
@@ -535,6 +550,17 @@ export default function ProductsManagerPage() {
                           <span>Show</span>
                         </>
                       )}
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={busyId === product._id || busyId === `del:${product._id}`}
+                      onClick={() => handleDeleteProductPermanently(product)}
+                      title="Delete product permanently"
+                      className="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-60"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      <span>{busyId === `del:${product._id}` ? '...' : 'Delete'}</span>
                     </button>
                   </div>
                 )}
