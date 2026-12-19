@@ -263,7 +263,7 @@ export default function InventoryPage() {
       });
       notify(
         isSodaTank
-          ? `Added ${formatVolume(qtyAmount, servingMl)} to ${productName}.`
+          ? `Added ${qtyAmount} bottles to ${productName}.`
           : `Added ${qtyAmount} pcs to ${productName}.`
       );
       setRefillLitres((prev) => ({ ...prev, [productId]: '' }));
@@ -277,12 +277,7 @@ export default function InventoryPage() {
   };
 
   const handleStockIn = async (row) => {
-    const isSodaTank =
-      row.product?.inventoryMode === 'soda_tank' ||
-      isPlanetSodaCategory(row.product?.category);
-    const qty = isSodaTank
-      ? litresToServings(refillLitres[row.pid], row.effective.servingMl)
-      : Math.round(Number(refillLitres[row.pid] || 0));
+    const qty = Math.round(Number(refillLitres[row.pid] || 0));
     await submitJuiceRefill(row.pid, row.product.name, qty, row.effective.servingMl);
   };
 
@@ -944,18 +939,18 @@ export default function InventoryPage() {
                         </span>
                       ) : isOut ? (
                         <span className="whitespace-nowrap px-3 py-1 rounded-full text-xs font-bold bg-red-50 text-[#EF4444] border border-red-200">
-                          {isSodaTank ? 'Tank Empty' : 'Out of Stock'}
+                          Out of Stock
                         </span>
                       ) : isLow ? (
                         <span className="whitespace-nowrap px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
                           {isSodaTank
-                            ? `Low (${formatVolume(effective.availableStock, stepMl)})`
+                            ? `Low (${effective.availableStock} bottles)`
                             : `Low (${solidAvailable} pcs)`}
                         </span>
                       ) : (
                         <span className="whitespace-nowrap px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                           {isSodaTank
-                            ? `${formatVolume(effective.availableStock, stepMl)} Left`
+                            ? `${effective.availableStock} bottles Left`
                             : `${solidAvailable} pcs Left`}
                         </span>
                       )}
@@ -1080,48 +1075,39 @@ export default function InventoryPage() {
                                 <button
                                   type="button"
                                   disabled={!isPrimaryOwner}
-                                  onClick={() => openActionModal(row, 'capacity')}
-                                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#ECFDF5]/80 border border-[#047857]/20 hover:border-[#047857] text-xs font-semibold text-[#0F172A] cursor-pointer disabled:cursor-default"
-                                >
-                                  <Boxes className="h-3.5 w-3.5 text-[#047857]" />
-                                  <span>Limit: {effective.tankLitres} L</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  disabled={!isPrimaryOwner}
                                   onClick={() => openActionModal(row, 'threshold')}
                                   className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50/80 border border-amber-200 hover:border-amber-400 text-xs font-semibold text-[#0F172A] cursor-pointer disabled:cursor-default"
                                 >
                                   <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
-                                  <span>Alert: {formatVolume(effective.lowStockThreshold, stepMl)}</span>
+                                  <span>Alert: {effective.lowStockThreshold} bottles</span>
                                 </button>
                               </div>
                               <span className="text-xs font-mono font-bold text-[#0F172A]">
-                                {formatVolume(effective.availableStock, stepMl)} / {effective.tankLitres} L
+                                {effective.availableStock} bottles Left
                               </span>
                             </div>
                             <div className="h-2 w-full rounded-full bg-gray-100 overflow-hidden">
                               <div
                                 className={`h-full rounded-full transition-all ${isOut ? 'bg-[#EF4444]' : isLow ? 'bg-amber-500' : 'bg-[#047857]'
                                   }`}
-                                style={{ width: `${tankPct}%` }}
+                                style={{ width: `${Math.min(100, effective.availableStock > 0 ? Math.max(12, Math.round((effective.availableStock / Math.max(effective.lowStockThreshold * 4, effective.availableStock)) * 100)) : 0)}%` }}
                               />
                             </div>
                           </div>
 
-                          {/* Compact Bottom Action Row (planet Sodas only) */}
+                          {/* Compact Bottom Action Row (planet Sodas direct bottle stock) */}
                           {isPrimaryOwner && (
                             <div className="relative z-10 mt-auto flex flex-wrap items-center justify-between gap-2 pt-0.5">
                               <div className="flex flex-wrap items-center gap-2">
                                 <input
                                   type="number"
-                                  min={stepMl / 1000}
-                                  step={stepMl / 1000}
+                                  min="1"
+                                  step="1"
                                   value={refillLitres[pid] ?? ''}
                                   onChange={(e) =>
                                     setRefillLitres((prev) => ({ ...prev, [pid]: e.target.value }))
                                   }
-                                  placeholder="Litres"
+                                  placeholder="Bottles"
                                   className="w-24 h-9 rounded-xl bg-white/95 border border-[#E2E8F0] px-3 text-xs font-mono text-[#0F172A] focus:outline-none focus:border-[#047857]"
                                 />
                                 <button
@@ -1130,35 +1116,17 @@ export default function InventoryPage() {
                                   onClick={() => handleStockIn(row)}
                                   className="h-9 px-3 rounded-xl bg-[#ECFDF5] border border-[#047857]/20 hover:bg-[#047857] text-xs font-bold text-[#047857] hover:text-white transition-colors cursor-pointer disabled:opacity-45"
                                 >
-                                  + Fill
+                                  + Add Bottles
                                 </button>
                                 <button
                                   type="button"
                                   disabled={submitting || effective.availableStock === 0}
-                                  onClick={() => handleQuickRemove(row, true)}
+                                  onClick={() => handleQuickRemove(row, false)}
                                   className="h-9 px-3 rounded-xl bg-red-50/80 border border-red-200 hover:bg-red-100 text-xs font-bold text-[#EF4444] transition-colors cursor-pointer disabled:opacity-45"
                                 >
-                                  — Remove Litres
+                                  — Remove
                                 </button>
                               </div>
-
-                              <button
-                                type="button"
-                                disabled={submitting || servingsNeededForFullTank === 0}
-                                onClick={() =>
-                                  submitJuiceRefill(
-                                    pid,
-                                    product.name,
-                                    servingsNeededForFullTank,
-                                    stepMl,
-                                    effective.availableStock === 0 ? 'INITIAL_STOCK' : 'STOCK_IN'
-                                  )
-                                }
-                                className="ml-auto h-9 px-4 rounded-xl bg-[#047857] hover:brightness-95 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-                              >
-                                <PackagePlus className="h-3.5 w-3.5" />
-                                <span>Fill Tank</span>
-                              </button>
                             </div>
                           )}
                         </>

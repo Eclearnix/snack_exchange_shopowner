@@ -627,7 +627,7 @@ export default function OwnerDashboard() {
                         <div className="flex items-center justify-between gap-2">
                           <div>
                             <span className="text-[10px] font-bold uppercase tracking-wider text-[#475569]">
-                              Price Per {stepMl} ml
+                              Price Per Bottle
                             </span>
                             <p className="text-2xl font-extrabold font-mono text-[#0F172A]">
                               {formatINR(item.currentPrice)}
@@ -665,10 +665,10 @@ export default function OwnerDashboard() {
                         </div>
                       </div>
 
-                      {/* Tank Remaining Bar */}
+                      {/* Bottles Remaining */}
                       <div className="rounded-xl bg-white border border-[#E2E8F0] p-3 space-y-1.5">
                         <div className="flex items-center justify-between gap-2 text-xs">
-                          <span className="font-bold text-[#0F172A]">Soda Left in Tank</span>
+                          <span className="font-bold text-[#0F172A]">Bottles Left in Inventory</span>
                           <span
                             className={`font-mono font-extrabold ${isEmpty
                                 ? 'text-[#EF4444]'
@@ -679,7 +679,7 @@ export default function OwnerDashboard() {
                           >
                             {item.needsSetup
                               ? 'Needs Setup'
-                              : `${formatVolume(item.availableStock, stepMl)} (${item.availableStock || 0} cups)`}
+                              : `${item.availableStock || 0} bottles`}
                           </span>
                         </div>
                         <div className="h-2.5 w-full rounded-full bg-gray-100 overflow-hidden">
