@@ -52,6 +52,7 @@ export default function ProductsManagerPage() {
   const [dietFilter, setDietFilter] = useState('all'); // 'all' | 'veg' | 'non_veg'
   const [modalOpen, setModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
+  const [deleteConfirmProduct, setDeleteConfirmProduct] = useState(null);
   const [busyId, setBusyId] = useState('');
   const toast = useToast();
 
@@ -555,7 +556,7 @@ export default function ProductsManagerPage() {
                     <button
                       type="button"
                       disabled={busyId === product._id || busyId === `del:${product._id}`}
-                      onClick={() => handleDeleteProductPermanently(product)}
+                      onClick={() => setDeleteConfirmProduct(product)}
                       title="Delete product permanently"
                       className="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-60"
                     >
@@ -579,6 +580,54 @@ export default function ProductsManagerPage() {
         onClose={() => setModalOpen(false)}
         onSave={handleSaveModal}
       />
+
+      {deleteConfirmProduct && (
+        <div className="fixed inset-0 z-50 bg-[#0F172A]/45 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-md rounded-2xl bg-white border border-[#E2E8F0] shadow-2xl overflow-hidden">
+            <div className="flex items-center gap-2.5 px-5 py-4 border-b border-[#E2E8F0] bg-[#FEF2F2]">
+              <div className="h-9 w-9 rounded-xl bg-red-600 text-white flex items-center justify-center shrink-0">
+                <Trash2 className="h-4 w-4" />
+              </div>
+              <div>
+                <h3 className="text-sm font-extrabold text-[#0F172A]">Delete Product Permanently?</h3>
+                <p className="text-xs text-[#DC2626] font-semibold">This action cannot be undone</p>
+              </div>
+            </div>
+            <div className="p-5 space-y-4 text-xs text-[#475569]">
+              <p>
+                Are you sure you want to permanently delete{' '}
+                <span className="font-extrabold text-[#0F172A]">{deleteConfirmProduct.name}</span>?
+                This will remove the product along with its stock, pricing config, and recipe from the system.
+              </p>
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E2E8F0]">
+                <button
+                  type="button"
+                  disabled={busyId === `del:${deleteConfirmProduct._id}`}
+                  onClick={() => setDeleteConfirmProduct(null)}
+                  className="px-4 py-2 rounded-xl bg-white border border-[#E2E8F0] text-xs font-bold text-[#0F172A] cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={busyId === `del:${deleteConfirmProduct._id}`}
+                  onClick={async () => {
+                    const target = deleteConfirmProduct;
+                    await handleDeleteProductPermanently(target);
+                    setDeleteConfirmProduct(null);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-xs font-extrabold text-white cursor-pointer disabled:opacity-60"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  <span>
+                    {busyId === `del:${deleteConfirmProduct._id}` ? 'Deleting...' : 'Yes, Delete Product'}
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </DashboardShell>
   );
 }
