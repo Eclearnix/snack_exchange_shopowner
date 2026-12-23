@@ -41,7 +41,6 @@ export default function OrderTrendsHeatmap({ orders = [] }) {
   const [metric, setMetric] = useState('count'); // 'count' | 'value'
   const [channel, setChannel] = useState('all'); // 'all' | 'walk_in' | 'online_delivery'
   const [period, setPeriod] = useState('today'); // 'today' | 'this_week' | 'this_month' | 'last_30' | 'all'
-  const [compareWithinDay, setCompareWithinDay] = useState(false);
   const [hovered, setHovered] = useState(null); // { dayIdx, hour, x, y }
 
   const filteredOrders = useMemo(() => {
@@ -136,7 +135,7 @@ export default function OrderTrendsHeatmap({ orders = [] }) {
         </div>
       </div>
 
-      {/* Metric Toggle + Compare Within Day */}
+      {/* Metric Toggle */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="inline-flex items-center gap-2">
           <button
@@ -162,25 +161,6 @@ export default function OrderTrendsHeatmap({ orders = [] }) {
             Order Value
           </button>
         </div>
-
-        <label className="inline-flex items-center gap-2.5 text-xs font-semibold text-[#475569] cursor-pointer select-none">
-          <span className="border-b border-dashed border-[#CBD5E1]">Compare within day</span>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={compareWithinDay}
-            onClick={() => setCompareWithinDay((v) => !v)}
-            className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors cursor-pointer ${
-              compareWithinDay ? 'bg-[#047857]' : 'bg-slate-300'
-            }`}
-          >
-            <span
-              className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
-                compareWithinDay ? 'translate-x-4.5' : 'translate-x-1'
-              }`}
-            />
-          </button>
-        </label>
       </div>
 
       {/* Heatmap Matrix */}
@@ -194,8 +174,7 @@ export default function OrderTrendsHeatmap({ orders = [] }) {
               {HOURS.map((hour) => {
                 const cell = matrix[dayIdx][hour];
                 const val = metric === 'value' ? cell.value : cell.count;
-                const denom = compareWithinDay ? rowMaxes[dayIdx] : globalMax;
-                const bg = getCellColor(val, denom);
+                const bg = getCellColor(val, globalMax);
                 const isSelected = hovered?.dayIdx === dayIdx && hovered?.hour === hour;
 
                 return (
