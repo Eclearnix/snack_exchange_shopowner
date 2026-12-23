@@ -276,65 +276,6 @@ export default function ProductsManagerPage() {
         <ViewOnlyBanner message="View-Only Access: Only the Main Owner can add, edit, upload photos for, or hide drinks." />
       )}
 
-      {isPrimaryOwner && (
-        <div
-          className={`mb-5 rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${allowCounterProductManipulation
-              ? 'bg-[#ECFDF5]/80 border-[#047857]/30'
-              : 'bg-white border-[#E2E8F0]'
-            }`}
-        >
-          <div className="flex items-start gap-3">
-            <div
-              className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 border ${allowCounterProductManipulation
-                  ? 'bg-[#047857] text-white border-[#047857]'
-                  : 'bg-[#FAFAFC] text-[#475569] border-[#E2E8F0]'
-                }`}
-            >
-              {allowCounterProductManipulation ? (
-                <Unlock className="h-4 w-4" />
-              ) : (
-                <Lock className="h-4 w-4" />
-              )}
-            </div>
-            <div>
-              <p className="text-sm font-extrabold text-[#0F172A]">
-                Counter Person Drink Management:{' '}
-                <span className={allowCounterProductManipulation ? 'text-[#047857]' : 'text-[#475569]'}>
-                  {allowCounterProductManipulation ? 'Enabled' : 'Disabled'}
-                </span>
-              </p>
-              <p className="text-xs text-[#475569] mt-0.5">
-                {allowCounterProductManipulation
-                  ? 'Manage Drinks and Soda Stock (Refill) are visible and accessible inside the Counter Portal right now.'
-                  : 'Turn this ON to show Manage Drinks and Soda Stock (Refill) inside the Counter Portal for your counter person.'}
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            disabled={counterAccessToggling}
-            onClick={toggleCounterProductManipulation}
-            className={`inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-bold shadow-sm cursor-pointer disabled:opacity-60 shrink-0 transition-colors ${allowCounterProductManipulation
-                ? 'bg-[#047857] hover:bg-[#047857] text-white'
-                : 'bg-[#0F172A] hover:bg-[#047857] text-white'
-              }`}
-          >
-            {allowCounterProductManipulation ? (
-              <>
-                <Unlock className="h-3.5 w-3.5" />
-                <span>{counterAccessToggling ? 'Updating...' : 'Enabled — Click to Turn OFF'}</span>
-              </>
-            ) : (
-              <>
-                <Lock className="h-3.5 w-3.5" />
-                <span>{counterAccessToggling ? 'Updating...' : 'Disabled — Click to Enable'}</span>
-              </>
-            )}
-          </button>
-        </div>
-      )}
-
       {/* Search & Filters */}
       <div className="mb-6 rounded-2xl bg-white border border-[#E2E8F0] p-4 shadow-sm flex flex-col md:flex-row md:items-center gap-3 justify-between">
         <div className="relative flex-1 max-w-md">
