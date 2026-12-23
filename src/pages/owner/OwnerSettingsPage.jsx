@@ -216,7 +216,7 @@ export default function OwnerSettingsPage() {
               <div>
                 <h2 className="text-base font-bold text-[#0F172A]">Menu Card Timings</h2>
                 <p className="text-xs text-[#475569]">
-                  Set how many minutes the PWA Menu Card stays open before alerting (10s prior) and exiting automatically.
+                  Set how many minutes a QR-scanned Menu Card stays open before alerting (10s prior) and exiting automatically.
                 </p>
               </div>
             </div>
