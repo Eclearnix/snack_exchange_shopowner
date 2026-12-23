@@ -11,6 +11,7 @@ import OwnerDashboard from './pages/owner/OwnerDashboard';
 import LiveMarketPage from './pages/owner/LiveMarketPage';
 import MarketTvPage from './pages/owner/MarketTvPage';
 import ProductsManagerPage from './pages/owner/ProductsManagerPage';
+import OwnerMenuCardPage from './pages/owner/OwnerMenuCardPage';
 import PricingConsolePage from './pages/owner/PricingConsolePage';
 import InventoryPage from './pages/owner/InventoryPage';
 import TeamAccessPage from './pages/owner/TeamAccessPage';
@@ -93,6 +94,14 @@ export default function App() {
                 element={
                   <ProtectedRoute>
                     <ProductsManagerPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/owner/menu-card"
+                element={
+                  <ProtectedRoute>
+                    <OwnerMenuCardPage />
                   </ProtectedRoute>
                 }
               />

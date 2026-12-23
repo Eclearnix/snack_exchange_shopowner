@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   Activity,
+  BookOpen,
   Boxes,
   ChevronDown,
   Crown,
@@ -35,6 +36,7 @@ import { useTvDisplayMode } from '../hooks/useTvDisplayMode';
 const OWNER_NAV_LINKS = [
   { label: 'Live Analytics', to: '/owner/dashboard', icon: LayoutDashboard },
   { label: 'Products', to: '/owner/products', icon: Package },
+  { label: 'Menu Card', to: '/owner/menu-card', icon: BookOpen },
   { label: 'Price & Trigger Manipulation', to: '/owner/price-manipulation', icon: SlidersHorizontal },
   { label: 'Product Stocks', to: '/owner/inventory', icon: Boxes },
   { label: 'SE POS', to: '/owner/pos', icon: ShoppingBag },
