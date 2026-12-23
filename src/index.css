@@ -80,3 +80,70 @@
 .animate-toast-progress {
   animation: toast-progress linear forwards;
 }
+
+
+/* Global Dark Theme Overrides */
+html.dark body {
+  background-color: #0B1220;
+  color: #F1F5F9;
+}
+
+html.dark .bg-\[\#F1F5F9\] {
+  background-color: #0B1220 !important;
+}
+
+html.dark .bg-white,
+html.dark .bg-white\/95,
+html.dark .bg-white\/90 {
+  background-color: #0F172A !important;
+}
+
+html.dark .bg-\[\#FAFAFC\],
+html.dark .bg-\[\#F8FAFC\],
+html.dark .bg-slate-50,
+html.dark .bg-gray-50,
+html.dark .bg-gray-100 {
+  background-color: #1E293B !important;
+}
+
+html.dark .border-\[\#E2E8F0\],
+html.dark .border-\[\#F1F5F9\],
+html.dark .border-slate-200,
+html.dark .border-gray-200 {
+  border-color: #334155 !important;
+}
+
+html.dark .text-\[\#0F172A\],
+html.dark .text-slate-900,
+html.dark .text-gray-900 {
+  color: #F8FAFC !important;
+}
+
+html.dark .text-\[\#475569\],
+html.dark .text-\[\#64748B\],
+html.dark .text-slate-600,
+html.dark .text-gray-600 {
+  color: #94A3B8 !important;
+}
+
+html.dark .bg-\[\#ECFDF5\],
+html.dark .bg-\[\#ECFDF5\]\/80,
+html.dark .bg-emerald-50 {
+  background-color: rgba(4, 120, 87, 0.22) !important;
+}
+
+html.dark .text-\[\#065F46\],
+html.dark .text-emerald-700,
+html.dark .text-emerald-800 {
+  color: #6EE7B7 !important;
+}
+
+html.dark .border-\[\#A7F3D0\] {
+  border-color: rgba(16, 185, 129, 0.35) !important;
+}
+
+html.dark input,
+html.dark select,
+html.dark textarea {
+  color: #F8FAFC;
+}
