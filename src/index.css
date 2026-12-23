@@ -84,18 +84,18 @@
 
 /* Global Dark Theme Overrides */
 html.dark body {
-  background-color: #0B1220;
+  background-color: #121212;
   color: #F1F5F9;
 }
 
 html.dark .bg-\[\#F1F5F9\] {
-  background-color: #0B1220 !important;
+  background-color: #121212 !important;
 }
 
 html.dark .bg-white,
 html.dark .bg-white\/95,
 html.dark .bg-white\/90 {
-  background-color: #0F172A !important;
+  background-color: #1A1A1A !important;
 }
 
 html.dark .bg-\[\#FAFAFC\],
@@ -103,14 +103,14 @@ html.dark .bg-\[\#F8FAFC\],
 html.dark .bg-slate-50,
 html.dark .bg-gray-50,
 html.dark .bg-gray-100 {
-  background-color: #1E293B !important;
+  background-color: #242424 !important;
 }
 
 html.dark .border-\[\#E2E8F0\],
 html.dark .border-\[\#F1F5F9\],
 html.dark .border-slate-200,
 html.dark .border-gray-200 {
-  border-color: #334155 !important;
+  border-color: #2F2F2F !important;
 }
 
 html.dark .text-\[\#0F172A\],
