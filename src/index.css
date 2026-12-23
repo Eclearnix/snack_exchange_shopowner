@@ -116,14 +116,20 @@ html.dark .border-gray-200 {
 html.dark .text-\[\#0F172A\],
 html.dark .text-slate-900,
 html.dark .text-gray-900 {
-  color: #F8FAFC !important;
+  color: #FFFFFF !important;
 }
 
 html.dark .text-\[\#475569\],
 html.dark .text-\[\#64748B\],
 html.dark .text-slate-600,
 html.dark .text-gray-600 {
-  color: #94A3B8 !important;
+  color: #F1F5F9 !important;
+}
+
+html.dark aside nav a:hover,
+html.dark aside nav a:hover * {
+  background-color: #047857 !important;
+  color: #FFFFFF !important;
 }
 
 html.dark .bg-\[\#ECFDF5\],
