@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, BookOpen, ChevronRight, Search } from 'lucide-react';
 import DashboardShell from '../../layouts/DashboardShell';
+import ProductImage from '../../components/common/ProductImage';
 import { useSocket } from '../../hooks/useSocket';
 import { getOwnerProducts } from '../../services/product.service';
 import { isNonVegProduct } from '../../utils/diet';
 import { formatINR } from '../../utils/format';
-import { getDefaultProductImage, resolveProductImageUrl } from '../../utils/image';
 
 const isSodaAddonOrReorderVariant = (product) => {
   const isSoda =
@@ -91,9 +91,7 @@ export default function OwnerMenuCardPage() {
     servingProducts.forEach((p) => {
       const cat = String(p.category || 'Menu Items').trim() || 'Menu Items';
       if (!map.has(cat)) {
-        const img =
-          resolveProductImageUrl(p.image) || getDefaultProductImage(p.name, cat);
-        map.set(cat, { name: cat, count: 0, vegCount: 0, nonVegCount: 0, image: img });
+        map.set(cat, { name: cat, count: 0, vegCount: 0, nonVegCount: 0, image: p.image || '' });
       }
       const entry = map.get(cat);
       entry.count += 1;
@@ -102,8 +100,8 @@ export default function OwnerMenuCardPage() {
       } else {
         entry.vegCount += 1;
       }
-      if (p.image && entry.image.startsWith('/images/')) {
-        entry.image = resolveProductImageUrl(p.image);
+      if (!entry.image && p.image) {
+        entry.image = p.image;
       }
     });
     return Array.from(map.values());
@@ -136,9 +134,6 @@ export default function OwnerMenuCardPage() {
 
   const renderDishCard = (product) => {
     const nonVeg = isNonVegProduct(product);
-    const imgSrc =
-      resolveProductImageUrl(product.image) ||
-      getDefaultProductImage(product.name, product.category);
     const variants = sodaVariantMap.get(stripVariantSuffix(product.name));
 
     return (
@@ -147,15 +142,12 @@ export default function OwnerMenuCardPage() {
         className="rounded-2xl bg-[#FAFAFC] hover:bg-white border border-[#E2E8F0] hover:border-[#047857]/40 p-3.5 transition-all flex gap-3.5 items-start shadow-2xs"
       >
         <div className="relative h-24 w-24 sm:h-28 sm:w-28 rounded-xl overflow-hidden bg-white border border-[#E2E8F0] p-1 shrink-0 flex items-center justify-center">
-          <img
-            src={imgSrc}
+          <ProductImage
+            src={product.image}
             alt={product.name}
-            onError={(e) => {
-              e.currentTarget.onerror = null;
-              e.currentTarget.src = getDefaultProductImage(product.name, product.category);
-            }}
-            className="h-full w-full object-contain"
-            loading="lazy"
+            category={product.category}
+            variant="banner"
+            className="h-full w-full"
           />
           <span
             title={nonVeg ? 'Non-Veg' : 'Veg'}
@@ -281,15 +273,12 @@ export default function OwnerMenuCardPage() {
                   className="group rounded-2xl bg-white border border-[#E2E8F0] hover:border-[#047857] overflow-hidden text-left shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col"
                 >
                   <div className="relative h-28 sm:h-40 w-full bg-white border-b border-[#F1F5F9] p-2 overflow-hidden flex items-center justify-center">
-                    <img
+                    <ProductImage
                       src={cat.image}
                       alt={cat.name}
-                      onError={(e) => {
-                        e.currentTarget.onerror = null;
-                        e.currentTarget.src = getDefaultProductImage('', cat.name);
-                      }}
-                      className="h-full w-full object-contain group-hover:scale-105 transition-transform duration-300"
-                      loading="lazy"
+                      category={cat.name}
+                      variant="banner"
+                      className="h-full w-full group-hover:scale-105 transition-transform duration-300"
                     />
                     <span className="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#ECFDF5]/95 text-[#065F46] border border-[#A7F3D0] shadow-xs">
                       {cat.count} {cat.count === 1 ? 'item' : 'items'}
