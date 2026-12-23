@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   ArrowRight,
   Boxes,
+  Clock,
   Eye,
   EyeOff,
   KeyRound,
@@ -19,7 +20,11 @@ import ViewOnlyBanner from '../../components/common/ViewOnlyBanner';
 import { useAuth } from '../../hooks/useAuth';
 import { useSocket } from '../../hooks/useSocket';
 import { useToast } from '../../hooks/useToast';
-import { getShopSettings, updateCounterAccessPin } from '../../services/settings.service';
+import {
+  getShopSettings,
+  updateCounterAccessPin,
+  updateMenuCardTimings,
+} from '../../services/settings.service';
 
 export default function OwnerSettingsPage() {
   const { isPrimaryOwner } = useAuth();
@@ -34,14 +39,41 @@ export default function OwnerSettingsPage() {
   const [pinInput, setPinInput] = useState('');
   const [showPin, setShowPin] = useState(false);
   const [savingPin, setSavingPin] = useState(false);
+  const [menuCardMinutes, setMenuCardMinutes] = useState('5');
+  const [savedMenuCardMinutes, setSavedMenuCardMinutes] = useState(5);
+  const [savingMenuTimings, setSavingMenuTimings] = useState(false);
 
   useEffect(() => {
     getShopSettings()
       .then((res) => {
         setPinEnabled(Boolean(res?.data?.settings?.counterPinEnabled));
+        const mins = Number(res?.data?.settings?.menuCardDurationMin || 5);
+        setSavedMenuCardMinutes(mins);
+        setMenuCardMinutes(String(mins));
       })
       .catch(() => {});
   }, []);
+
+  const handleSaveMenuTimings = async (e) => {
+    e.preventDefault();
+    const mins = Math.round(Number(menuCardMinutes));
+    if (!Number.isFinite(mins) || mins < 1 || mins > 120) {
+      toast.error('Please enter Menu Card timing between 1 and 120 minutes.');
+      return;
+    }
+    setSavingMenuTimings(true);
+    try {
+      const res = await updateMenuCardTimings(mins);
+      const updated = Number(res?.data?.settings?.menuCardDurationMin ?? mins);
+      setSavedMenuCardMinutes(updated);
+      setMenuCardMinutes(String(updated));
+      toast.success(`Menu Card session timing saved (${updated} min).`);
+    } catch (err) {
+      toast.error(err.message || 'Could not save Menu Card timings.');
+    } finally {
+      setSavingMenuTimings(false);
+    }
+  };
 
   const handleSavePin = async (e) => {
     e.preventDefault();
@@ -169,6 +201,53 @@ export default function OwnerSettingsPage() {
                 className="rounded-xl bg-[#047857] hover:brightness-95 px-5 py-2.5 text-xs font-bold text-white shadow-sm transition-all cursor-pointer disabled:opacity-50"
               >
                 {savingPin ? 'Saving...' : pinEnabled ? 'Update 6-Digit Password' : 'Set 6-Digit Password'}
+              </button>
+            </form>
+          )}
+        </div>
+
+        {/* Menu Card Timings */}
+        <div className="rounded-2xl bg-white border border-[#E2E8F0] p-6 shadow-sm space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <div className="h-9 w-9 rounded-xl bg-[#ECFDF5] flex items-center justify-center">
+                <Clock className="h-4 w-4 text-[#047857]" />
+              </div>
+              <div>
+                <h2 className="text-base font-bold text-[#0F172A]">Menu Card Timings</h2>
+                <p className="text-xs text-[#475569]">
+                  Set how many minutes the PWA Menu Card stays open before alerting (10s prior) and exiting automatically.
+                </p>
+              </div>
+            </div>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border bg-[#ECFDF5] text-[#047857] border-[#047857]/30">
+              <Clock className="h-3.5 w-3.5" />
+              Active: {savedMenuCardMinutes} {savedMenuCardMinutes === 1 ? 'min' : 'mins'}
+            </span>
+          </div>
+
+          {isPrimaryOwner && (
+            <form onSubmit={handleSaveMenuTimings} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <div className="flex items-center gap-2 max-w-xs">
+                <input
+                  type="number"
+                  min={1}
+                  max={120}
+                  step={1}
+                  value={menuCardMinutes}
+                  onChange={(e) => setMenuCardMinutes(e.target.value)}
+                  placeholder="Minutes (e.g. 5)"
+                  className="w-32 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] focus:border-[#047857] focus:bg-white focus:outline-none px-4 py-2.5 text-sm font-mono font-bold text-[#0F172A]"
+                  required
+                />
+                <span className="text-xs font-bold text-[#475569]">minutes</span>
+              </div>
+              <button
+                type="submit"
+                disabled={savingMenuTimings}
+                className="rounded-xl bg-[#047857] hover:brightness-95 px-5 py-2.5 text-xs font-bold text-white shadow-sm transition-all cursor-pointer disabled:opacity-50"
+              >
+                {savingMenuTimings ? 'Saving...' : 'Save Menu Card Timing'}
               </button>
             </form>
           )}
