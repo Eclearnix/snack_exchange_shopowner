@@ -206,8 +206,8 @@ export default function DashboardShell({ title, description, actions = null, chi
                   title={item.label}
                   className={`flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-[13px] transition-colors whitespace-nowrap ${
                     isActive
-                      ? 'text-[#047857] dark:text-[#6EE7B7] font-semibold bg-transparent'
-                      : 'text-[#64748B] dark:text-white font-medium hover:text-white hover:bg-[#047857]'
+                      ? 'text-[#047857] font-semibold bg-transparent'
+                      : 'text-[#64748B] font-medium hover:text-[#047857] hover:bg-gray-50/70'
                   }`}
                 >
                   <Icon className="h-[18px] w-[18px] shrink-0" />
