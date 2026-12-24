@@ -88,22 +88,37 @@ html.dark body {
   color: #F1F5F9;
 }
 
-html.dark .bg-\[\#F1F5F9\] {
+html.dark [class*="bg-[#F1F5F9]"] {
   background-color: #121212 !important;
 }
 
 html.dark .bg-white,
-html.dark .bg-white\/95,
-html.dark .bg-white\/90 {
+html.dark [class*="bg-white/"] {
   background-color: #1A1A1A !important;
 }
 
-html.dark .bg-\[\#FAFAFC\],
-html.dark .bg-\[\#F8FAFC\],
+html.dark [class*="bg-[#FAFAFC]"],
+html.dark [class*="bg-[#F8FAFC]"],
 html.dark .bg-slate-50,
+html.dark .bg-slate-100,
 html.dark .bg-gray-50,
-html.dark .bg-gray-100 {
+html.dark .bg-gray-100,
+html.dark .bg-gray-200 {
   background-color: #242424 !important;
+}
+
+html.dark [class*="from-white"] {
+  --tw-gradient-from: rgba(26, 26, 26, 0.92) var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: rgba(26, 26, 26, 0) var(--tw-gradient-to-position) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
+}
+
+html.dark [class*="via-white"] {
+  --tw-gradient-stops: var(--tw-gradient-from), rgba(26, 26, 26, 0.85) var(--tw-gradient-via-position), var(--tw-gradient-to) !important;
+}
+
+html.dark [class*="to-[#F1F5F9]"] {
+  --tw-gradient-to: rgba(18, 18, 18, 0.92) var(--tw-gradient-to-position) !important;
 }
 
 html.dark .border-\[\#E2E8F0\],
@@ -115,15 +130,29 @@ html.dark .border-gray-200 {
 
 html.dark .text-\[\#0F172A\],
 html.dark .text-slate-900,
-html.dark .text-gray-900 {
+html.dark .text-slate-800,
+html.dark .text-slate-700,
+html.dark .text-gray-900,
+html.dark .text-gray-800,
+html.dark .text-gray-700 {
   color: #FFFFFF !important;
 }
 
 html.dark .text-\[\#475569\],
 html.dark .text-\[\#64748B\],
 html.dark .text-slate-600,
-html.dark .text-gray-600 {
-  color: #F1F5F9 !important;
+html.dark .text-slate-500,
+html.dark .text-gray-600,
+html.dark .text-gray-500 {
+  color: #E2E8F0 !important;
+}
+
+html.dark .bg-red-50 {
+  background-color: rgba(220, 38, 38, 0.18) !important;
+}
+
+html.dark .bg-amber-50 {
+  background-color: rgba(217, 119, 6, 0.18) !important;
 }
 
 html.dark aside nav a {
