@@ -196,3 +196,47 @@ html.dark select,
 html.dark textarea {
   color: #F8FAFC;
 }
+
+
+/* Dark mode overrides for Toast titles, muted labels, and responsive desktop white buttons */
+html.dark .text-emerald-950,
+html.dark .text-emerald-900 {
+  color: #6EE7B7 !important;
+}
+
+html.dark .text-red-950,
+html.dark .text-red-900,
+html.dark .text-red-800,
+html.dark .text-red-700,
+html.dark .text-red-600 {
+  color: #FCA5A5 !important;
+}
+
+html.dark .text-amber-950,
+html.dark .text-amber-900,
+html.dark .text-amber-800,
+html.dark .text-amber-700,
+html.dark .text-amber-600 {
+  color: #FCD34D !important;
+}
+
+html.dark .text-blue-950,
+html.dark .text-blue-900,
+html.dark .text-blue-800,
+html.dark .text-blue-700 {
+  color: #93C5FD !important;
+}
+
+html.dark .bg-blue-50 {
+  background-color: rgba(59, 130, 246, 0.18) !important;
+}
+
+html.dark .text-gray-400,
+html.dark .text-slate-400 {
+  color: #CBD5E1 !important;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #94A3B8 !important;
+}
