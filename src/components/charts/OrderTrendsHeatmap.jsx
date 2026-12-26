@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import SnackSelect from '../common/SnackSelect';
 import { formatINR } from '../../utils/format';
 
 const DAYS = [
@@ -110,28 +111,36 @@ export default function OrderTrendsHeatmap({ orders = [] }) {
         <div className="flex flex-wrap items-center gap-3 text-xs">
           <div className="flex items-center gap-1.5">
             <span className="text-[#475569] font-medium">Sales Channel:</span>
-            <select
-              value={channel}
-              onChange={(e) => setChannel(e.target.value)}
-              className="h-8 rounded-lg bg-[#FAFAFC] border border-[#E2E8F0] px-2 font-bold text-[#047857] focus:outline-none focus:border-[#047857] cursor-pointer"
-            >
-              <option value="all">All</option>
-              <option value="walk_in">Walk-in</option>
-              <option value="online_delivery">Online Delivery</option>
-            </select>
+            <div className="w-36">
+              <SnackSelect
+                value={channel}
+                onChange={setChannel}
+                size="sm"
+                searchable={false}
+                options={[
+                  { value: 'all', label: 'All' },
+                  { value: 'walk_in', label: 'Walk-in' },
+                  { value: 'online_delivery', label: 'Online Delivery' },
+                ]}
+              />
+            </div>
           </div>
 
-          <select
-            value={period}
-            onChange={(e) => setPeriod(e.target.value)}
-            className="h-8 rounded-lg bg-[#FAFAFC] border border-[#E2E8F0] px-2.5 font-bold text-[#0F172A] focus:outline-none focus:border-[#047857] cursor-pointer"
-          >
-            <option value="today">Today</option>
-            <option value="this_week">This Week</option>
-            <option value="this_month">This Month</option>
-            <option value="last_30">Last 30 Days</option>
-            <option value="all">All Time</option>
-          </select>
+          <div className="w-36">
+            <SnackSelect
+              value={period}
+              onChange={setPeriod}
+              size="sm"
+              searchable={false}
+              options={[
+                { value: 'today', label: 'Today' },
+                { value: 'this_week', label: 'This Week' },
+                { value: 'this_month', label: 'This Month' },
+                { value: 'last_30', label: 'Last 30 Days' },
+                { value: 'all', label: 'All Time' },
+              ]}
+            />
+          </div>
         </div>
       </div>
 

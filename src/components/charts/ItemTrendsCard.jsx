@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import ProductImage from '../common/ProductImage';
+import SnackSelect from '../common/SnackSelect';
 import { formatINR } from '../../utils/format';
 
 const getUnitLabel = (name = '', category = '') => {
@@ -80,16 +81,20 @@ export default function ItemTrendsCard({ orders = [], products = [] }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-base font-bold text-[#0F172A]">Item Trends</h2>
 
-        <select
-          value={period}
-          onChange={(e) => setPeriod(e.target.value)}
-          className="h-8 rounded-lg bg-[#FAFAFC] border border-[#E2E8F0] px-2.5 text-xs font-bold text-[#0F172A] focus:outline-none focus:border-[#047857] cursor-pointer"
-        >
-          <option value="today">Today</option>
-          <option value="this_week">This Week</option>
-          <option value="this_month">This Month</option>
-          <option value="all">All Time</option>
-        </select>
+        <div className="w-36">
+          <SnackSelect
+            value={period}
+            onChange={setPeriod}
+            size="sm"
+            searchable={false}
+            options={[
+              { value: 'today', label: 'Today' },
+              { value: 'this_week', label: 'This Week' },
+              { value: 'this_month', label: 'This Month' },
+              { value: 'all', label: 'All Time' },
+            ]}
+          />
+        </div>
       </div>
 
       <div className="inline-flex items-center gap-2">

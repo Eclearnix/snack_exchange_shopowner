@@ -22,6 +22,7 @@ import DashboardShell from '../../layouts/DashboardShell';
 import ProductImage from '../../components/common/ProductImage';
 import RefreshButton from '../../components/common/RefreshButton';
 import ViewOnlyBanner from '../../components/common/ViewOnlyBanner';
+import SnackSelect from '../../components/common/SnackSelect';
 import { useAuth } from '../../hooks/useAuth';
 import { useSocket } from '../../hooks/useSocket';
 import { useToast } from '../../hooks/useToast';
@@ -536,17 +537,14 @@ export default function SePosPage() {
               </div>
               <div>
                 <label className="block text-[11px] font-bold text-[#0F172A] mb-1">Unit</label>
-                <select
+                <SnackSelect
                   value={newIngForm.unit}
-                  onChange={(e) => setNewIngForm((p) => ({ ...p, unit: e.target.value }))}
-                  className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3 text-xs text-[#0F172A]"
-                >
-                  {UNITS.map((u) => (
-                    <option key={u} value={u}>
-                      {u}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(nextUnit) => setNewIngForm((p) => ({ ...p, unit: nextUnit }))}
+                  size="sm"
+                  searchable={false}
+                  options={UNITS.map((u) => ({ value: u, label: u }))}
+                  className="h-9"
+                />
               </div>
               <div>
                 <label className="block text-[11px] font-bold text-[#0F172A] mb-1">
@@ -1226,32 +1224,31 @@ export default function SePosPage() {
                       key={idx}
                       className="grid grid-cols-12 gap-2 items-center bg-[#FAFAFC] border border-[#E2E8F0] rounded-xl p-2.5"
                     >
-                      <select
-                        required
-                        value={line.ingredientId}
-                        onChange={(e) => {
-                          const nextId = e.target.value;
-                          const nextIng = ingredientById.get(String(nextId));
-                          setRecipeModal((prev) => {
-                            if (!prev) return null;
-                            const nextLines = [...prev.lines];
-                            nextLines[idx] = {
-                              ...nextLines[idx],
-                              ingredientId: nextId,
-                              unit: nextIng?.unit || 'g',
-                            };
-                            return { ...prev, lines: nextLines };
-                          });
-                        }}
-                        className="col-span-5 h-9 rounded-lg bg-white border border-[#E2E8F0] px-2.5 text-xs font-semibold"
-                      >
-                        <option value="">-- Select Ingredient --</option>
-                        {ingredients.map((ing) => (
-                          <option key={ing._id} value={ing._id}>
-                            {ing.name} ({ing.currentStock} {ing.unit})
-                          </option>
-                        ))}
-                      </select>
+                      <div className="col-span-5">
+                        <SnackSelect
+                          value={line.ingredientId}
+                          size="sm"
+                          placeholder="-- Select Ingredient --"
+                          onChange={(nextId) => {
+                            const nextIng = ingredientById.get(String(nextId));
+                            setRecipeModal((prev) => {
+                              if (!prev) return null;
+                              const nextLines = [...prev.lines];
+                              nextLines[idx] = {
+                                ...nextLines[idx],
+                                ingredientId: nextId,
+                                unit: nextIng?.unit || 'g',
+                              };
+                              return { ...prev, lines: nextLines };
+                            });
+                          }}
+                          options={ingredients.map((ing) => ({
+                            value: ing._id,
+                            label: `${ing.name} (${ing.currentStock} ${ing.unit})`,
+                          }))}
+                          className="h-9 rounded-lg bg-white"
+                        />
+                      </div>
                       <input
                         type="number"
                         min="0.001"
@@ -1270,25 +1267,23 @@ export default function SePosPage() {
                         placeholder="Qty e.g. 150"
                         className="col-span-3 h-9 rounded-lg bg-white border border-[#E2E8F0] px-2.5 text-xs font-mono"
                       />
-                      <select
-                        value={line.unit}
-                        onChange={(e) => {
-                          const nextUnit = e.target.value;
-                          setRecipeModal((prev) => {
-                            if (!prev) return null;
-                            const nextLines = [...prev.lines];
-                            nextLines[idx] = { ...nextLines[idx], unit: nextUnit };
-                            return { ...prev, lines: nextLines };
-                          });
-                        }}
-                        className="col-span-3 h-9 rounded-lg bg-white border border-[#E2E8F0] px-2 text-xs"
-                      >
-                        {allowedUnits.map((u) => (
-                          <option key={u} value={u}>
-                            {u}
-                          </option>
-                        ))}
-                      </select>
+                      <div className="col-span-3">
+                        <SnackSelect
+                          value={line.unit}
+                          size="sm"
+                          searchable={false}
+                          onChange={(nextUnit) => {
+                            setRecipeModal((prev) => {
+                              if (!prev) return null;
+                              const nextLines = [...prev.lines];
+                              nextLines[idx] = { ...nextLines[idx], unit: nextUnit };
+                              return { ...prev, lines: nextLines };
+                            });
+                          }}
+                          options={allowedUnits.map((u) => ({ value: u, label: u }))}
+                          className="h-9 rounded-lg bg-white"
+                        />
+                      </div>
                       <button
                         type="button"
                         onClick={() =>
@@ -1353,17 +1348,14 @@ export default function SePosPage() {
                   </div>
                   <div>
                     <label className="block text-[10px] font-bold mb-1">Unit</label>
-                    <select
+                    <SnackSelect
                       value={inlineIngForm.unit}
-                      onChange={(e) => setInlineIngForm((p) => ({ ...p, unit: e.target.value }))}
-                      className="w-full h-8 rounded-lg bg-white border border-[#E2E8F0] px-2 text-xs"
-                    >
-                      {UNITS.map((u) => (
-                        <option key={u} value={u}>
-                          {u}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={(nextUnit) => setInlineIngForm((p) => ({ ...p, unit: nextUnit }))}
+                      size="sm"
+                      searchable={false}
+                      options={UNITS.map((u) => ({ value: u, label: u }))}
+                      className="h-8 rounded-lg bg-white"
+                    />
                   </div>
                   <div>
                     <label className="block text-[10px] font-bold mb-1">Stock</label>

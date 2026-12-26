@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ImagePlus, Trash2, Upload, X } from 'lucide-react';
+import SnackSelect from '../common/SnackSelect';
 import { useToast } from '../../hooks/useToast';
 import { uploadOwnerProductImage } from '../../services/product.service';
 import {
@@ -377,18 +378,13 @@ export default function ProductFormModal({
                 className="w-full rounded-xl bg-white border border-[#E2E8F0] px-3.5 py-2 text-sm text-[#0F172A] focus:outline-none focus:border-[#047857]"
               />
             ) : (
-              <select
-                name="category"
+              <SnackSelect
                 value={form.category}
-                onChange={handleChange}
-                className="w-full rounded-xl bg-white border border-[#E2E8F0] px-3.5 py-2 text-sm font-semibold text-[#0F172A] focus:outline-none focus:border-[#047857]"
-              >
-                {allCategoryOptions.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
-                  </option>
-                ))}
-              </select>
+                onChange={(nextVal) => handleChange({ target: { name: 'category', value: nextVal } })}
+                options={allCategoryOptions.map((cat) => ({ value: cat, label: cat }))}
+                placeholder="Select Category"
+                className="bg-white"
+              />
             )}
           </div>
 
@@ -630,15 +626,15 @@ export default function ProductFormModal({
             <label className="block text-xs font-semibold text-[#0F172A] mb-1">
               Show on Counter Portal?
             </label>
-            <select
-              name="status"
+            <SnackSelect
               value={form.status}
-              onChange={handleChange}
-              className="w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3.5 py-2 text-sm text-[#0F172A] focus:outline-none focus:border-[#047857] focus:bg-white"
-            >
-              <option value="active">Yes — Show to Counter Person</option>
-              <option value="inactive">No — Hide from Counter Portal</option>
-            </select>
+              onChange={(nextVal) => handleChange({ target: { name: 'status', value: nextVal } })}
+              searchable={false}
+              options={[
+                { value: 'active', label: 'Yes — Show to Counter Person' },
+                { value: 'inactive', label: 'No — Hide from Counter Portal' },
+              ]}
+            />
           </div>
 
           <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-[#E2E8F0]">

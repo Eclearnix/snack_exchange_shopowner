@@ -13,6 +13,7 @@ import DashboardShell from '../../layouts/DashboardShell';
 import ProductImage from '../../components/common/ProductImage';
 import ProductCardBackground from '../../components/common/ProductCardBackground';
 import CategoryDietBrowser from '../../components/common/CategoryDietBrowser';
+import SnackSelect from '../../components/common/SnackSelect';
 import RefreshButton from '../../components/common/RefreshButton';
 import ViewOnlyBanner from '../../components/common/ViewOnlyBanner';
 import ProductFormModal from '../../components/products/ProductFormModal';
@@ -308,17 +309,14 @@ export default function ProductsManagerPage() {
             </button>
           ))}
 
-          <select
-            value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value)}
-            className="h-8 rounded-lg bg-[#FAFAFC] border border-[#E2E8F0] px-2.5 text-xs font-semibold text-[#0F172A] focus:outline-none focus:border-[#047857]"
-          >
-            {categories.map((cat) => (
-              <option key={cat} value={cat}>
-                {cat}
-              </option>
-            ))}
-          </select>
+          <div className="w-44">
+            <SnackSelect
+              value={categoryFilter}
+              onChange={setCategoryFilter}
+              size="sm"
+              options={categories.map((cat) => ({ value: cat, label: cat }))}
+            />
+          </div>
         </div>
       </div>
 
