@@ -116,6 +116,11 @@ const PRODUCT_IMAGE_RULES = [
 ];
 
 export const getDefaultProductImage = (name = '', category = '') => {
+  const cleanName = String(name || '').trim();
+  if (cleanName) {
+    const nameMatch = PRODUCT_IMAGE_RULES.find((rule) => rule.pattern.test(cleanName));
+    if (nameMatch) return nameMatch.image;
+  }
   const haystack = `${name} ${category}`.trim();
   const matched = PRODUCT_IMAGE_RULES.find((rule) => rule.pattern.test(haystack));
   return matched ? matched.image : '/images/products/planet-soda.jpg';

@@ -145,7 +145,6 @@ export default function OwnerMenuCardPage() {
           <ProductImage
             src={product.image}
             alt={product.name}
-            category={product.category}
             variant="banner"
             className="h-full w-full"
           />
