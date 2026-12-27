@@ -7,6 +7,7 @@ import {
   EyeOff,
   KeyRound,
   Lock,
+  Megaphone,
   Printer,
   ShieldCheck,
   SlidersHorizontal,
@@ -255,6 +256,22 @@ export default function OwnerSettingsPage() {
 
         {/* Quick Control Shortcuts */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <Link
+            to="/owner/advertisements"
+            className="rounded-2xl bg-white border border-[#E2E8F0] hover:border-[#047857] p-5 shadow-sm flex items-center justify-between gap-4 transition-all"
+          >
+            <div className="flex items-center gap-3">
+              <div className="h-10 w-10 rounded-xl bg-[#ECFDF5] flex items-center justify-center">
+                <Megaphone className="h-5 w-5 text-[#047857]" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-[#0F172A]">Advertisements</h3>
+                <p className="text-xs text-[#475569]">Upload up to 5 rotating images or 1 video for QR Menu Card</p>
+              </div>
+            </div>
+            <ArrowRight className="h-4 w-4 text-[#047857]" />
+          </Link>
+
           <Link
             to="/owner/printer-settings"
             className="rounded-2xl bg-white border border-[#E2E8F0] hover:border-[#047857] p-5 shadow-sm flex items-center justify-between gap-4 transition-all"

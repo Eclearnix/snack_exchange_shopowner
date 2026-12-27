@@ -10,3 +10,5 @@ export const updatePrinterTemplate = (payload) => api.put('/settings/printer-tem
 
 export const updateMenuCardTimings = (menuCardDurationMin) =>
   api.patch('/settings/menu-card-timings', { menuCardDurationMin });
+
+export const updateAdvertisements = (payload) => api.put('/settings/advertisements', payload);

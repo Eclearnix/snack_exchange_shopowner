@@ -18,6 +18,7 @@ import TeamAccessPage from './pages/owner/TeamAccessPage';
 import OwnerProfilePage from './pages/owner/OwnerProfilePage';
 import OwnerSettingsPage from './pages/owner/OwnerSettingsPage';
 import OwnerPrinterSettingsPage from './pages/owner/OwnerPrinterSettingsPage';
+import OwnerAdvertisementsPage from './pages/owner/OwnerAdvertisementsPage';
 import OwnerBillsPage from './pages/owner/OwnerBillsPage';
 import OwnerPurchaseCostPage from './pages/owner/OwnerPurchaseCostPage';
 import SePosPage from './pages/owner/SePosPage';
@@ -184,6 +185,14 @@ export default function App() {
                 element={
                   <ProtectedRoute>
                     <OwnerPrinterSettingsPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/owner/advertisements"
+                element={
+                  <ProtectedRoute>
+                    <OwnerAdvertisementsPage />
                   </ProtectedRoute>
                 }
               />
