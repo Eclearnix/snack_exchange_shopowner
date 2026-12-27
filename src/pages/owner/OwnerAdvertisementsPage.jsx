@@ -138,6 +138,45 @@ export default function OwnerAdvertisementsPage() {
     }
   };
 
+  const handleRemoveImage = async (idx) => {
+    const nextImages = images.filter((_, i) => i !== idx);
+    setImages(nextImages);
+    const sec = Math.min(60, Math.max(2, Math.round(Number(slideIntervalSec || 4))));
+    setSaving(true);
+    try {
+      await updateAdvertisements({
+        mode,
+        images: nextImages,
+        video: video.trim(),
+        slideIntervalSec: sec,
+      });
+      toast.success('Advertisement image deleted.');
+    } catch (err) {
+      toast.error(err.message || 'Could not delete advertisement image.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleRemoveVideo = async () => {
+    setVideo('');
+    const sec = Math.min(60, Math.max(2, Math.round(Number(slideIntervalSec || 4))));
+    setSaving(true);
+    try {
+      await updateAdvertisements({
+        mode,
+        images: images.slice(0, 5),
+        video: '',
+        slideIntervalSec: sec,
+      });
+      toast.success('Advertisement video deleted.');
+    } catch (err) {
+      toast.error(err.message || 'Could not delete advertisement video.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
     <DashboardShell
       title="Advertisements"
@@ -271,10 +310,9 @@ export default function OwnerAdvertisementsPage() {
                       {isPrimaryOwner && (
                         <button
                           type="button"
-                          onClick={() =>
-                            setImages((prev) => prev.filter((_, i) => i !== idx))
-                          }
-                          className="absolute top-2 right-2 h-8 w-8 rounded-xl bg-red-600 hover:bg-red-700 text-white flex items-center justify-center shadow-sm cursor-pointer"
+                          disabled={saving}
+                          onClick={() => handleRemoveImage(idx)}
+                          className="absolute top-2 right-2 h-8 w-8 rounded-xl bg-red-600 hover:bg-red-700 text-white flex items-center justify-center shadow-sm cursor-pointer disabled:opacity-50"
                           title="Remove image"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -323,8 +361,9 @@ export default function OwnerAdvertisementsPage() {
                   {isPrimaryOwner && (
                     <button
                       type="button"
-                      onClick={() => setVideo('')}
-                      className="absolute top-2 right-2 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold shadow-sm cursor-pointer"
+                      disabled={saving}
+                      onClick={handleRemoveVideo}
+                      className="absolute top-2 right-2 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold shadow-sm cursor-pointer disabled:opacity-50"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                       <span>Remove Video</span>
