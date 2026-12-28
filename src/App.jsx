@@ -21,6 +21,7 @@ import OwnerPrinterSettingsPage from './pages/owner/OwnerPrinterSettingsPage';
 import OwnerAdvertisementsPage from './pages/owner/OwnerAdvertisementsPage';
 import OwnerBillsPage from './pages/owner/OwnerBillsPage';
 import OwnerPurchaseCostPage from './pages/owner/OwnerPurchaseCostPage';
+import OwnerStockAlertsPage from './pages/owner/OwnerStockAlertsPage';
 import SePosPage from './pages/owner/SePosPage';
 
 function RootRedirect() {
@@ -161,6 +162,14 @@ export default function App() {
                 element={
                   <ProtectedRoute>
                     <OwnerPurchaseCostPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/owner/stock-alerts"
+                element={
+                  <ProtectedRoute>
+                    <OwnerStockAlertsPage />
                   </ProtectedRoute>
                 }
               />

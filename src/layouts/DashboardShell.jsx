@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   Activity,
+  AlertTriangle,
   BookOpen,
   Boxes,
   ChevronDown,
@@ -39,6 +40,7 @@ const OWNER_NAV_LINKS = [
   { label: 'Products', to: '/owner/products', icon: Package },
   { label: 'Menu Card', to: '/owner/menu-card', icon: BookOpen },
   { label: 'Product Stocks', to: '/owner/inventory', icon: Boxes },
+  { label: 'Low & Out Stock', to: '/owner/stock-alerts', icon: AlertTriangle },
   { label: 'SE POS', to: '/owner/pos', icon: ShoppingBag },
   { label: 'Purchase Cost', to: '/owner/purchase-cost', icon: Wallet },
   { label: 'Bill History', to: '/owner/bills', icon: Receipt },

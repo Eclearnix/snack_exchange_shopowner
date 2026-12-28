@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { IndianRupee, RefreshCw, Search, Trash2, Wallet } from 'lucide-react';
+import {
+  IndianRupee,
+  RefreshCw,
+  Search,
+  Trash2,
+  Wallet,
+} from 'lucide-react';
+import ExportDropdown from '../../components/common/ExportDropdown';
 import DashboardShell from '../../layouts/DashboardShell';
 import { useAuth } from '../../hooks/useAuth';
 import { useSocket } from '../../hooks/useSocket';
@@ -9,6 +16,11 @@ import {
   deletePurchaseCost,
   getPurchaseCosts,
 } from '../../services/sePos.service';
+import {
+  downloadCsvReport,
+  downloadExcelReport,
+  downloadPdfReport,
+} from '../../utils/exportReport';
 import { formatINR } from '../../utils/format';
 
 const STATS_RESET_STORAGE_KEY = 'se_owner_purchase_stats_reset_at';
@@ -159,12 +171,51 @@ export default function OwnerPurchaseCostPage() {
     }
   };
 
+  const buildExportPayload = () => {
+    const headers = [
+      'Date & Time',
+      'Item Purchased',
+      'Type',
+      'Quantity',
+      'Purchase Cost',
+      'Purchased By',
+      'Expiry',
+      'Note',
+    ];
+    const rows = filteredEntries.map((entry) => [
+      entry.createdAt
+        ? new Date(entry.createdAt).toLocaleString('en-IN', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+          })
+        : '—',
+      entry.itemName || '—',
+      String(entry.itemType || '').toUpperCase(),
+      `${entry.quantity ?? 0} ${entry.unit || ''}`.trim(),
+      formatINR(entry.purchaseCost || 0),
+      entry.purchasedByName || 'Counter / Owner',
+      entry.expiryDate ? new Date(entry.expiryDate).toLocaleDateString('en-IN') : '—',
+      entry.note || '—',
+    ]);
+    const dateStamp = new Date().toISOString().slice(0, 10);
+    return {
+      filename: `snack-exchange-purchase-cost-${dateStamp}`,
+      title: 'Purchase Cost Ledger',
+      subtitle: `${filteredEntries.length} recorded purchase(s)`,
+      headers,
+      rows,
+    };
+  };
+
   return (
     <DashboardShell
       title="Purchase Cost"
       description="Accountability log of all ingredient and product purchase costs added by Counter Staff or Owners."
       actions={
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => loadPurchaseCosts()}
@@ -173,6 +224,28 @@ export default function OwnerPurchaseCostPage() {
             <RefreshCw className="h-3.5 w-3.5 text-[#047857]" />
             <span>Refresh</span>
           </button>
+          <ExportDropdown
+            disabled={filteredEntries.length === 0}
+            onExportPdf={() => {
+              const payload = buildExportPayload();
+              downloadPdfReport({
+                ...payload,
+                summaryCards: [
+                  { label: 'Total Purchase Cost', value: formatINR(statsTotals.totalSpend), color: '#047857' },
+                  { label: 'Ingredient Purchases', value: formatINR(statsTotals.ingredientSpend), color: '#0F172A' },
+                  { label: 'Product Purchases', value: formatINR(statsTotals.productSpend), color: '#0F172A' },
+                ],
+              });
+            }}
+            onExportExcel={() => {
+              downloadExcelReport(buildExportPayload());
+              toast.success('Excel (.xls) report downloaded.');
+            }}
+            onExportCsv={() => {
+              downloadCsvReport(buildExportPayload());
+              toast.success('CSV report downloaded.');
+            }}
+          />
           <button
             type="button"
             onClick={handleDeleteStats}
