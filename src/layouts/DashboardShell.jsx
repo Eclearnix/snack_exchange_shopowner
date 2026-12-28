@@ -236,7 +236,7 @@ export default function DashboardShell({ title, description, actions = null, chi
                     : 'bg-amber-50 text-amber-700 border border-amber-200'
                   }`}
               >
-                {isPrimaryOwner ? 'Owner' : 'View'}
+                {isPrimaryOwner ? 'Admin' : 'View'}
               </span>
             </div>
           </div>
