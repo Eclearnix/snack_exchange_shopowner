@@ -263,9 +263,14 @@ export default function OwnerDashboard() {
           servingSizeMl: p.servingSizeMl,
           tankCapacityLitres: p.tankCapacityLitres,
         });
+        const actualSoldFromOrders = Number(p.bottlesOrdered ?? 0);
+        const effectiveSold =
+          actualSoldFromOrders > 0 || Number(p.revenue ?? 0) > 0
+            ? actualSoldFromOrders
+            : eff.piecesSold;
         return {
           ...p,
-          effectivePiecesSold: eff.piecesSold,
+          effectivePiecesSold: effectiveSold,
           servingMl: eff.servingMl,
           tankLitres: eff.tankLitres,
           needsSetup: eff.needsSetup,
