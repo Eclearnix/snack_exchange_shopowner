@@ -180,11 +180,11 @@ export default function DashboardShell({ title, description, actions = null, chi
       <aside
         className="hidden lg:flex fixed left-0 top-0 bottom-0 z-40 w-16 hover:w-72 transition-all duration-200 ease-out group flex-col justify-between bg-white/95 backdrop-blur border-r border-[#E2E8F0] shadow-sm hover:shadow-xl overflow-hidden print:hidden"
       >
-        <div className="flex flex-col min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
+        <div className="flex flex-col min-h-0 flex-1 overflow-y-auto overflow-x-hidden no-scrollbar">
           {/* Brand */}
-          <div className="h-16 px-3.5 flex items-center gap-3 border-b border-[#E2E8F0] shrink-0">
+          <div className="h-14 px-3.5 flex items-center gap-3 border-b border-[#E2E8F0] shrink-0">
             <NavLink to="/owner/dashboard" className="flex items-center gap-2.5 min-w-0">
-              <div className="h-9 w-9 rounded-xl bg-[#047857] flex items-center justify-center shrink-0 shadow-sm">
+              <div className="h-8 w-8 rounded-xl bg-[#047857] flex items-center justify-center shrink-0 shadow-sm">
                 <LayoutDashboard className="h-4 w-4 text-[#0F172A]" />
               </div>
               <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-150 whitespace-nowrap">
@@ -194,8 +194,8 @@ export default function DashboardShell({ title, description, actions = null, chi
           </div>
 
           {/* Navigation */}
-          <nav className="p-2.5 space-y-1" aria-label="Shop Owner Navigation">
-            <p className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#475569] opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+          <nav className="px-2.5 py-1.5 space-y-0.5" aria-label="Shop Owner Navigation">
+            <p className="px-2.5 pb-0.5 text-[9.5px] font-bold uppercase tracking-wider text-[#475569] opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
               Navigation
             </p>
             {OWNER_NAV_LINKS.map((item) => {
@@ -206,13 +206,13 @@ export default function DashboardShell({ title, description, actions = null, chi
                   key={item.to}
                   to={item.to}
                   title={item.label}
-                  className={`flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-[13px] transition-colors whitespace-nowrap ${
+                  className={`flex items-center gap-3 px-2.5 py-1.5 rounded-xl text-[12.5px] transition-colors whitespace-nowrap ${
                     isActive
                       ? 'text-[#047857] font-semibold bg-transparent'
                       : 'text-[#64748B] font-medium hover:text-[#047857] hover:bg-gray-50/70'
                   }`}
                 >
-                  <Icon className="h-[18px] w-[18px] shrink-0" />
+                  <Icon className="h-4 w-4 shrink-0" />
                   <span className="opacity-0 group-hover:opacity-100 transition-opacity duration-150 truncate">
                     {item.label}
                   </span>
@@ -223,8 +223,8 @@ export default function DashboardShell({ title, description, actions = null, chi
         </div>
 
         {/* Bottom User Role + Logout */}
-        <div className="p-2.5 border-t border-[#E2E8F0] space-y-2 shrink-0 bg-white">
-          <div className="flex items-center gap-2.5 px-2 py-2 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] whitespace-nowrap">
+        <div className="p-2 border-t border-[#E2E8F0] space-y-1.5 shrink-0 bg-white">
+          <div className="flex items-center gap-2.5 px-2 py-1.5 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] whitespace-nowrap">
             {renderOwnerAvatar('h-6 w-6 text-[11px]')}
             <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-150 min-w-0 flex-1 flex items-center justify-between gap-2">
               <span className="text-xs font-semibold text-[#0F172A] truncate">
@@ -245,7 +245,7 @@ export default function DashboardShell({ title, description, actions = null, chi
             type="button"
             onClick={toggleTheme}
             title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            className="w-full flex items-center gap-3 px-2.5 py-2 rounded-xl bg-white hover:bg-[#ECFDF5] border border-[#E2E8F0] hover:border-[#047857]/40 text-xs font-semibold text-[#0F172A] transition-colors cursor-pointer whitespace-nowrap"
+            className="w-full flex items-center gap-3 px-2.5 py-1.5 rounded-xl bg-white hover:bg-[#ECFDF5] border border-[#E2E8F0] hover:border-[#047857]/40 text-xs font-semibold text-[#0F172A] transition-colors cursor-pointer whitespace-nowrap"
           >
             {isDark ? (
               <Sun className="h-4 w-4 text-amber-500 shrink-0" />
@@ -261,7 +261,7 @@ export default function DashboardShell({ title, description, actions = null, chi
             type="button"
             onClick={handleLogout}
             title="Logout"
-            className="w-full flex items-center gap-3 px-2.5 py-2 rounded-xl bg-white hover:bg-red-50 border border-[#E2E8F0] hover:border-red-200 text-xs font-semibold text-[#0F172A] hover:text-[#EF4444] transition-colors cursor-pointer whitespace-nowrap"
+            className="w-full flex items-center gap-3 px-2.5 py-1.5 rounded-xl bg-white hover:bg-red-50 border border-[#E2E8F0] hover:border-red-200 text-xs font-semibold text-[#0F172A] hover:text-[#EF4444] transition-colors cursor-pointer whitespace-nowrap"
           >
             <LogOut className="h-4 w-4 text-[#EF4444] shrink-0" />
             <span className="opacity-0 group-hover:opacity-100 transition-opacity duration-150">
