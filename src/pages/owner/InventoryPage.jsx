@@ -25,6 +25,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { useFallbackPoll } from '../../hooks/useFallbackPoll';
 import { useSocket } from '../../hooks/useSocket';
 import { useToast } from '../../hooks/useToast';
+import { resetDayAnalytics } from '../../services/analytics.service';
 import {
   getOwnerInventory,
   stockInProduct,
@@ -57,6 +58,7 @@ export default function InventoryPage() {
     analyticsToggling,
     stopLiveAnalytics,
     startLiveAnalytics,
+    clearActivityFeed,
   } = useSocket();
   const [summary, setSummary] = useState(() => cachedInv?.summary ?? null);
   const [items, setItems] = useState(() => cachedInv?.items ?? []);
@@ -570,11 +572,13 @@ export default function InventoryPage() {
             })
           );
           await restoreStartingPrices(viewItems.map((r) => r.pid));
+          await resetDayAnalytics({ resetTanksToZero: false });
+          clearActivityFeed();
           setRefillLitres({});
           setStockInReason({});
           setFreshSetup({});
           notify(
-            'Drop complete & Live Analytics stopped! Fill your new-day Litres without price spikes, then click Start Live Analytics when ready.'
+            'Drop All complete! All stock readings, stats, Heat Map, and earnings have been reset for Day 1.'
           );
         } else {
           const { row } = confirmDialog;
