@@ -560,25 +560,20 @@ export default function InventoryPage() {
         }
 
         if (confirmDialog.mode === 'all') {
-          await Promise.all(
-            viewItems.map(async (row) => {
-              await updateProductInventory(row.pid, {
-                action: 'adjust',
-                availableStock: 0,
-                lowStockThreshold: 0,
-                reason: 'Drop — new day setup starting from 0 L',
-              });
-              markProductDropped(row.pid, row.inv);
+          await resetDayAnalytics({ resetTanksToZero: true });
+          viewItems.forEach((row) =>
+            markProductDropped(row.pid, {
+              ...row.inv,
+              availableStock: 0,
+              soldStock: 0,
             })
           );
-          await restoreStartingPrices(viewItems.map((r) => r.pid));
-          await resetDayAnalytics({ resetTanksToZero: false });
           clearActivityFeed();
           setRefillLitres({});
           setStockInReason({});
           setFreshSetup({});
           notify(
-            'Drop All complete! All stock readings, stats, Heat Map, and earnings have been reset for Day 1.'
+            'Drop All complete! All stock readings, stats, served litres, Heat Map, and earnings have been reset for Day 1.'
           );
         } else {
           const { row } = confirmDialog;
