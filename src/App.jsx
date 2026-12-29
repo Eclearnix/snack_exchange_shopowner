@@ -8,7 +8,6 @@ import LoginPage from './pages/auth/LoginPage';
 import AcceptInvitePage from './pages/auth/AcceptInvitePage';
 import PostLoginChoicePage from './pages/owner/PostLoginChoicePage';
 import OwnerDashboard from './pages/owner/OwnerDashboard';
-import LiveMarketPage from './pages/owner/LiveMarketPage';
 import ProductsManagerPage from './pages/owner/ProductsManagerPage';
 import OwnerMenuCardPage from './pages/owner/OwnerMenuCardPage';
 import PricingConsolePage from './pages/owner/PricingConsolePage';
@@ -80,7 +79,7 @@ export default function App() {
                 path="/owner/live-market"
                 element={
                   <ProtectedRoute>
-                    <LiveMarketPage />
+                    <Navigate to="/owner/dashboard" replace />
                   </ProtectedRoute>
                 }
               />

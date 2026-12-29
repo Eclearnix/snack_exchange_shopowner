@@ -15,10 +15,14 @@ export default function PublicOnlyRoute({ children }) {
 
   if (isAuthenticated) {
     const fromPath = location.state?.from?.pathname;
-    if (showPostLoginMenu && !autoOpenLiveDashboard) {
-      return <Navigate to="/owner/welcome" replace />;
-    }
-    const target = fromPath && fromPath.startsWith('/owner') ? fromPath : '/owner/dashboard';
+    const target =
+      fromPath &&
+      fromPath.startsWith('/owner') &&
+      fromPath !== '/owner/live-market' &&
+      fromPath !== '/owner/tv' &&
+      fromPath !== '/owner/welcome'
+        ? fromPath
+        : '/owner/dashboard';
     return <Navigate to={target} replace />;
   }
 

@@ -47,9 +47,17 @@ export default function LoginPage() {
   const [googleSubmitting, setGoogleSubmitting] = useState(false);
 
   const getPostLoginTarget = () => {
-    if (!autoOpenLiveDashboard) return '/owner/welcome';
     const fromPath = location.state?.from?.pathname;
-    return fromPath && fromPath.startsWith('/owner') ? fromPath : '/owner/dashboard';
+    if (
+      fromPath &&
+      fromPath.startsWith('/owner') &&
+      fromPath !== '/owner/live-market' &&
+      fromPath !== '/owner/tv' &&
+      fromPath !== '/owner/welcome'
+    ) {
+      return fromPath;
+    }
+    return '/owner/dashboard';
   };
 
   useEffect(() => {
