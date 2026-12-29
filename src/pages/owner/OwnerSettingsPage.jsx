@@ -8,7 +8,10 @@ import {
   KeyRound,
   Lock,
   Megaphone,
+  PauseCircle,
+  PlayCircle,
   Printer,
+  RefreshCw,
   ShieldCheck,
   SlidersHorizontal,
   Unlock,
@@ -26,6 +29,11 @@ import {
   updateCounterAccessPin,
   updateMenuCardTimings,
 } from '../../services/settings.service';
+import {
+  getPollingSettings,
+  POLL_INTERVAL_OPTIONS,
+  savePollingSettings,
+} from '../../utils/pollingSettings';
 
 export default function OwnerSettingsPage() {
   const { isPrimaryOwner } = useAuth();
@@ -43,6 +51,24 @@ export default function OwnerSettingsPage() {
   const [menuCardMinutes, setMenuCardMinutes] = useState('5');
   const [savedMenuCardMinutes, setSavedMenuCardMinutes] = useState(5);
   const [savingMenuTimings, setSavingMenuTimings] = useState(false);
+  const [pollSettings, setPollSettings] = useState(() => getPollingSettings());
+
+  const handleTogglePolling = () => {
+    const nextEnabled = !pollSettings.enabled;
+    savePollingSettings({ enabled: nextEnabled, intervalMs: pollSettings.intervalMs });
+    setPollSettings((prev) => ({ ...prev, enabled: nextEnabled }));
+    toast.success(
+      nextEnabled
+        ? `Auto-Refresh enabled (every ${Math.round(pollSettings.intervalMs / 1000)}s).`
+        : 'Auto-Refresh turned OFF. Use the Refresh button anytime to load latest data.'
+    );
+  };
+
+  const handleChangePollInterval = (ms) => {
+    savePollingSettings({ enabled: pollSettings.enabled, intervalMs: ms });
+    setPollSettings((prev) => ({ ...prev, intervalMs: ms }));
+    toast.success(`Auto-Refresh interval set to ${Math.round(ms / 1000)}s.`);
+  };
 
   useEffect(() => {
     getShopSettings()
@@ -252,6 +278,66 @@ export default function OwnerSettingsPage() {
               </button>
             </form>
           )}
+        </div>
+
+        {/* Live Auto-Refresh & API Data Saver */}
+        <div className="rounded-2xl bg-white border border-[#E2E8F0] p-6 shadow-sm space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="flex items-center gap-2.5">
+              <div className="h-9 w-9 rounded-xl bg-[#ECFDF5] flex items-center justify-center">
+                <RefreshCw className="h-4 w-4 text-[#047857]" />
+              </div>
+              <div>
+                <h2 className="text-base font-bold text-[#0F172A]">
+                  Live Auto-Refresh (API Data Saver)
+                </h2>
+                <p className="text-xs text-[#475569]">
+                  Control how often pages auto-refresh in the background. Automatically pauses when this tab is hidden.
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleTogglePolling}
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer shrink-0 ${
+                pollSettings.enabled
+                  ? 'bg-[#ECFDF5] text-[#047857] border-[#047857]/40 hover:bg-[#A7F3D0]'
+                  : 'bg-red-50 text-red-700 border-red-200 hover:bg-red-100'
+              }`}
+            >
+              {pollSettings.enabled ? (
+                <>
+                  <PauseCircle className="h-4 w-4" />
+                  <span>Auto-Refresh: ON</span>
+                </>
+              ) : (
+                <>
+                  <PlayCircle className="h-4 w-4" />
+                  <span>Auto-Refresh: OFF (Manual Only)</span>
+                </>
+              )}
+            </button>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-bold text-[#475569] mr-1">Refresh Interval:</span>
+            {POLL_INTERVAL_OPTIONS.map((opt) => (
+              <button
+                key={opt.ms}
+                type="button"
+                disabled={!pollSettings.enabled}
+                onClick={() => handleChangePollInterval(opt.ms)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
+                  pollSettings.intervalMs === opt.ms
+                    ? 'bg-[#047857] text-white border-[#047857]'
+                    : 'bg-[#FAFAFC] text-[#475569] border-[#E2E8F0] hover:border-[#047857] hover:text-[#0F172A]'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Quick Control Shortcuts */}
