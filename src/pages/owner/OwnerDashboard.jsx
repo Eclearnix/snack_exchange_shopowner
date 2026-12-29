@@ -500,7 +500,7 @@ export default function OwnerDashboard() {
           </div>
 
           {/* Zoho POS-Style Realtime Order Trends Heatmap */}
-          <OrderTrendsHeatmap orders={orders} />
+          <OrderTrendsHeatmap orders={analytics?.heatmapOrders ?? orders} />
 
           {/* Zoho POS-Style Item Trends (Most / Least Ordered Items) */}
           <ItemTrendsCard orders={orders} products={productPerformance} />
