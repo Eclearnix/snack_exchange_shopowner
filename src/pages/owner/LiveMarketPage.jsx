@@ -763,13 +763,6 @@ export default function LiveMarketPage() {
             <BarChart3 className="h-3.5 w-3.5 text-[#047857]" />
             <span>Live Analytics Dashboard</span>
           </Link>
-          <Link
-            to="/owner/tv"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0B121E] hover:bg-[#1E293B] text-white text-xs font-bold cursor-pointer shadow-sm"
-          >
-            <Tv className="h-3.5 w-3.5 text-[#047857]" />
-            <span>Live TV Display</span>
-          </Link>
           <button
             type="button"
             onClick={toggleDisplayMode}

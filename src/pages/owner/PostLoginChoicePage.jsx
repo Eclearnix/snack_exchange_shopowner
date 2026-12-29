@@ -220,15 +220,6 @@ export default function PostLoginChoicePage() {
                 <span>See Live Market Board</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </button>
-              <button
-                type="button"
-                onClick={() => goToRoute('/owner/tv')}
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#0B121E] hover:bg-[#1E293B] border border-white/20 text-white text-xs font-bold transition-colors cursor-pointer"
-              >
-                <Tv className="h-3.5 w-3.5 text-[#047857]" />
-                <span>Open Live TV Analytics Display</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </button>
             </div>
           </div>
         </section>
